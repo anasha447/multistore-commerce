@@ -28,7 +28,8 @@ import com.ecommerce.store.contract.Contract;
 class AuditTests {
 
 	/** Staff writes proven below. A new one fails the first test until it is added here with its own test. */
-	private static final Set<String> COVERED = Set.of("POST /api/admin/users", "PUT /api/admin/users/{}/status");
+	private static final Set<String> COVERED = Set.of("POST /api/admin/users", "PUT /api/admin/users/{}/status",
+			"POST /api/categories", "PUT /api/categories/{}", "DELETE /api/categories/{}");
 
 	@Autowired
 	private Api api;
@@ -81,6 +82,23 @@ class AuditTests {
 		assertThat(disabled.get("after").toString()).contains("\"enabled\": false");
 		status(admin, customer.id(), true);
 		only("ACCOUNT_ENABLED", customer.id());
+	}
+
+	@Test
+	void categoryWritesAreRecordedWithBeforeAndAfter() {
+		Person manager = people.manager();
+		Map<String, Object> body = new java.util.HashMap<>(Map.of("name", "Gourds", "slug", "g-" + java.util.UUID.randomUUID(),
+				"displayOrder", 0));
+		long id = api.post("/api/categories", body, manager.accessToken()).json().get("id").asLong();
+		Map<String, Object> created = only("CATEGORY_CREATED", id);
+		assertThat(created).containsEntry("actor_id", manager.id()).containsEntry("entity", "category").containsEntry("before", null);
+		body.put("name", "Gourds and cups");
+		api.put("/api/categories/" + id, body, manager.accessToken());
+		Map<String, Object> updated = only("CATEGORY_UPDATED", id);
+		assertThat(updated.get("before").toString()).contains("\"Gourds\"");
+		assertThat(updated.get("after").toString()).contains("\"Gourds and cups\"");
+		api.delete("/api/categories/" + id, manager.accessToken());
+		assertThat(only("CATEGORY_DELETED", id).get("after").toString()).contains("\"active\": false");
 	}
 
 	@Test
