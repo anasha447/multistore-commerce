@@ -14,7 +14,7 @@ Exact fields and validation are in `CONTRACT-DTOS.md`.
 - Pages: `?page=0&size=20&sort=field,dir`. Answer: `{ "content": [], "page": { "size", "number", "totalElements", "totalPages" } }`.
   **Page size must allow 1000**: the admin dashboard and staff page ask for `size=1000`. Keep the maximum at 2000. Unknown sort fields answer `400`.
 - **Ids are opaque.** JSON numbers of 16 digits, random, inside JavaScript's safe integers. Never derive meaning or order from them.
-- Lists without a `sort` come in creation order (oldest first), as the old system effectively did; orders, contact queries and subscribers come newest first.
+- Lists without a `sort` come in creation order (oldest first), as the old system effectively did; products, orders, contact queries and subscribers come newest first (products: owner's decision, 29 November 2026, so new products show on the home page).
 - Success codes are in the tables. `DELETE` and logout answer `204` with no body.
 - Error body: `timestamp, status, error, message, path`, plus `fieldErrors` (validation) and `code` (when the client must react). Null ones are omitted.
 
@@ -194,7 +194,7 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 - The JSON name of the default-address flag is `isDefault`.
 
 **Catalog**
-- `GET /api/products` lists active products; `categoryId` filters exactly that category, not its children.
+- `GET /api/products` lists active products, newest first unless `sort` says otherwise (`createdAt`, `name`, `basePrice`); `categoryId` filters exactly that category, not its children.
 - `GET /api/products/{id}` and `/slug/{slug}` answer inactive products too, with `active: false`. Keep it: old order pages link to them.
 - `GET /api/products/{id}/variants` lists active variants, including an active default variant, in creation order, with `listPrice` and `effectivePrice`.
 - `GET /api/variants/{id}`: `available` is true when product and variant are active. It does **not** depend on stock.

@@ -29,7 +29,8 @@ class AuditTests {
 
 	/** Staff writes proven below. A new one fails the first test until it is added here with its own test. */
 	private static final Set<String> COVERED = Set.of("POST /api/admin/users", "PUT /api/admin/users/{}/status",
-			"POST /api/categories", "PUT /api/categories/{}", "DELETE /api/categories/{}");
+			"POST /api/categories", "PUT /api/categories/{}", "DELETE /api/categories/{}",
+			"POST /api/products", "PUT /api/products/{}", "DELETE /api/products/{}");
 
 	@Autowired
 	private Api api;
@@ -99,6 +100,24 @@ class AuditTests {
 		assertThat(updated.get("after").toString()).contains("\"Gourds and cups\"");
 		api.delete("/api/categories/" + id, manager.accessToken());
 		assertThat(only("CATEGORY_DELETED", id).get("after").toString()).contains("\"active\": false");
+	}
+
+	@Test
+	void productWritesAreRecorded() {
+		Person manager = people.manager();
+		String token = manager.accessToken();
+		long category = api.post("/api/categories", Map.of("name", "Tins", "slug", "t-" + java.util.UUID.randomUUID(), "displayOrder", 0),
+				token).json().get("id").asLong();
+		Map<String, Object> product = new java.util.HashMap<>(Map.of("categoryId", category, "name", "Tin", "slug",
+				"p-" + java.util.UUID.randomUUID(), "basePrice", 10));
+		long id = api.post("/api/products", product, token).json().get("id").asLong();
+		assertThat(only("PRODUCT_CREATED", id)).containsEntry("actor_id", manager.id()).containsEntry("entity", "product");
+		product.put("name", "Big tin");
+		api.put("/api/products/" + id, product, token);
+		assertThat(only("PRODUCT_UPDATED", id).get("after").toString()).contains("\"Big tin\"");
+
+		api.delete("/api/products/" + id, token);
+		only("PRODUCT_DELETED", id);
 	}
 
 	@Test
