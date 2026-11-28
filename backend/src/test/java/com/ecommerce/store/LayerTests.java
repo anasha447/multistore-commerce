@@ -90,7 +90,8 @@ class LayerTests {
 	/** Who changes which table. Others may read it; security reads accounts. */
 	private static final Map<String, String> OWNERS = Map.of("UserRepository", "UserServiceImpl",
 			"RefreshTokenRepository", "RefreshTokenServiceImpl", "AddressRepository", "AddressServiceImpl",
-			"AuditRepository", "AuditServiceImpl", "CategoryRepository", "CategoryServiceImpl");
+			"AuditRepository", "AuditServiceImpl", "CategoryRepository", "CategoryServiceImpl",
+			"StockRepository", "InventoryServiceImpl");
 
 	/** Services work the same in a request and in a job, so they never see the request or the token. */
 	@Test
@@ -149,7 +150,10 @@ class LayerTests {
 	private static boolean changes(JavaMethodCall call) {
 		boolean named = Set.of("save", "saveAndFlush", "saveAll", "delete", "deleteAll", "deleteById", "flush")
 			.contains(call.getName()) || call.getName().startsWith("add");
-		return named || call.getTarget().resolveMember()
+		// a repository written with plain SQL: everything but a read is a change
+		boolean plainSql = !call.getTargetOwner().isInterface() && !call.getName().startsWith("find")
+				&& !call.getName().startsWith("exists");
+		return named || plainSql || call.getTarget().resolveMember()
 			.map(method -> method.isAnnotatedWith(Modifying.class) || method.isAnnotatedWith(Lock.class))
 			.orElse(false);
 	}
