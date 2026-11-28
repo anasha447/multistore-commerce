@@ -48,6 +48,9 @@ public class Containers implements ApplicationContextInitializer<ConfigurableApp
 
 	private static final Path KEYS = keys();
 
+	/** Uploaded images of this run, in a folder of their own. */
+	private static final Path MEDIA = media();
+
 	static {
 		Startables.deepStart(POSTGRES, REDIS).join();
 	}
@@ -60,6 +63,15 @@ public class Containers implements ApplicationContextInitializer<ConfigurableApp
 	private static String url(String database) {
 		return "jdbc:postgresql://%s:%d/%s?currentSchema=shop".formatted(POSTGRES.getHost(),
 				POSTGRES.getMappedPort(PostgreSQLContainer.POSTGRESQL_PORT), database);
+	}
+
+	private static Path media() {
+		try {
+			return Files.createTempDirectory("media");
+		}
+		catch (IOException ex) {
+			throw new IllegalStateException(ex);
+		}
 	}
 
 	private static Path keys() {
@@ -86,7 +98,7 @@ public class Containers implements ApplicationContextInitializer<ConfigurableApp
 	@Override
 	public void initialize(ConfigurableApplicationContext context) {
 		TestPropertyValues
-			.of("STORE_ID=matessa", "MANAGEMENT_PORT=0", "TRUSTED_CALLER=localhost", "store.password-strength=4", "DB_URL=" + url("matessa"), "DB_APP_USER=matessa_app", "DB_APP_PASSWORD=" + PASSWORD,
+			.of("STORE_ID=matessa", "MEDIA_FOLDER=" + MEDIA,"MANAGEMENT_PORT=0", "TRUSTED_CALLER=localhost", "store.password-strength=4", "DB_URL=" + url("matessa"), "DB_APP_USER=matessa_app", "DB_APP_PASSWORD=" + PASSWORD,
 					"DB_OWNER_USER=matessa_owner", "DB_OWNER_PASSWORD=" + PASSWORD, "REDIS_HOST=" + REDIS.getHost(),
 					"REDIS_PORT=" + REDIS.getFirstMappedPort(), "REDIS_USER=matessa", "REDIS_PASSWORD=" + PASSWORD,
 					"JWT_PRIVATE_KEY=" + KEYS.resolve("private.pem").toUri(), "JWT_PUBLIC_KEY=" + KEYS.resolve("public.pem").toUri())

@@ -5,6 +5,14 @@ store:
   trusted-caller: ${TRUSTED_CALLER:}
   # running copies of this store's app
   copies: ${STORE_COPIES:1}
+  media:
+    # local: a folder, for development and tests; r2: Cloudflare R2 (production)
+    store: ${MEDIA_STORE:local}
+    folder: ${MEDIA_FOLDER:media}
+    r2-endpoint: ${R2_ENDPOINT:}
+    r2-bucket: ${R2_BUCKET:}
+    r2-access-key: ${R2_ACCESS_KEY:}
+    r2-secret-key: ${R2_SECRET_KEY:}
 
 spring:
   application:

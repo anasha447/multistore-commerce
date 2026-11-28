@@ -14,7 +14,7 @@ so most of them move with small changes.
 | Storefront smoke | both storefront images + app in Compose | nothing in the frontend broke |
 | Load | k6 from another machine | memory, response times, cache hit rate |
 
-No H2, no mocked repositories. Mail, R2 and later Razorpay use fakes at their seams, plus one test each against a real protocol (MinIO container, GreenMail, WireMock).
+No H2, no mocked repositories. Mail, R2 and later Razorpay use fakes at their seams, plus one test each against a real protocol (an S3 server container, GreenMail, WireMock). MinIO stopped publishing images in 2025, so the S3 server is Adobe's S3Mock.
 
 ## 2. Contract tests
 
