@@ -3,11 +3,11 @@ package com.ecommerce.store.service.impl;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
-import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import com.ecommerce.store.config.ClearsCatalog;
 import com.ecommerce.store.dto.request.ProductVariantRequest;
 import com.ecommerce.store.dto.response.ProductVariantResponse;
 import com.ecommerce.store.dto.response.VariantPriceStockResponse;
@@ -18,6 +18,7 @@ import com.ecommerce.store.repository.ProductRepository;
 import com.ecommerce.store.repository.ProductVariantRepository;
 import com.ecommerce.store.service.Skus;
 import com.ecommerce.store.service.interfaces.AuditService;
+import com.ecommerce.store.service.interfaces.CatalogReadService;
 import com.ecommerce.store.service.interfaces.InventoryService;
 import com.ecommerce.store.service.interfaces.VariantService;
 
@@ -32,28 +33,31 @@ class VariantServiceImpl implements VariantService {
 
 	private final InventoryService inventory;
 
+	private final CatalogReadService reads;
+
 	private final AuditService audit;
 
+	/** The catalog part from one cache, each variant's stock from another (30 s). */
 	@Override
-	@Transactional(readOnly = true)
 	public List<ProductVariantResponse> forProduct(Long productId) {
-		Product product = product(productId);
-		List<ProductVariant> active = variants.findByProductIdAndActiveTrueOrderByCreatedAt(productId);
-		Map<Long, Integer> stock = inventory.levels(active.stream().map(ProductVariant::getId).toList());
-		return active.stream().map(variant -> response(variant, product, stock.getOrDefault(variant.getId(), 0))).toList();
+		List<ProductVariantResponse> catalog = reads.variants(productId);
+		if (catalog == null) {
+			throw ApiException.notFound("Product not found.");
+		}
+		return catalog.stream().map(variant -> variant.withStock(stock(variant.id()))).toList();
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public VariantPriceStockResponse priceAndStock(Long variantId) {
-		ProductVariant variant = find(variantId);
-		Product product = product(variant.getProductId());
-		int stock = inventory.levels(List.of(variantId)).getOrDefault(variantId, 0);
-		return new VariantPriceStockResponse(variant.getId(), product.getId(), variant.getSku(), product.getName(),
-				effectivePrice(listPrice(variant, product)), stock, product.isActive() && variant.isActive());
+		VariantPriceStockResponse catalog = reads.variant(variantId);
+		if (catalog == null) {
+			throw ApiException.notFound("Variant not found.");
+		}
+		return catalog.withStock(stock(variantId));
 	}
 
 	@Override
+	@ClearsCatalog
 	@Transactional
 	public ProductVariantResponse create(Long productId, ProductVariantRequest request) {
 		Product product = product(productId);
@@ -76,6 +80,7 @@ class VariantServiceImpl implements VariantService {
 	}
 
 	@Override
+	@ClearsCatalog
 	@Transactional
 	public ProductVariantResponse update(Long id, ProductVariantRequest request) {
 		ProductVariant variant = find(id);
@@ -90,6 +95,7 @@ class VariantServiceImpl implements VariantService {
 	}
 
 	@Override
+	@ClearsCatalog
 	@Transactional
 	public void delete(Long id) {
 		ProductVariant variant = find(id);
@@ -150,21 +156,18 @@ class VariantServiceImpl implements VariantService {
 	}
 
 	private ProductVariantResponse response(ProductVariant variant, Product product, int stock) {
-		BigDecimal list = listPrice(variant, product);
-		return ProductVariantResponse.from(variant, list, effectivePrice(list), stock);
+		BigDecimal list = Prices.list(variant, product);
+		return ProductVariantResponse.from(variant, list, Prices.effective(list), stock);
 	}
 
+	/** Live from Postgres: what a write compares and records must not come from a cache. */
 	private int stockOf(ProductVariant variant) {
 		return inventory.levels(List.of(variant.getId())).getOrDefault(variant.getId(), 0);
 	}
 
-	private static BigDecimal listPrice(ProductVariant variant, Product product) {
-		return (variant.getPriceOverride() != null) ? variant.getPriceOverride() : product.getBasePrice();
-	}
-
-	/** Discounts come in Sprint 5; until then the effective price is the list price. */
-	private static BigDecimal effectivePrice(BigDecimal listPrice) {
-		return listPrice;
+	private int stock(Long variantId) {
+		Integer level = inventory.level(variantId);
+		return (level == null) ? 0 : level;
 	}
 
 	private ProductVariant find(Long id) {

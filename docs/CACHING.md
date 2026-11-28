@@ -34,8 +34,8 @@ They are indexed, low-volume reads.
 
 ```
 s:<store>:gen:catalog                         a counter
-s:<store>:v1:cat:<gen>:products:<hash of query>
-s:<store>:v1:cat:<gen>:product:slug:<slug>
+s:<store>:v1:product-pages:<gen>:<category>:<page>:<size>:<sort>
+s:<store>:v1:product:<gen>:slug:<slug>        also id:<id>; category, category-lists, variants, variant, images alike
 s:<store>:v1:stock:<variantId>
 s:<store>:v1:rev:<productId>:<gen>:<page>
 s:<store>:v1:me:<userId>
@@ -68,7 +68,7 @@ of 10 minutes and the time until the next discount start or end that affects it.
 **Read (cache-aside):** get; on a miss load from Postgres, store, return. Misses for the same key inside one app
 are merged, so an expired hot key costs one query, not fifty. Lifetimes get ±10% jitter so entries don't expire together.
 
-**Unknown things are cached too:** a slug or id that does not exist is remembered as "missing" for 30 s, so a
+**Unknown things are cached too** (catalog reads live in `CatalogReadService`, which answers null for them): a slug or id that does not exist is remembered as "missing" for 30 s, so a
 scanner cannot turn 404s into database load.
 
 **Write:** change Postgres, commit, then clear. Always after commit (`AfterCommit` helper), or a reader could store the

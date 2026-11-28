@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import com.ecommerce.store.config.AfterCommit;
+import com.ecommerce.store.config.ClearsCatalog;
 import com.ecommerce.store.dto.request.ProductImageRequest;
 import com.ecommerce.store.dto.response.ProductImageResponse;
 import com.ecommerce.store.exception.ApiException;
@@ -17,6 +18,7 @@ import com.ecommerce.store.repository.ProductImageRepository;
 import com.ecommerce.store.repository.ProductRepository;
 import com.ecommerce.store.repository.ProductVariantRepository;
 import com.ecommerce.store.service.interfaces.AuditService;
+import com.ecommerce.store.service.interfaces.CatalogReadService;
 import com.ecommerce.store.service.interfaces.MediaService;
 import com.ecommerce.store.service.interfaces.ProductImageService;
 
@@ -36,18 +38,23 @@ class ProductImageServiceImpl implements ProductImageService {
 
 	private final MediaService media;
 
+	private final CatalogReadService reads;
+
 	private final AuditService audit;
 
 	private final TransactionTemplate transaction;
 
 	@Override
-	@Transactional(readOnly = true)
 	public List<ProductImageResponse> forProduct(Long productId) {
-		requireProduct(productId);
-		return images.findByProductIdOrderByDisplayOrderAscCreatedAtAsc(productId).stream().map(ProductImageResponse::from).toList();
+		List<ProductImageResponse> found = reads.images(productId);
+		if (found == null) {
+			throw ApiException.notFound("Product not found.");
+		}
+		return found;
 	}
 
 	@Override
+	@ClearsCatalog
 	public ProductImageResponse add(Long productId, ProductImageRequest request) {
 		requireAddress(request.url());
 		return transaction.execute(status -> save(new ProductImage(), productId, request.variantId(), request.url(),
@@ -55,6 +62,7 @@ class ProductImageServiceImpl implements ProductImageService {
 	}
 
 	@Override
+	@ClearsCatalog
 	public ProductImageResponse upload(Long productId, byte[] file, Long variantId, String altText, int displayOrder,
 			boolean primary) {
 		// cheap checks first: a doomed request should not cost a decode
@@ -76,6 +84,7 @@ class ProductImageServiceImpl implements ProductImageService {
 	}
 
 	@Override
+	@ClearsCatalog
 	public ProductImageResponse update(Long imageId, ProductImageRequest request) {
 		requireAddress(request.url());
 		return transaction.execute(status -> {
@@ -91,6 +100,7 @@ class ProductImageServiceImpl implements ProductImageService {
 	}
 
 	@Override
+	@ClearsCatalog
 	@Transactional
 	public void delete(Long imageId) {
 		ProductImage image = find(imageId);

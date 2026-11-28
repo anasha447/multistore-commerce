@@ -6,6 +6,23 @@ public final class CacheNames {
 
 	public static final String ADDRESSES = "addresses";
 
+	public static final String CATEGORY = "category";
+
+	public static final String CATEGORY_LISTS = "category-lists";
+
+	public static final String PRODUCT = "product";
+
+	public static final String PRODUCT_PAGES = "product-pages";
+
+	public static final String VARIANTS = "variants";
+
+	public static final String VARIANT = "variant";
+
+	public static final String IMAGES = "images";
+
+	/** Stock apart from the catalog: it changes with every order (CACHING.md, why stock is separate). */
+	public static final String STOCK = "stock";
+
 	private CacheNames() {
 	}
 

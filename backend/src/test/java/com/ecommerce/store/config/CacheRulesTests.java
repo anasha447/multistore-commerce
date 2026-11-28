@@ -14,12 +14,15 @@ import com.tngtech.archunit.core.importer.ClassFileImporter;
 import org.junit.jupiter.api.Test;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 
 /** What every cached read must keep to, so that nobody forgets to clear one. */
 class CacheRulesTests {
 
 	/** Caches whose clearing is proven in NoDatabaseOnGetTests. A new one fails until it is added with its test. */
-	private static final Set<String> PROVEN = Set.of(CacheNames.ME, CacheNames.ADDRESSES);
+	private static final Set<String> PROVEN = Set.of(CacheNames.ME, CacheNames.ADDRESSES, CacheNames.CATEGORY,
+			CacheNames.CATEGORY_LISTS, CacheNames.PRODUCT, CacheNames.PRODUCT_PAGES, CacheNames.VARIANTS, CacheNames.VARIANT,
+			CacheNames.IMAGES, CacheNames.STOCK);
 
 	private final List<Method> methods = new ClassFileImporter().importPackages("com.ecommerce.store.service.impl")
 		.stream()
@@ -36,7 +39,8 @@ class CacheRulesTests {
 		Set<String> cleared = new TreeSet<>();
 		for (Method method : methods) {
 			Optional.ofNullable(method.getAnnotation(Cacheable.class)).ifPresent(a -> read.addAll(List.of(a.cacheNames())));
-			for (CacheEvict evict : method.getAnnotationsByType(CacheEvict.class)) {
+			// directly or through an annotation such as @ClearsCatalog
+			for (CacheEvict evict : AnnotatedElementUtils.getAllMergedAnnotations(method, CacheEvict.class)) {
 				cleared.addAll(List.of(evict.cacheNames()));
 			}
 		}
