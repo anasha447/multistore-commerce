@@ -9,8 +9,11 @@ import java.util.Map;
  */
 public interface InventoryService {
 
-	/** Current levels; a variant without a level is missing from the answer. */
+	/** Current levels from Postgres; a variant without a level is missing from the answer. Checkout reads these. */
 	Map<Long, Integer> levels(Collection<Long> variantIds);
+
+	/** One level for display, cached for 30 s and cleared after every change; null when there is none. */
+	Integer level(Long variantId);
 
 	/**
 	 * Takes the quantities for a sale, all or nothing. Answers 409 when one is short. Repeating the same

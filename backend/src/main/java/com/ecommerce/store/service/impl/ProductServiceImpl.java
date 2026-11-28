@@ -2,21 +2,26 @@ package com.ecommerce.store.service.impl;
 
 import java.math.RoundingMode;
 import java.util.Objects;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
+import com.ecommerce.store.config.ClearsCatalog;
 import com.ecommerce.store.dto.request.ProductRequest;
+import com.ecommerce.store.dto.response.ProductPage;
 import com.ecommerce.store.dto.response.ProductResponse;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.Product;
 import com.ecommerce.store.repository.ProductRepository;
 import com.ecommerce.store.service.Paging;
 import com.ecommerce.store.service.interfaces.AuditService;
+import com.ecommerce.store.service.interfaces.CatalogReadService;
 import com.ecommerce.store.service.interfaces.CategoryService;
 import com.ecommerce.store.service.interfaces.ProductService;
 import com.ecommerce.store.service.interfaces.VariantService;
@@ -32,6 +37,8 @@ class ProductServiceImpl implements ProductService {
 
 	private final CategoryService categoryService;
 
+	private final CatalogReadService reads;
+
 	private final VariantService variantService;
 
 	private final AuditService audit;
@@ -39,37 +46,36 @@ class ProductServiceImpl implements ProductService {
 	private final TransactionTemplate transaction;
 
 	@Override
-	@Transactional(readOnly = true)
 	public Page<ProductResponse> list(Long categoryId, Pageable pageable) {
 		Pageable page = Paging.sorted(pageable, NEWEST_FIRST, "createdAt", "name", "basePrice");
-		Page<Product> found = (categoryId == null) ? products.findByActiveTrue(page)
-				: products.findByActiveTrueAndCategoryId(categoryId, page);
-		return found.map(ProductResponse::from);
+		ProductPage found = reads.products(categoryId, page);
+		return new PageImpl<>(found.content(), page, found.totalElements());
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public ProductResponse get(Long id) {
-		return ProductResponse.from(find(id));
+		return Optional.ofNullable(reads.product(id)).orElseThrow(ProductServiceImpl::notFound);
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public ProductResponse bySlug(String slug) {
-		return ProductResponse.from(products.findBySlug(slug).orElseThrow(ProductServiceImpl::notFound));
+		return Optional.ofNullable(reads.productBySlug(slug)).orElseThrow(ProductServiceImpl::notFound);
 	}
 
 	@Override
+	@ClearsCatalog
 	public ProductResponse create(ProductRequest request) {
 		return save(null, request);
 	}
 
 	@Override
+	@ClearsCatalog
 	public ProductResponse update(Long id, ProductRequest request) {
 		return save(id, request);
 	}
 
 	@Override
+	@ClearsCatalog
 	@Transactional
 	public void delete(Long id) {
 		Product product = find(id);

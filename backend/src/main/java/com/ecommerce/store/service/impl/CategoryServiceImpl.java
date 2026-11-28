@@ -1,21 +1,21 @@
 package com.ecommerce.store.service.impl;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
+import com.ecommerce.store.config.ClearsCatalog;
 import com.ecommerce.store.dto.request.CategoryRequest;
 import com.ecommerce.store.dto.response.CategoryResponse;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.Category;
 import com.ecommerce.store.repository.CategoryRepository;
 import com.ecommerce.store.service.interfaces.AuditService;
+import com.ecommerce.store.service.interfaces.CatalogReadService;
 import com.ecommerce.store.service.interfaces.CategoryService;
 
 @Service
@@ -24,50 +24,46 @@ class CategoryServiceImpl implements CategoryService {
 
 	private final CategoryRepository categories;
 
+	private final CatalogReadService reads;
+
 	private final AuditService audit;
 
 	private final TransactionTemplate transaction;
 
 	@Override
-	@Transactional(readOnly = true)
 	public List<CategoryResponse> topLevel() {
-		return categories.findActiveTopLevel().stream().map(CategoryResponse::from).toList();
+		return reads.topCategories();
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public List<CategoryResponse> tree() {
-		Map<Long, List<Category>> byParent = new HashMap<>();
-		for (Category category : categories.findActive()) {
-			byParent.computeIfAbsent(category.getParentId(), parent -> new ArrayList<>()).add(category);
-		}
-		return branch(byParent, null);
+		return reads.categoryTree();
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public CategoryResponse get(Long id) {
-		return CategoryResponse.from(find(id));
+		return Optional.ofNullable(reads.category(id)).orElseThrow(CategoryServiceImpl::notFound);
 	}
 
 	@Override
-	@Transactional(readOnly = true)
 	public List<CategoryResponse> children(Long id) {
-		find(id);
-		return categories.findActiveChildren(id).stream().map(CategoryResponse::from).toList();
+		return Optional.ofNullable(reads.categoryChildren(id)).orElseThrow(CategoryServiceImpl::notFound);
 	}
 
 	@Override
+	@ClearsCatalog
 	public CategoryResponse create(CategoryRequest request) {
 		return save(null, request);
 	}
 
 	@Override
+	@ClearsCatalog
 	public CategoryResponse update(Long id, CategoryRequest request) {
 		return save(id, request);
 	}
 
 	@Override
+	@ClearsCatalog
 	@Transactional
 	public void delete(Long id) {
 		Category category = find(id);
@@ -134,15 +130,12 @@ class CategoryServiceImpl implements CategoryService {
 		}
 	}
 
-	private List<CategoryResponse> branch(Map<Long, List<Category>> byParent, Long parentId) {
-		return byParent.getOrDefault(parentId, List.of())
-			.stream()
-			.map(category -> CategoryResponse.from(category, branch(byParent, category.getId())))
-			.toList();
+	private Category find(Long id) {
+		return categories.findById(id).orElseThrow(CategoryServiceImpl::notFound);
 	}
 
-	private Category find(Long id) {
-		return categories.findById(id).orElseThrow(() -> ApiException.notFound("Category not found."));
+	private static ApiException notFound() {
+		return ApiException.notFound("Category not found.");
 	}
 
 	private static ApiException slugTaken(String slug) {

@@ -1,13 +1,19 @@
 package com.ecommerce.store.service.impl;
 
 import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
 import java.util.Map;
 import java.util.TreeMap;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.Assert;
+import com.ecommerce.store.config.CacheNames;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.enums.StockReason;
 import com.ecommerce.store.repository.StockRepository;
@@ -22,10 +28,19 @@ class InventoryServiceImpl implements InventoryService {
 
 	private final Caller caller;
 
+	private final CacheManager caches;
+
 	@Override
 	@Transactional(readOnly = true)
 	public Map<Long, Integer> levels(Collection<Long> variantIds) {
 		return stock.findLevels(variantIds);
+	}
+
+	@Override
+	@Cacheable(cacheNames = CacheNames.STOCK, key = "#variantId", sync = true)
+	@Transactional(readOnly = true)
+	public Integer level(Long variantId) {
+		return stock.findLevels(List.of(variantId)).get(variantId);
 	}
 
 	@Override
@@ -37,6 +52,7 @@ class InventoryServiceImpl implements InventoryService {
 			if (!stock.existsMovement(reference, variantId, StockReason.SALE)) {
 				int after = stock.change(variantId, -quantity).orElseThrow(() -> ApiException.conflict("Not enough stock."));
 				stock.addMovement(variantId, -quantity, after, StockReason.SALE, reference, caller.id().orElse(null));
+				forget(variantId);
 			}
 		});
 	}
@@ -51,11 +67,13 @@ class InventoryServiceImpl implements InventoryService {
 			if (taken && !stock.existsMovement(reference, variantId, StockReason.RETURN)) {
 				int after = stock.change(variantId, quantity).orElseThrow();
 				stock.addMovement(variantId, quantity, after, StockReason.RETURN, reference, caller.id().orElse(null));
+				forget(variantId);
 			}
 		});
 	}
 
 	@Override
+	@CacheEvict(cacheNames = CacheNames.STOCK, key = "#variantId")
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void setLevel(Long variantId, int quantity) {
 		Assert.isTrue(quantity >= 0, "a level is never negative");
@@ -67,6 +85,11 @@ class InventoryServiceImpl implements InventoryService {
 		if (quantity != before) {
 			stock.addMovement(variantId, quantity - before, quantity, StockReason.ADJUSTMENT, null, caller.id().orElse(null));
 		}
+	}
+
+	/** The cache is transaction aware: the entry goes after the commit, never before. */
+	private void forget(Long variantId) {
+		Objects.requireNonNull(caches.getCache(CacheNames.STOCK)).evict(variantId);
 	}
 
 	/** In ascending variant order: every transaction locks in the same order. */

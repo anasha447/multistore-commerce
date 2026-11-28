@@ -11,6 +11,12 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import tools.jackson.databind.type.TypeFactory;
 
 import com.ecommerce.store.dto.response.AddressResponse;
+import com.ecommerce.store.dto.response.CategoryResponse;
+import com.ecommerce.store.dto.response.ProductImageResponse;
+import com.ecommerce.store.dto.response.ProductPage;
+import com.ecommerce.store.dto.response.ProductResponse;
+import com.ecommerce.store.dto.response.ProductVariantResponse;
+import com.ecommerce.store.dto.response.VariantPriceStockResponse;
 import com.ecommerce.store.dto.response.UserResponse;
 
 /** Outside transactions: a cached answer needs no connection, and clearing waits for the commit. */
@@ -22,10 +28,22 @@ class CacheConfig {
 	StoreCacheManager cacheManager(RedisConnectionFactory connections, StringRedisTemplate redis, RedisGuard guard,
 			StoreProperties store) {
 		TypeFactory types = TypeFactory.createDefaultInstance();
+		TypeFactory t = types;
+		Duration tenMinutes = Duration.ofMinutes(10);
+		// one group: a catalog write counts its generation up and every catalog entry is old at once
+		String catalog = "catalog";
 		return new StoreCacheManager(connections, redis, guard, store.id(), List.of(
-				new CacheSpec(CacheNames.ME, Duration.ofMinutes(5), types.constructType(UserResponse.class)),
-				new CacheSpec(CacheNames.ADDRESSES, Duration.ofMinutes(5),
-						types.constructCollectionType(List.class, AddressResponse.class))));
+				new CacheSpec(CacheNames.ME, Duration.ofMinutes(5), t.constructType(UserResponse.class)),
+				new CacheSpec(CacheNames.ADDRESSES, Duration.ofMinutes(5), t.constructCollectionType(List.class, AddressResponse.class)),
+				new CacheSpec(CacheNames.CATEGORY, Duration.ofHours(1), t.constructType(CategoryResponse.class), catalog),
+				new CacheSpec(CacheNames.CATEGORY_LISTS, Duration.ofHours(1), t.constructCollectionType(List.class, CategoryResponse.class),
+						catalog),
+				new CacheSpec(CacheNames.PRODUCT, tenMinutes, t.constructType(ProductResponse.class), catalog),
+				new CacheSpec(CacheNames.PRODUCT_PAGES, tenMinutes, t.constructType(ProductPage.class), catalog),
+				new CacheSpec(CacheNames.VARIANTS, tenMinutes, t.constructCollectionType(List.class, ProductVariantResponse.class), catalog),
+				new CacheSpec(CacheNames.VARIANT, tenMinutes, t.constructType(VariantPriceStockResponse.class), catalog),
+				new CacheSpec(CacheNames.IMAGES, tenMinutes, t.constructCollectionType(List.class, ProductImageResponse.class), catalog),
+				new CacheSpec(CacheNames.STOCK, Duration.ofSeconds(30), t.constructType(Integer.class))));
 	}
 
 }

@@ -2,6 +2,7 @@ package com.ecommerce.store.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.ecommerce.store.Api;
 import com.ecommerce.store.IntegrationTest;
@@ -16,6 +18,7 @@ import com.ecommerce.store.People;
 import com.ecommerce.store.People.Person;
 import com.ecommerce.store.SqlCounter;
 import com.ecommerce.store.security.DeniedAccounts;
+import com.ecommerce.store.service.interfaces.InventoryService;
 
 /** The second read of a cached answer sends nothing to Postgres (CACHING.md). */
 @IntegrationTest
@@ -35,6 +38,12 @@ class NoDatabaseOnGetTests {
 
 	@Autowired
 	private DeniedAccounts deniedAccounts;
+
+	@Autowired
+	private InventoryService inventory;
+
+	@Autowired
+	private TransactionTemplate transaction;
 
 	@ParameterizedTest
 	@ValueSource(strings = { "/api/users/me", "/api/users/me/addresses", "/api/users/me/addresses?page=1&size=5&sort=createdAt,desc" })
@@ -97,6 +106,77 @@ class NoDatabaseOnGetTests {
 		assertThat(redis.getExpire("s:matessa:v1:me:" + person.id())).isPositive();
 		assertThat(redis.getExpire("s:matessa:deny:" + person.id())).isBetween(960L, 1020L);
 		deniedAccounts.allow(person.id());
+	}
+
+	@Test
+	void everyCatalogReadIsFreeTheSecondTime() {
+		Catalog catalog = catalog();
+		for (String path : catalog.paths()) {
+			assertThat(publicRead(path, 200)).as("first " + path).isPositive();
+			assertThat(publicRead(path, 200)).as("second " + path).isZero();
+		}
+	}
+
+	@Test
+	void whatDoesNotExistIsRememberedToo() {
+		for (String path : new String[] { "/api/products/1000000000000001", "/api/products/slug/no-such-blend",
+				"/api/categories/1000000000000001", "/api/variants/1000000000000001", "/api/products/1000000000000001/images" }) {
+			publicRead(path, 404);
+			assertThat(publicRead(path, 404)).as(path).isZero();
+		}
+	}
+
+	@Test
+	void aCatalogWriteIsSeenRightAfterItsCommit() {
+		Catalog catalog = catalog();
+		String product = "/api/products/" + catalog.product();
+		publicRead(product, 200);
+		Map<String, Object> body = Map.of("categoryId", catalog.category(), "name", "Renamed blend", "slug", catalog.slug(),
+				"basePrice", 12);
+		assertThat(api.put(product, body, catalog.staff()).status()).isEqualTo(200);
+		assertThat(api.get(product, null).json().get("name").asString()).isEqualTo("Renamed blend");
+		assertThat(api.get("/api/products/slug/" + catalog.slug(), null).json().get("name").asString()).isEqualTo("Renamed blend");
+		assertThat(publicRead(product, 200)).isZero();
+	}
+
+	/** An order changes stock, not the catalog: the catalog part stays cached, only stock is read again. */
+	@Test
+	void stockIsCachedApartFromTheCatalog() {
+		Catalog catalog = catalog();
+		String variants = "/api/products/" + catalog.product() + "/variants";
+		publicRead(variants, 200);
+		long variant = api.get(variants, null).json().get(0).get("id").asLong();
+		transaction.executeWithoutResult(status -> inventory.setLevel(variant, 42));
+		int statements = sql.during(() -> assertThat(api.get(variants, null).json().get(0).get("stockQuantity").asInt()).isEqualTo(42));
+		assertThat(statements).as("the stock only").isEqualTo(1);
+		assertThat(redis.getExpire("s:matessa:v1:stock:" + variant)).isBetween(1L, 33L);
+	}
+
+	private Catalog catalog() {
+		String staff = people.manager().accessToken();
+		String slug = "p-" + java.util.UUID.randomUUID().toString().substring(0, 12);
+		long category = api.post("/api/categories", Map.of("name", "Blends", "slug", "c-" + java.util.UUID.randomUUID(),
+				"displayOrder", 0), staff).json().get("id").asLong();
+		long product = api.post("/api/products", Map.of("categoryId", category, "name", "Blend", "slug", slug, "basePrice", 10,
+				"stockQuantity", 3), staff).json().get("id").asLong();
+		long variant = api.get("/api/products/" + product + "/variants", null).json().get(0).get("id").asLong();
+		api.post("/api/products/" + product + "/images", Map.of("url", "https://cdn.example.com/blend.jpg", "displayOrder", 0), staff);
+		return new Catalog(staff, category, product, variant, slug);
+	}
+
+	private record Catalog(String staff, long category, long product, long variant, String slug) {
+
+		List<String> paths() {
+			return List.of("/api/categories", "/api/categories/tree", "/api/categories/" + category,
+					"/api/categories/" + category + "/children", "/api/products?categoryId=" + category, "/api/products",
+					"/api/products?size=1000&sort=name,asc", "/api/products/" + product, "/api/products/slug/" + slug,
+					"/api/products/" + product + "/variants", "/api/variants/" + variant, "/api/products/" + product + "/images");
+		}
+
+	}
+
+	private int publicRead(String path, int status) {
+		return sql.during(() -> assertThat(api.get(path, null).status()).as(path).isEqualTo(status));
 	}
 
 	private int read(String path, Person person) {
