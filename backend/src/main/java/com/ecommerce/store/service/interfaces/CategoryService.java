@@ -1,0 +1,32 @@
+package com.ecommerce.store.service.interfaces;
+
+import java.util.List;
+import com.ecommerce.store.dto.request.CategoryRequest;
+import com.ecommerce.store.dto.response.CategoryResponse;
+
+/** The category tree. Lists show active categories only, by display order, then name. */
+public interface CategoryService {
+
+	/** Top level, each with empty children. */
+	List<CategoryResponse> topLevel();
+
+	/** Nested, of any depth. */
+	List<CategoryResponse> tree();
+
+	/** Also finds an inactive category. */
+	CategoryResponse get(Long id);
+
+	/** One level down. */
+	List<CategoryResponse> children(Long id);
+
+	CategoryResponse create(CategoryRequest request);
+
+	/** Saving makes it active again. */
+	CategoryResponse update(Long id, CategoryRequest request);
+
+	/** Makes it inactive; nothing is deleted. */
+	void delete(Long id);
+
+	boolean exists(Long id);
+
+}

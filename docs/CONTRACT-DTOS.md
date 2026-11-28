@@ -5,8 +5,9 @@ contract: the JSON must match exactly. `BigDecimal` is a JSON number; `Instant` 
 Null response fields are sent as `null`. Nested types (`Counts`, `Revenue`, ...) belong to the response listed above them.
 Unknown request fields are ignored, as today.
 
-Changed by hand since: every text a request sends has a maximum length, so `LoginRequest`,
-`RefreshRequest` and `ChangePasswordRequest.currentPassword` gained `Size(max)`. No account can have a
+Changed by hand since: every text a request sends has a maximum length, the size of its column in
+`DATA-MODEL.md` (for example 255 for names and slugs, 1000 for a category description). `LoginRequest`,
+`RefreshRequest` and `ChangePasswordRequest.currentPassword` gained `Size(max)` too. No account can have a
 longer password, and refresh tokens have 43 characters, so nothing the storefront sends is refused.
 
 ## Identity requests

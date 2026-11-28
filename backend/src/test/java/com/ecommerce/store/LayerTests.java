@@ -90,7 +90,7 @@ class LayerTests {
 	/** Who changes which table. Others may read it; security reads accounts. */
 	private static final Map<String, String> OWNERS = Map.of("UserRepository", "UserServiceImpl",
 			"RefreshTokenRepository", "RefreshTokenServiceImpl", "AddressRepository", "AddressServiceImpl",
-			"AuditRepository", "AuditServiceImpl");
+			"AuditRepository", "AuditServiceImpl", "CategoryRepository", "CategoryServiceImpl");
 
 	/** Services work the same in a request and in a job, so they never see the request or the token. */
 	@Test
