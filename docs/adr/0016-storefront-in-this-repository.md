@@ -13,3 +13,9 @@ The documents assumed a backend-only repository. The owner wants the backend che
 ## Consequences
 
 One clone runs the whole shop. Storefront lint findings stay open until the freeze ends, so lint reports and does not block.
+
+## Amendment, 29 November 2026
+
+Security updates of the storefront's build tools change only `frontend/package-lock.json`. The owner allowed them,
+so the frozen check leaves that one file out. No source file, setting or `package.json` may change; the storefront
+job installs from the new lock file, builds, type-checks and audits it, so a broken update still fails CI.
