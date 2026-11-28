@@ -31,7 +31,8 @@ class AuditTests {
 	private static final Set<String> COVERED = Set.of("POST /api/admin/users", "PUT /api/admin/users/{}/status",
 			"POST /api/categories", "PUT /api/categories/{}", "DELETE /api/categories/{}",
 			"POST /api/products", "PUT /api/products/{}", "DELETE /api/products/{}",
-			"POST /api/products/{}/variants", "PUT /api/variants/{}", "DELETE /api/variants/{}");
+			"POST /api/products/{}/variants", "PUT /api/variants/{}", "DELETE /api/variants/{}",
+			"POST /api/products/{}/images", "POST /api/products/{}/images/upload", "PUT /api/images/{}", "DELETE /api/images/{}");
 
 	@Autowired
 	private Api api;
@@ -127,6 +128,24 @@ class AuditTests {
 		only("VARIANT_DELETED", variantId);
 		api.delete("/api/products/" + id, token);
 		only("PRODUCT_DELETED", id);
+	}
+
+	@Test
+	void imageWritesAreRecorded() {
+		Person manager = people.manager();
+		String token = manager.accessToken();
+		long category = api.post("/api/categories", Map.of("name", "Gourds", "slug", "g-" + java.util.UUID.randomUUID(), "displayOrder", 0),
+				token).json().get("id").asLong();
+		long product = api.post("/api/products", Map.of("categoryId", category, "name", "Gourd", "slug", "p-" + java.util.UUID.randomUUID(),
+				"basePrice", 10), token).json().get("id").asLong();
+		Map<String, Object> image = new java.util.HashMap<>(Map.of("url", "https://cdn.example.com/g.jpg", "displayOrder", 0));
+		long id = api.post("/api/products/" + product + "/images", image, token).json().get("id").asLong();
+		assertThat(only("IMAGE_CREATED", id)).containsEntry("actor_id", manager.id()).containsEntry("entity", "image");
+		image.put("altText", "A gourd");
+		api.put("/api/images/" + id, image, token);
+		assertThat(only("IMAGE_UPDATED", id).get("after").toString()).contains("A gourd");
+		api.delete("/api/images/" + id, token);
+		assertThat(only("IMAGE_DELETED", id)).containsEntry("after", null);
 	}
 
 	@Test

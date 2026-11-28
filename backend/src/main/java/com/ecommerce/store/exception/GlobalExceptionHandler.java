@@ -26,6 +26,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import tools.jackson.core.exc.StreamConstraintsException;
 
@@ -61,9 +63,21 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@Override
+	protected ResponseEntity<Object> handleMissingServletRequestPart(MissingServletRequestPartException ex, HttpHeaders headers,
+			HttpStatusCode status, WebRequest request) {
+		return answer(HttpStatus.BAD_REQUEST, "No image file was provided.", null, null, request);
+	}
+
+	@Override
 	protected ResponseEntity<Object> handleMaxUploadSizeExceededException(MaxUploadSizeExceededException ex, HttpHeaders headers,
 			HttpStatusCode status, WebRequest request) {
 		return answer(HttpStatus.CONTENT_TOO_LARGE, "Image exceeds the 8 MB upload limit.", null, null, request);
+	}
+
+	/** An upload sent as something other than multipart form data. */
+	@ExceptionHandler
+	ResponseEntity<Object> handle(MultipartException ex, WebRequest request) {
+		return answer(HttpStatus.UNSUPPORTED_MEDIA_TYPE, request);
 	}
 
 	@ExceptionHandler

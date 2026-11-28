@@ -92,7 +92,8 @@ class LayerTests {
 			"RefreshTokenRepository", "RefreshTokenServiceImpl", "AddressRepository", "AddressServiceImpl",
 			"AuditRepository", "AuditServiceImpl", "CategoryRepository", "CategoryServiceImpl",
 			"StockRepository", "InventoryServiceImpl",
-			"ProductRepository", "ProductServiceImpl", "ProductVariantRepository", "VariantServiceImpl");
+			"ProductRepository", "ProductServiceImpl", "ProductVariantRepository", "VariantServiceImpl",
+			"ProductImageRepository", "ProductImageServiceImpl");
 
 	/** Services work the same in a request and in a job, so they never see the request or the token. */
 	@Test
