@@ -64,7 +64,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: git diff --stat --exit-code storefront-baseline HEAD -- frontend
+      # the lock file may change for security updates of build tools; the storefront job proves it still builds
+      - run: git diff --stat --exit-code storefront-baseline HEAD -- frontend ':(exclude)frontend/package-lock.json'
 
   scan:
     runs-on: ubuntu-24.04
