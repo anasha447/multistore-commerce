@@ -91,7 +91,8 @@ class LayerTests {
 	private static final Map<String, String> OWNERS = Map.of("UserRepository", "UserServiceImpl",
 			"RefreshTokenRepository", "RefreshTokenServiceImpl", "AddressRepository", "AddressServiceImpl",
 			"AuditRepository", "AuditServiceImpl", "CategoryRepository", "CategoryServiceImpl",
-			"StockRepository", "InventoryServiceImpl");
+			"StockRepository", "InventoryServiceImpl",
+			"ProductRepository", "ProductServiceImpl", "ProductVariantRepository", "VariantServiceImpl");
 
 	/** Services work the same in a request and in a job, so they never see the request or the token. */
 	@Test
