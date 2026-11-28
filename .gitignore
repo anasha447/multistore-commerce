@@ -28,6 +28,9 @@ docs/SPRINT-PLAN.md
 
 # build output
 target/
+
+# images uploaded on this computer (MEDIA_STORE=local)
+/backend/media/
 node_modules/
 .next/
 *.log

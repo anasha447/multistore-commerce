@@ -62,6 +62,12 @@ class ProductionCheckTests {
 
 	}
 
+	@Test
+	void imagesGoToR2() {
+		assertThatIllegalStateException().isThrownBy(() -> new ProductionCheck(complete().withProperty("MEDIA_STORE", "local")))
+			.withMessage("MEDIA_STORE must be r2");
+	}
+
 	private static MockEnvironment complete() {
 		MockEnvironment environment = new MockEnvironment();
 		environment.setActiveProfiles("prod");
@@ -70,7 +76,8 @@ class ProductionCheckTests {
 			.withProperty("DB_APP_PASSWORD", "x".repeat(16))
 			.withProperty("DB_OWNER_PASSWORD", "y".repeat(16))
 			.withProperty("REDIS_PASSWORD", "z".repeat(16))
-			.withProperty("TRUSTED_CALLER", "matessa-web");
+			.withProperty("TRUSTED_CALLER", "matessa-web")
+			.withProperty("MEDIA_STORE", "r2");
 	}
 
 }

@@ -22,6 +22,7 @@ class ProductionCheck {
 		Assert.state(environment.getProperty("store.rate-limits", Boolean.class, true), "Rate limits must be on");
 		Assert.state(environment.getProperty("store.jobs", Boolean.class, true), "Jobs must be on");
 		Assert.state(environment.matchesProfiles("!local & !demo"), "prod cannot be combined with local or demo");
+		Assert.state("r2".equalsIgnoreCase(environment.getProperty("MEDIA_STORE", "")), "MEDIA_STORE must be r2");
 	}
 
 }
