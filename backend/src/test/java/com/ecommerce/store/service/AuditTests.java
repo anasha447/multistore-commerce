@@ -30,7 +30,8 @@ class AuditTests {
 	/** Staff writes proven below. A new one fails the first test until it is added here with its own test. */
 	private static final Set<String> COVERED = Set.of("POST /api/admin/users", "PUT /api/admin/users/{}/status",
 			"POST /api/categories", "PUT /api/categories/{}", "DELETE /api/categories/{}",
-			"POST /api/products", "PUT /api/products/{}", "DELETE /api/products/{}");
+			"POST /api/products", "PUT /api/products/{}", "DELETE /api/products/{}",
+			"POST /api/products/{}/variants", "PUT /api/variants/{}", "DELETE /api/variants/{}");
 
 	@Autowired
 	private Api api;
@@ -103,7 +104,7 @@ class AuditTests {
 	}
 
 	@Test
-	void productWritesAreRecorded() {
+	void productAndVariantWritesAreRecorded() {
 		Person manager = people.manager();
 		String token = manager.accessToken();
 		long category = api.post("/api/categories", Map.of("name", "Tins", "slug", "t-" + java.util.UUID.randomUUID(), "displayOrder", 0),
@@ -116,6 +117,14 @@ class AuditTests {
 		api.put("/api/products/" + id, product, token);
 		assertThat(only("PRODUCT_UPDATED", id).get("after").toString()).contains("\"Big tin\"");
 
+		Map<String, Object> variant = new java.util.HashMap<>(Map.of("size", "1kg", "stockQuantity", 3));
+		long variantId = api.post("/api/products/" + id + "/variants", variant, token).json().get("id").asLong();
+		only("VARIANT_CREATED", variantId);
+		variant.put("stockQuantity", 5);
+		api.put("/api/variants/" + variantId, variant, token);
+		assertThat(only("VARIANT_UPDATED", variantId).get("after").toString()).contains("\"stockQuantity\": 5");
+		api.delete("/api/variants/" + variantId, token);
+		only("VARIANT_DELETED", variantId);
 		api.delete("/api/products/" + id, token);
 		only("PRODUCT_DELETED", id);
 	}
