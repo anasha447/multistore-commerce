@@ -1,0 +1,27 @@
+package com.ecommerce.store.service.interfaces;
+
+import java.util.Collection;
+import java.util.Map;
+
+/**
+ * Stock, and the only way to change it. Every change writes a movement in the same transaction, so the
+ * sum of movements always equals the level. Changes run inside the caller's transaction.
+ */
+public interface InventoryService {
+
+	/** Current levels; a variant without a level is missing from the answer. */
+	Map<Long, Integer> levels(Collection<Long> variantIds);
+
+	/**
+	 * Takes the quantities for a sale, all or nothing. Answers 409 when one is short. Repeating the same
+	 * reference changes nothing, so a retried checkout cannot take twice.
+	 */
+	void take(String reference, Map<Long, Integer> quantities);
+
+	/** Puts back what a sale took; repeating the same reference changes nothing. */
+	void putBack(String reference, Map<Long, Integer> quantities);
+
+	/** Sets a level from a staff edit or a new variant; writes a movement only when it changes. */
+	void setLevel(Long variantId, int quantity);
+
+}
