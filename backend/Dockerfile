@@ -13,7 +13,7 @@ RUN for i in 1 2 3; do ./mvnw -B -ntp -q dependency:resolve dependency:resolve-p
 COPY src/ src/
 # Tests run in CI before an image is built; here only the jar.
 RUN ./mvnw -B -ntp -q package -DskipTests \
- && java -Djarmode=tools -jar target/store-*.jar extract --layers --launcher --destination extracted
+ && java -Djarmode=tools -jar target/store-*.jar extract --layers --launcher --destination extracted  && mkdir native && cd native  && jar xf ../extracted/dependencies/BOOT-INF/lib/webp-imageio-*.jar "native/Linux/$(uname -m)/libwebp-imageio.so"  && mv native/Linux/*/libwebp-imageio.so . && rm -r native
 
 FROM eclipse-temurin:21-jre-noble@sha256:54999a956a8bf8be9af0052790a6a832bf91a62fad3199fd194c3cc28057fc62
 RUN groupadd --system --gid 10001 app \
@@ -24,6 +24,9 @@ COPY --from=build /build/extracted/dependencies/ ./
 COPY --from=build /build/extracted/spring-boot-loader/ ./
 COPY --from=build /build/extracted/snapshot-dependencies/ ./
 COPY --from=build /build/extracted/application/ ./
+# The WebP library would unpack this to /tmp and load it from there, but /tmp is mounted without exec.
+# In the image it is loaded from the library path instead.
+COPY --from=build /build/native/libwebp-imageio.so /usr/lib/
 USER 10001:10001
 # DEPLOYMENT 1; override with JDK_JAVA_OPTIONS in the store's settings.
 ENV JDK_JAVA_OPTIONS="-Xmx320m -XX:MaxMetaspaceSize=160m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError" \

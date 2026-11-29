@@ -25,6 +25,7 @@ docs/SPRINT-PLAN.md
 *.p12
 *.jks
 /keys/
+/deploy/local/
 
 # build output
 target/

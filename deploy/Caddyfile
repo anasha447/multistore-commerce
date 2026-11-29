@@ -1,0 +1,44 @@
+# The doorman in front of the storefronts (DEPLOYMENT 4). Plain HTTP: Cloudflare ends TLS, the tunnel carries it here.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+(shop) {
+	encode zstd gzip
+	header -Server
+	header -X-Powered-By
+	request_body {
+		max_size 10MB
+	}
+
+	# "route" keeps this order; without it Caddy sorts directives its own way.
+	route {
+		# only the tunnel adds this header; anything else did not come through Cloudflare
+		@direct not header Cf-Connecting-Ip *
+		respond @direct 403
+
+		@mediaWrite {
+			path /media/*
+			not method GET HEAD
+		}
+		respond @mediaWrite 405
+		reverse_proxy /media/* {args[0]}:8080
+
+		# the visitor's address as Cloudflare saw it; whatever the visitor sent is replaced
+		reverse_proxy {args[1]} {
+			header_up X-Real-IP {http.request.header.Cf-Connecting-Ip}
+			header_up X-Forwarded-For {http.request.header.Cf-Connecting-Ip}
+			header_up X-Forwarded-Proto https
+		}
+	}
+}
+
+http://{$MATESSA_DOMAIN} {
+	import shop matessa-app matessa-web:3100
+}
+
+http://{$ADVENTURE_DOMAIN} {
+	import shop adventure-app adventure-web:3000
+}
