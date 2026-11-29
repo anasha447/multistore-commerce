@@ -1,0 +1,116 @@
+package com.ecommerce.store.controller;
+
+import static com.ecommerce.store.contract.Shape.assertShape;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import tools.jackson.databind.JsonNode;
+
+import com.ecommerce.store.Api;
+import com.ecommerce.store.Api.Answer;
+import com.ecommerce.store.IntegrationTest;
+import com.ecommerce.store.People;
+import com.ecommerce.store.controller.CheckoutTests.Shop;
+
+@IntegrationTest
+class GuestCheckoutTests {
+
+	private static final String GUEST = "/api/orders/guest";
+
+	private static final String TRACK = "/api/orders/track";
+
+	@Autowired
+	private Api api;
+
+	@Autowired
+	private People people;
+
+	@Test
+	void aGuestPlacesAnOrderAndTracksItWithNumberAndEmail() {
+		long variant = variant(40, 6);
+		String email = "Guest-" + UUID.randomUUID().toString().substring(0, 8) + "@Example.com";
+		Answer placed = api.post(GUEST, guest(email, List.of(line(variant, 1), line(variant, 2)), null), null);
+		assertThat(placed.status()).isEqualTo(201);
+		JsonNode order = placed.json();
+		assertShape(order, "OrderResponse");
+		assertThat(order.get("userId").isNull()).isTrue();
+		assertThat(order.get("items")).hasSize(1);
+		assertThat(order.get("items").get(0).get("quantity").asInt()).as("merged").isEqualTo(3);
+		assertThat(order.get("total").decimalValue()).isEqualByComparingTo("120");
+		assertThat(Shop.stock(api, variant)).isEqualTo(3);
+
+		String number = order.get("orderNumber").asString();
+		JsonNode tracked = api.get(TRACK + "?number=" + number + "&email=" + email.toLowerCase(), null).json();
+		assertThat(tracked.get("id").asLong()).isEqualTo(order.get("id").asLong());
+		Answer wrongEmail = api.get(TRACK + "?number=" + number + "&email=someone@example.com", null);
+		assertThat(wrongEmail.status()).isEqualTo(404);
+		assertThat(wrongEmail.message()).isEqualTo("Order not found.");
+		assertThat(api.get(TRACK + "?number=" + number, null).status()).as("both are needed").isEqualTo(400);
+	}
+
+	@Test
+	void accountOrdersCannotBeTracked() {
+		long variant = variant(10, 5);
+		People.Person shopper = people.customer();
+		Shop.add(api, shopper.accessToken(), variant, 1);
+		String number = api.post(CheckoutTests.ORDERS, CheckoutTests.checkout("COD", null), shopper.accessToken()).json()
+			.get("orderNumber").asString();
+		assertThat(api.get(TRACK + "?number=" + number + "&email=" + shopper.email(), null).status()).isEqualTo(404);
+	}
+
+	@Test
+	void couponLimitsCountByTheGuestsEmail() {
+		String staff = people.manager().accessToken();
+		long variant = variant(100, 10);
+		String code = "G" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+		api.post("/api/coupons", Map.of("code", code, "discountType", "PERCENTAGE", "discountValue", 10, "perUserLimit", 1,
+				"validFrom", "2026-01-01T00:00:00Z", "validUntil", "2099-01-01T00:00:00Z"), staff);
+		String email = "once-" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
+		Answer first = api.post(GUEST, guest(email, List.of(line(variant, 1)), code), null);
+		assertThat(first.json().get("discountAmount").decimalValue()).isEqualByComparingTo("10");
+		Answer again = api.post(GUEST, guest(email.toUpperCase(), List.of(line(variant, 1)), code), null);
+		assertThat(again.status()).isEqualTo(409);
+		assertThat(again.message()).isEqualTo("Coupon not applicable: Coupon usage limit reached");
+		assertThat(api.post(GUEST, guest("other-" + email, List.of(line(variant, 1)), code), null).status()).isEqualTo(201);
+	}
+
+	@Test
+	void aGuestRetryWithTheKeyGivesTheSameOrderAndBadBasketsAreRefused() {
+		long variant = variant(15, 5);
+		String email = "retry-" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
+		Map<String, Object> body = guest(email, List.of(line(variant, 2)), null);
+		Map<String, String> key = Map.of("Idempotency-Key", "guest-" + UUID.randomUUID());
+		long first = api.send("POST", GUEST, body, null, key).json().get("id").asLong();
+		assertThat(api.send("POST", GUEST, body, null, key).json().get("id").asLong()).isEqualTo(first);
+		assertThat(Shop.stock(api, variant)).isEqualTo(3);
+
+		assertThat(api.post(GUEST, guest(email, List.of(), null), null).status()).isEqualTo(400);
+		Answer unknown = api.post(GUEST, guest(email, List.of(line(1_000_000_000_000_001L, 1)), null), null);
+		assertThat(unknown.status()).isEqualTo(409);
+		assertThat(unknown.message()).isEqualTo("Variant is not available: 1000000000000001");
+		Map<String, Object> badEmail = guest("not-an-email", List.of(line(variant, 1)), null);
+		assertThat(api.post(GUEST, badEmail, null).status()).isEqualTo(400);
+	}
+
+	private long variant(int price, int stock) {
+		return Shop.variantOf(api, Shop.product(api, people.manager().accessToken(), price, stock));
+	}
+
+	private static Map<String, Object> line(long variant, int quantity) {
+		return Map.of("productVariantId", variant, "quantity", quantity);
+	}
+
+	private static Map<String, Object> guest(String email, List<Map<String, Object>> items, String coupon) {
+		Map<String, Object> body = new HashMap<>(CheckoutTests.checkout("COD", coupon));
+		body.put("guestEmail", email);
+		body.put("items", items);
+		return body;
+	}
+
+}

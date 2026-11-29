@@ -1,6 +1,7 @@
 package com.ecommerce.store.service.interfaces;
 
 import com.ecommerce.store.dto.request.CheckoutRequest;
+import com.ecommerce.store.dto.request.GuestCheckoutRequest;
 import com.ecommerce.store.dto.response.OrderResponse;
 
 /**
@@ -19,6 +20,9 @@ public interface CheckoutService {
 	 * @param key the Idempotency-Key header, or null
 	 */
 	OrderResponse checkout(Long userId, CheckoutRequest request, String key);
+
+	/** A guest's basket; the same rules, with coupon limits and keys counted by the lower-cased email. */
+	OrderResponse guestCheckout(GuestCheckoutRequest request, String key);
 
 	/** Keys older than a day are removed. */
 	int forgetOldKeys();
