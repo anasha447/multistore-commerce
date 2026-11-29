@@ -28,6 +28,27 @@ public final class CacheNames {
 
 	public static final String REVIEW_SUMMARY = "review-summary";
 
+	/** Dashboards: 60 seconds, cleared by time only (CACHING.md). */
+	public static final String ANALYTICS_SALES = "analytics-sales";
+
+	public static final String ANALYTICS_TREND = "analytics-trend";
+
+	public static final String ANALYTICS_TOP_PRODUCTS = "analytics-top-products";
+
+	public static final String ANALYTICS_TOP_CUSTOMERS = "analytics-top-customers";
+
+	public static final String ANALYTICS_STATES = "analytics-states";
+
+	public static final String ANALYTICS_CATALOG = "analytics-catalog";
+
+	public static final String ANALYTICS_LOW_STOCK = "analytics-low-stock";
+
+	public static final String ANALYTICS_TOP_RATED = "analytics-top-rated";
+
+	public static final String ANALYTICS_WISHLISTED = "analytics-wishlisted";
+
+	public static final String ANALYTICS_CUSTOMERS = "analytics-customers";
+
 	/** An account's wishlist. */
 	public static final String WISHLIST = "wishlist";
 

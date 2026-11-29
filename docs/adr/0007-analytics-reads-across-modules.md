@@ -8,7 +8,7 @@ Dashboards join orders, items, reviews and stock. Going through interfaces would
 
 ## Decision
 
-`analytics` owns materialized views built on other tables, read-only, refreshed every 2 minutes under ShedLock.
+`analytics` owns materialized views built on other tables, read-only, refreshed every 2 minutes, one copy at a time (a Postgres advisory lock held for the refresh transaction).
 
 ## Consequences
 

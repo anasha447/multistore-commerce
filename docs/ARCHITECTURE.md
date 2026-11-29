@@ -192,7 +192,7 @@ Move one step when its trigger is real. Each step is configuration, not a rewrit
 |---|---|---|
 | 0 | Launch | 4 GB VPS, one copy per store, cache and edge caching |
 | 1 | Third store, or memory above 85% | Resize to 8 GB |
-| 2 | Deploys must not interrupt, or CPU above 70% | Two copies per store behind Caddy. Already safe: no state in memory, jobs use ShedLock, limits in Redis |
+| 2 | Deploys must not interrupt, or CPU above 70% | Two copies per store behind Caddy. Already safe: no state in memory, jobs take a Postgres lock or are safe to run twice, limits in Redis |
 | 3 | Database is the bottleneck or backups matter more | Managed Postgres; add a read replica for analytics |
 | 4 | One feature has a different load or team | Extract its services and tables; its events move to a broker |
 
