@@ -2,7 +2,9 @@ package com.ecommerce.store.service.impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ import com.ecommerce.store.dto.response.CouponResponse;
 import com.ecommerce.store.dto.response.CouponValidationResponse;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.Coupon;
+import com.ecommerce.store.model.enums.DiscountType;
 import com.ecommerce.store.repository.CouponRepository;
 import com.ecommerce.store.repository.CouponUseRepository;
 import com.ecommerce.store.service.Paging;
@@ -32,6 +35,11 @@ import com.ecommerce.store.service.interfaces.CouponService;
 class CouponServiceImpl implements CouponService {
 
 	private static final BigDecimal ZERO = new BigDecimal("0.00");
+
+	/** No 0, O, 1, I or L: a code read aloud is not misheard. */
+	private static final String WELCOME_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+	private static final SecureRandom RANDOM = new SecureRandom();
 
 	private final CouponRepository coupons;
 
@@ -102,6 +110,32 @@ class CouponServiceImpl implements CouponService {
 		}
 		uses.addRedemption(coupon.getId(), customerKey, orderNumber);
 		return amount(coupon, subtotal);
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.MANDATORY)
+	public String issueWelcome(int percent) {
+		String code;
+		do {
+			StringBuilder name = new StringBuilder("WELCOME15-");
+			for (int i = 0; i < 6; i++) {
+				name.append(WELCOME_ALPHABET.charAt(RANDOM.nextInt(WELCOME_ALPHABET.length())));
+			}
+			code = name.toString();
+		}
+		while (coupons.existsByCode(code));
+		Instant now = clock.instant();
+		Coupon coupon = new Coupon();
+		coupon.setCode(code);
+		coupon.setDiscountType(DiscountType.PERCENTAGE);
+		coupon.setDiscountValue(BigDecimal.valueOf(percent).setScale(2, RoundingMode.HALF_UP));
+		coupon.setMaxUses(1);
+		coupon.setPerUserLimit(1);
+		coupon.setValidFrom(now);
+		coupon.setValidUntil(now.plus(Duration.ofDays(30)));
+		coupon.setActive(true);
+		coupons.save(coupon);
+		return code;
 	}
 
 	@Override
