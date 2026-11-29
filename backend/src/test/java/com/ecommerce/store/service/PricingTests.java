@@ -119,7 +119,7 @@ class PricingTests {
 	}
 
 	private static Priced priced(long id, String list, boolean available, Reduction... discounts) {
-		return new Priced(id, new BigDecimal(list), available, List.of(discounts));
+		return new Priced(id, "Blend", "BLEN-0" + id, new BigDecimal(list), available, List.of(discounts));
 	}
 
 }

@@ -78,7 +78,7 @@ Refresh token: 32 random bytes, base64url without padding; only its SHA-256 hex 
 ## 5. Cart
 
 - One cart per account, created when first needed. Lines in the order they were added.
-- Adding an existing variant adds the quantities. New: never above 20.
+- Adding an existing variant adds the quantities. New: never above 20; more stops at 20, so merging a guest basket at sign-in never loses a line.
 - Adding an unavailable variant: 400 "Variant is not available: ...". Stock is not checked when adding; the line shows `stockQuantity` and checkout decides.
 - Line: `unitPrice` is the effective price; `lineTotal` is null and the line is left out of the subtotal when `available` is false.
 - A variant that no longer exists appears with null name, SKU and price, `available: false`, stock 0.

@@ -35,11 +35,13 @@ public final class Pricing {
 	}
 
 	/** A variant as it is sold now: its list price and the discounts that apply to it at this moment. */
-	public record Priced(Long variantId, BigDecimal listPrice, boolean available, Collection<Reduction> discounts) {
+	public record Priced(Long variantId, String productName, String sku, BigDecimal listPrice, boolean available,
+			Collection<Reduction> discounts) {
 	}
 
-	/** unitPrice is null for a variant that no longer exists; lineTotal is null when the line is not available. */
-	public record QuotedLine(Long variantId, int quantity, BigDecimal unitPrice, BigDecimal lineTotal, boolean available) {
+	/** Name, SKU and unitPrice are null for a variant that does not exist; lineTotal is null when the line is not available. */
+	public record QuotedLine(Long variantId, String productName, String sku, int quantity, BigDecimal unitPrice,
+			BigDecimal lineTotal, boolean available) {
 	}
 
 	public record Quote(List<QuotedLine> lines, BigDecimal subtotal) {
@@ -82,12 +84,13 @@ public final class Pricing {
 		for (Line line : merge(lines)) {
 			Priced variant = variants.get(line.variantId());
 			if (variant == null) {
-				quoted.add(new QuotedLine(line.variantId(), line.quantity(), null, null, false));
+				quoted.add(new QuotedLine(line.variantId(), null, null, line.quantity(), null, null, false));
 				continue;
 			}
 			BigDecimal unit = effective(variant.listPrice(), variant.discounts());
 			BigDecimal total = variant.available() ? unit.multiply(BigDecimal.valueOf(line.quantity())) : null;
-			quoted.add(new QuotedLine(line.variantId(), line.quantity(), unit, total, variant.available()));
+			quoted.add(new QuotedLine(line.variantId(), variant.productName(), variant.sku(), line.quantity(), unit, total,
+					variant.available()));
 			subtotal = (total == null) ? subtotal : subtotal.add(total);
 		}
 		return new Quote(List.copyOf(quoted), money(subtotal));
