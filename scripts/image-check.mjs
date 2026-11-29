@@ -2,6 +2,9 @@
 // Needs Docker and the local settings (node scripts/setup-local.mjs). Uses the local Postgres and Redis of backend/compose.yaml.
 // Usage: node scripts/image-check.mjs [image]   (default shop-backend:local)
 import { execFileSync } from "node:child_process";
+import { chmodSync, copyFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -29,13 +32,21 @@ tryDocker("rm", "-f", name);
 const config = JSON.parse(docker("image", "inspect", image, "--format", "{{json .Config}}"));
 check("image runs as user 10001", config.User === "10001:10001", config.User);
 
+// The app's user (10001) must be able to read the keys, as on the server (DEPLOYMENT 10): a readable copy.
+const keys = mkdtempSync(join(tmpdir(), "image-check-"));
+for (const file of ["jwt-private.pem", "jwt-public.pem"]) {
+  copyFileSync(`${root}backend/keys/${file}`, join(keys, file));
+  chmodSync(join(keys, file), 0o444);
+}
+chmodSync(keys, 0o755);
+
 docker("run", "-d", "--name", name, "--network", network,
   "--read-only", "--tmpfs", "/tmp:size=256m", "--cap-drop", "ALL", "--security-opt", "no-new-privileges:true", "--memory", "640m",
   "--env-file", `${root}backend/.env`,
   "-e", "DB_URL=jdbc:postgresql://postgres:5432/matessa?currentSchema=shop",
   "-e", "REDIS_HOST=redis", "-e", "REDIS_PORT=6379",
   "-e", "JWT_PRIVATE_KEY=file:/keys/jwt-private.pem", "-e", "JWT_PUBLIC_KEY=file:/keys/jwt-public.pem",
-  "-v", `${root}backend/keys:/keys:ro`,
+  "-v", `${keys}:/keys:ro`,
   image);
 
 const deadline = Date.now() + 120_000;
@@ -57,5 +68,6 @@ if (ready) {
 }
 
 tryDocker("rm", "-f", name);
+rmSync(keys, { recursive: true, force: true });
 console.log(failures === 0 ? "ALL OK" : `${failures} failed`);
 process.exit(failures === 0 ? 0 : 1);
