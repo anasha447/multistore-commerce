@@ -15,4 +15,7 @@ public interface OrderService {
 	 */
 	OrderResponse place(NewOrder order);
 
+	/** For checkout's own replay of a key: no owner check here; callers check who asks. */
+	OrderResponse load(Long orderId);
+
 }

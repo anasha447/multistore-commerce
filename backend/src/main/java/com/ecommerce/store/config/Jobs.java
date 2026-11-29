@@ -6,7 +6,10 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/** What every copy of the app does for itself, again and again. See also DeniedAccountsJob. */
+/**
+ * What every copy of the app does for itself, again and again. Switches scheduling on, so @Scheduled methods
+ * elsewhere (DeniedAccountsJob, CheckoutService.forgetOldKeys) run only where jobs are on.
+ */
 @Component
 @EnableScheduling
 @ConditionalOnBooleanProperty(name = "store.jobs", matchIfMissing = true)
@@ -14,6 +17,7 @@ import org.springframework.stereotype.Component;
 class Jobs {
 
 	private final StoreCacheManager caches;
+
 
 	@Scheduled(fixedDelayString = "PT2S")
 	void repeatFailedClears() {
