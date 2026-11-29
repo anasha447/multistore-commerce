@@ -2,6 +2,7 @@ package com.ecommerce.store.service.impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,8 +15,11 @@ import com.ecommerce.store.dto.response.VariantPriceStockResponse;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.Product;
 import com.ecommerce.store.model.ProductVariant;
+import com.ecommerce.store.repository.CategoryRepository;
+import com.ecommerce.store.repository.DiscountRepository;
 import com.ecommerce.store.repository.ProductRepository;
 import com.ecommerce.store.repository.ProductVariantRepository;
+import com.ecommerce.store.service.Pricing;
 import com.ecommerce.store.service.Skus;
 import com.ecommerce.store.service.interfaces.AuditService;
 import com.ecommerce.store.service.interfaces.CatalogReadService;
@@ -36,6 +40,12 @@ class VariantServiceImpl implements VariantService {
 	private final CatalogReadService reads;
 
 	private final AuditService audit;
+
+	private final DiscountRepository discounts;
+
+	private final CategoryRepository categories;
+
+	private final Clock clock;
 
 	/** The catalog part from one cache, each variant's stock from another (30 s). */
 	@Override
@@ -157,7 +167,8 @@ class VariantServiceImpl implements VariantService {
 
 	private ProductVariantResponse response(ProductVariant variant, Product product, int stock) {
 		BigDecimal list = Prices.list(variant, product);
-		return ProductVariantResponse.from(variant, list, Prices.effective(list), stock);
+		return ProductVariantResponse.from(variant, list,
+				Pricing.effective(list, Prices.applying(product, discounts, categories, clock.instant())), stock);
 	}
 
 	/** Live from Postgres: what a write compares and records must not come from a cache. */

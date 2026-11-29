@@ -80,7 +80,7 @@ class CacheTests {
 	@BeforeEach
 	void createCaches() {
 		JavaType string = TypeFactory.createDefaultInstance().constructType(String.class);
-		test = new StoreCacheManager(connections, redis, stoppable, "matessa",
+		test = new StoreCacheManager(connections, redis, stoppable, "matessa", java.util.Optional::empty,
 				List.of(new CacheSpec("plain", Duration.ofMinutes(10), string), new CacheSpec("list", Duration.ofMinutes(10), string, "g" + run),
 						new CacheSpec("detail", Duration.ofMinutes(10), string, "g" + run)));
 		test.afterPropertiesSet();

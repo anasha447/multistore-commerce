@@ -17,6 +17,12 @@ public interface DiscountRepository extends JpaRepository<Discount, Long> {
 			order by d.createdAt""")
 	List<Discount> findApplying(Long productId, Collection<Long> categoryIds, Instant now);
 
+	/** The next moment after now at which an active discount starts or ends; null when none will. */
+	@Query("""
+			select min(case when d.validFrom > :now then d.validFrom else d.validTo end) from Discount d
+			where d.active and d.validTo > :now""")
+	Instant findNextChange(Instant now);
+
 	/** The same for many products at once; neither collection may be empty. */
 	@Query("""
 			select d from Discount d
