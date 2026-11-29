@@ -64,7 +64,8 @@ class PricingServiceImpl implements PricingService {
 				.filter(d -> product.getId().equals(d.getProductId()) || path.contains(d.getCategoryId()))
 				.map(d -> new Pricing.Reduction(d.getType(), d.getValue()))
 				.toList();
-			priced.put(variant.getId(), new Pricing.Priced(variant.getId(), Prices.list(variant, product),
+			priced.put(variant.getId(), new Pricing.Priced(variant.getId(), product.getName(), variant.getSku(),
+					Prices.list(variant, product),
 					product.isActive() && variant.isActive(), reductions));
 		}
 		return Pricing.quote(merged, priced);
