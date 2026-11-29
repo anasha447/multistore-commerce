@@ -34,7 +34,8 @@ class AuditTests {
 			"POST /api/products/{}/variants", "PUT /api/variants/{}", "DELETE /api/variants/{}",
 			"POST /api/products/{}/images", "POST /api/products/{}/images/upload", "PUT /api/images/{}", "DELETE /api/images/{}",
 			"POST /api/discounts", "PUT /api/discounts/{}", "DELETE /api/discounts/{}",
-			"POST /api/coupons", "PUT /api/coupons/{}", "DELETE /api/coupons/{}");
+			"POST /api/coupons", "PUT /api/coupons/{}", "DELETE /api/coupons/{}",
+			"PUT /api/orders/{}/status", "PUT /api/orders/{}/shipping");
 
 	@Autowired
 	private Api api;
