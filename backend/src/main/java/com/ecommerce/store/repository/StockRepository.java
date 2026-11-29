@@ -59,6 +59,14 @@ public class StockRepository {
 			.single();
 	}
 
+	/** The variant's restock level; empty when it has none. */
+	public Optional<Integer> findRestockLevel(Long variantId) {
+		return jdbc.sql("select restock_level from product_variants where id = ? and restock_level is not null")
+			.params(variantId)
+			.query(Integer.class)
+			.optional();
+	}
+
 	/** Adds the change if the level stays at zero or above; empty when it would not. */
 	public Optional<Integer> change(Long variantId, int delta) {
 		List<Integer> after = jdbc.sql("""

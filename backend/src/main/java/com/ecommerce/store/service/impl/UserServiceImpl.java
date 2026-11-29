@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -24,6 +25,7 @@ import com.ecommerce.store.model.User;
 import com.ecommerce.store.model.enums.Role;
 import com.ecommerce.store.repository.UserRepository;
 import com.ecommerce.store.security.PasswordPolicy;
+import com.ecommerce.store.service.StaffCreated;
 import com.ecommerce.store.service.interfaces.AuditService;
 import com.ecommerce.store.service.interfaces.UserService;
 
@@ -44,6 +46,8 @@ class UserServiceImpl implements UserService {
 	private final AuditService audit;
 
 	private final TransactionTemplate transaction;
+
+	private final ApplicationEventPublisher events;
 
 	private final Clock clock;
 
@@ -168,6 +172,7 @@ class UserServiceImpl implements UserService {
 				User saved = users.saveAndFlush(user);
 				if (audited) {
 					audit.record("STAFF_CREATED", "user", saved.getId(), null, AdminUserResponse.from(saved));
+					events.publishEvent(new StaffCreated(saved.getId()));
 				}
 				return saved;
 			});

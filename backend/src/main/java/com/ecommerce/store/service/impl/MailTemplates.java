@@ -89,6 +89,27 @@ final class MailTemplates {
 				List.of(), viewLabel(order), orderLink(store, order)));
 	}
 
+	static Mail welcome(MailSettings store, String to, String code, int percent) {
+		return render(store, to, new Message("Welcome to " + store.storeName() + ": " + percent + "% off your first order", "Welcome aboard",
+				List.of("Thank you for joining the " + store.storeName() + " list.",
+						"Here is your code for " + percent + "% off your first order. It works once, for the next 30 days."),
+				List.<String[]>of(new String[] { "Your code", code }), "Shop now", store.link("/shop")));
+	}
+
+	/** No password: the admin passes it on, and it must be changed at first sign-in. */
+	static Mail staffCreated(MailSettings store, String to, String firstName) {
+		return render(store, to, new Message("Your " + store.storeName() + " staff account", "Hello " + firstName,
+				List.of("An account has been made for you to look after the " + store.storeName() + " shop.",
+						"Sign in with this email and the password the admin gave you. You will be asked to choose a new one."),
+				List.of(), "Sign in", store.link("/login")));
+	}
+
+	static Mail stockLow(MailSettings store, String to, String sku, String product, int left, int restockLevel) {
+		return render(store, to, new Message("Low stock: " + sku, "Low stock",
+				List.of(product + " (" + sku + ") is down to " + left + ". Its restock level is " + restockLevel + "."),
+				List.of(), "Open the dashboard", store.link("/admin")));
+	}
+
 	/** Guests track with the order number only; their email never goes in an address. */
 	static String orderLink(MailSettings store, Order order) {
 		return (order.getUserId() == null)

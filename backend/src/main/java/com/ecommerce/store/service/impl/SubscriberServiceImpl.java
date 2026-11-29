@@ -2,6 +2,7 @@ package com.ecommerce.store.service.impl;
 
 import java.time.Clock;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +17,7 @@ import com.ecommerce.store.model.Subscriber;
 import com.ecommerce.store.model.User;
 import com.ecommerce.store.repository.SubscriberRepository;
 import com.ecommerce.store.service.Paging;
+import com.ecommerce.store.service.Subscribed;
 import com.ecommerce.store.service.interfaces.CouponService;
 import com.ecommerce.store.service.interfaces.SubscriberService;
 
@@ -35,6 +37,8 @@ class SubscriberServiceImpl implements SubscriberService {
 
 	private final TransactionTemplate transaction;
 
+	private final ApplicationEventPublisher events;
+
 	private final Clock clock;
 
 	/** Subscriber and coupon in one transaction. Two first sign-ups at once: one code, the other the repeat answer. */
@@ -53,6 +57,7 @@ class SubscriberServiceImpl implements SubscriberService {
 				subscriber.setSource("newsletter");
 				subscriber.setCreatedAt(clock.instant());
 				subscribers.saveAndFlush(subscriber);
+				events.publishEvent(new Subscribed(subscriber.getId()));
 				return new SubscribeResponse(email, code, WELCOME_PERCENT, WELCOME);
 			});
 		}

@@ -6,6 +6,8 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Optional;
@@ -24,11 +26,19 @@ import com.ecommerce.store.model.enums.MailStatus;
 import com.ecommerce.store.model.enums.OrderStatus;
 import com.ecommerce.store.repository.OrderItemRepository;
 import com.ecommerce.store.repository.OrderRepository;
+import com.ecommerce.store.repository.ProductRepository;
+import com.ecommerce.store.repository.ProductVariantRepository;
+import com.ecommerce.store.repository.StockRepository;
+import com.ecommerce.store.repository.SubscriberRepository;
 import com.ecommerce.store.repository.SentMailRepository;
 import com.ecommerce.store.repository.UserRepository;
 import com.ecommerce.store.service.OrderCancelled;
+import com.ecommerce.store.service.OrderNumbers;
 import com.ecommerce.store.service.OrderPlaced;
 import com.ecommerce.store.service.OrderStatusChanged;
+import com.ecommerce.store.service.StaffCreated;
+import com.ecommerce.store.service.StockLow;
+import com.ecommerce.store.service.Subscribed;
 import com.ecommerce.store.service.interfaces.NotificationService;
 
 /**
@@ -50,6 +60,14 @@ class NotificationServiceImpl implements NotificationService {
 	private final OrderItemRepository items;
 
 	private final UserRepository users;
+
+	private final SubscriberRepository subscribers;
+
+	private final ProductVariantRepository variants;
+
+	private final ProductRepository products;
+
+	private final StockRepository stock;
 
 	private final SentMailRepository sent;
 
@@ -91,6 +109,42 @@ class NotificationServiceImpl implements NotificationService {
 		Order order = orders.findById(event.orderId()).orElseThrow();
 		recipient(order).ifPresent(to -> send("ORDER_CANCELLED", "order-cancelled:" + order.getId(),
 				MailTemplates.orderCancelled(store, to, order)));
+	}
+
+	@Override
+	@Async
+	@TransactionalEventListener
+	public void subscribed(Subscribed event) {
+		subscribers.findById(event.subscriberId())
+			.filter(subscriber -> subscriber.getCouponCode() != null)
+			.ifPresent(subscriber -> send("WELCOME", "welcome:" + subscriber.getId(), MailTemplates.welcome(store, subscriber.getEmail(),
+					subscriber.getCouponCode(), SubscriberServiceImpl.WELCOME_PERCENT)));
+	}
+
+	@Override
+	@Async
+	@TransactionalEventListener
+	public void staffCreated(StaffCreated event) {
+		users.findById(event.userId())
+			.ifPresent(user -> send("STAFF_CREATED", "staff-created:" + user.getId(),
+					MailTemplates.staffCreated(store, user.getEmail(), user.getFirstName())));
+	}
+
+	@Override
+	@Async
+	@TransactionalEventListener
+	public void stockLow(StockLow event) {
+		if (store.staffAlert() == null || store.staffAlert().isBlank()) {
+			log.info("No STAFF_ALERT_EMAIL: low stock of variant {} not mailed", event.variantId());
+			return;
+		}
+		variants.findById(event.variantId()).filter(variant -> variant.getRestockLevel() != null).ifPresent(variant -> {
+			int left = stock.findLevels(List.of(variant.getId())).getOrDefault(variant.getId(), 0);
+			String product = products.findById(variant.getProductId()).map(found -> found.getName()).orElse(variant.getSku());
+			LocalDate day = LocalDate.ofInstant(clock.instant(), OrderNumbers.SHOP_ZONE);
+			send("STOCK_LOW", "stock-low:" + variant.getId() + ":" + day,
+					MailTemplates.stockLow(store, store.staffAlert(), variant.getSku(), product, left, variant.getRestockLevel()));
+		});
 	}
 
 	/** The account's address, or the guest's. */
