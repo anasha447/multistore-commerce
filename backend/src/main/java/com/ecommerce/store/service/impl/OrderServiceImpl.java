@@ -3,7 +3,9 @@ package com.ecommerce.store.service.impl;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -13,6 +15,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import com.ecommerce.store.config.PaymentProvider;
 import com.ecommerce.store.config.StoreProperties;
+import com.ecommerce.store.dto.request.UpdateOrderStatusRequest;
+import com.ecommerce.store.dto.request.UpdateShippingRequest;
 import com.ecommerce.store.dto.response.OrderResponse;
 import com.ecommerce.store.dto.response.OrderStatusHistoryResponse;
 import com.ecommerce.store.dto.response.OrderSummaryResponse;
@@ -33,6 +37,9 @@ import com.ecommerce.store.service.OrderNumbers;
 import com.ecommerce.store.service.Paging;
 import com.ecommerce.store.service.Pricing;
 import com.ecommerce.store.service.interfaces.OrderService;
+import com.ecommerce.store.service.interfaces.AuditService;
+import com.ecommerce.store.service.interfaces.CouponService;
+import com.ecommerce.store.service.interfaces.InventoryService;
 import com.ecommerce.store.service.interfaces.PaymentService;
 
 @Service
@@ -52,6 +59,12 @@ class OrderServiceImpl implements OrderService {
 	private final OrderHistoryRepository history;
 
 	private final PaymentService payments;
+
+	private final InventoryService inventory;
+
+	private final CouponService coupons;
+
+	private final AuditService audit;
 
 	private final StoreProperties store;
 
@@ -149,6 +162,92 @@ class OrderServiceImpl implements OrderService {
 	public List<OrderStatusHistoryResponse> history(Long userId, Long orderId) {
 		Order order = visible(userId, orders.findById(orderId).orElse(null));
 		return history.findByOrderIdOrderByChangedAt(order.getId()).stream().map(OrderStatusHistoryResponse::from).toList();
+	}
+
+	@Override
+	@Transactional
+	public OrderResponse cancel(Long userId, Long orderId) {
+		Order order = visible(userId, orders.findById(orderId).orElse(null));
+		return cancel(order, null);
+	}
+
+	@Override
+	@Transactional
+	public OrderResponse changeStatus(Long orderId, UpdateOrderStatusRequest request) {
+		Order order = orders.findById(orderId).orElseThrow(OrderServiceImpl::notFound);
+		if (request.status() == OrderStatus.CANCELLED) {
+			return cancel(order, request.note());
+		}
+		OrderResponse before = response(order);
+		OrderStatus from = order.getStatus();
+		if (!from.canMoveTo(request.status())) {
+			throw ApiException.badRequest("Illegal status transition");
+		}
+		switch (request.status()) {
+			case PAID -> {
+				if (order.getPaymentStatus() == PaymentStatus.PENDING) {
+					order.setPaymentStatus(PaymentStatus.COMPLETED);
+					payments.complete(order.getId());
+				}
+			}
+			case SHIPPED -> order.setShippingStatus(ShippingStatus.SHIPPED);
+			case DELIVERED -> order.setShippingStatus(ShippingStatus.DELIVERED);
+			default -> throw new IllegalStateException("No move to " + request.status());
+		}
+		return move(order, from, request.status(), request.note(), before, "ORDER_STATUS_CHANGED");
+	}
+
+	@Override
+	@Transactional
+	public OrderResponse changeShipping(Long orderId, UpdateShippingRequest request) {
+		Order order = orders.findById(orderId).orElseThrow(OrderServiceImpl::notFound);
+		OrderResponse before = response(order);
+		order.setShippingMethod(request.shippingMethod().strip());
+		order.setTrackingNumber((request.trackingNumber() == null || request.trackingNumber().isBlank()) ? null
+				: request.trackingNumber().strip());
+		order.setUpdatedAt(clock.instant());
+		orders.flush();
+		OrderResponse after = response(order);
+		audit.record("ORDER_SHIPPING_CHANGED", "order", order.getId(), before, after);
+		return after;
+	}
+
+	/** Lock order as in checkout: variants (putBack), coupon (giveBack), then the order itself. */
+	private OrderResponse cancel(Order order, String note) {
+		if (order.getStatus() == OrderStatus.CANCELLED) {
+			throw ApiException.conflict("Order is already cancelled");
+		}
+		if (!order.getStatus().canMoveTo(OrderStatus.CANCELLED)) {
+			throw ApiException.conflict("Order cannot be cancelled after it has shipped");
+		}
+		OrderResponse before = response(order);
+		Map<Long, Integer> quantities = new LinkedHashMap<>();
+		before.items().forEach(item -> quantities.merge(item.productVariantId(), item.quantity(), Integer::sum));
+		inventory.putBack(order.getOrderNumber(), quantities);
+		coupons.giveBack(order.getOrderNumber());
+		if (order.getPaymentStatus() == PaymentStatus.COMPLETED) {
+			order.setPaymentStatus(PaymentStatus.REFUNDED);
+			payments.refund(order.getId());
+		}
+		return move(order, order.getStatus(), OrderStatus.CANCELLED, note, before, "ORDER_CANCELLED");
+	}
+
+	/** Saves the move with its history row; staff moves are audited too. A simultaneous edit fails on the version. */
+	private OrderResponse move(Order order, OrderStatus from, OrderStatus to, String note, OrderResponse before, String action) {
+		Instant now = clock.instant();
+		order.setStatus(to);
+		order.setUpdatedAt(now);
+		record(order, from, to, note, now);
+		orders.flush();
+		OrderResponse after = response(order);
+		if (caller.isStaff()) {
+			audit.record(action, "order", order.getId(), before, after);
+		}
+		return after;
+	}
+
+	private OrderResponse response(Order order) {
+		return OrderResponse.from(order, items.findByOrderIdOrderByLineNo(order.getId()));
 	}
 
 	/** An id or a number is never proof: only the owner and staff see an order. */

@@ -3,6 +3,8 @@ package com.ecommerce.store.service.interfaces;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import com.ecommerce.store.dto.request.UpdateOrderStatusRequest;
+import com.ecommerce.store.dto.request.UpdateShippingRequest;
 import com.ecommerce.store.dto.response.OrderResponse;
 import com.ecommerce.store.dto.response.OrderStatusHistoryResponse;
 import com.ecommerce.store.dto.response.OrderSummaryResponse;
@@ -32,6 +34,18 @@ public interface OrderService {
 	OrderResponse byNumber(Long userId, String orderNumber);
 
 	List<OrderStatusHistoryResponse> history(Long userId, Long orderId);
+
+	/**
+	 * The owner or staff, before it ships. Puts the stock back, gives the coupon use back and refunds a completed
+	 * payment, all in one transaction. 409 when shipped or already cancelled.
+	 */
+	OrderResponse cancel(Long userId, Long orderId);
+
+	/** Staff: only legal moves (400 otherwise). PAID completes a pending payment; SHIPPED and DELIVERED move shipping. */
+	OrderResponse changeStatus(Long orderId, UpdateOrderStatusRequest request);
+
+	/** Staff: how it is sent and its tracking number. */
+	OrderResponse changeShipping(Long orderId, UpdateShippingRequest request);
 
 	/** A guest order by its number and the email it was placed with; 404 otherwise, and for account orders. */
 	OrderResponse track(String orderNumber, String email);

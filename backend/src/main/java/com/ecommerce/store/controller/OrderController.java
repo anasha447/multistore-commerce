@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,6 +18,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import com.ecommerce.store.dto.request.CheckoutRequest;
 import com.ecommerce.store.dto.request.GuestCheckoutRequest;
+import com.ecommerce.store.dto.request.UpdateOrderStatusRequest;
+import com.ecommerce.store.dto.request.UpdateShippingRequest;
 import com.ecommerce.store.dto.response.OrderResponse;
 import com.ecommerce.store.dto.response.OrderStatusHistoryResponse;
 import com.ecommerce.store.dto.response.OrderSummaryResponse;
@@ -77,6 +80,21 @@ class OrderController {
 	@GetMapping("/{id}/history")
 	List<OrderStatusHistoryResponse> history(@CurrentUserId Long userId, @PathVariable Long id) {
 		return orderService.history(userId, id);
+	}
+
+	@PostMapping("/{id}/cancel")
+	OrderResponse cancel(@CurrentUserId Long userId, @PathVariable Long id) {
+		return orderService.cancel(userId, id);
+	}
+
+	@PutMapping("/{id}/status")
+	OrderResponse changeStatus(@PathVariable Long id, @Valid @RequestBody UpdateOrderStatusRequest request) {
+		return orderService.changeStatus(id, request);
+	}
+
+	@PutMapping("/{id}/shipping")
+	OrderResponse changeShipping(@PathVariable Long id, @Valid @RequestBody UpdateShippingRequest request) {
+		return orderService.changeShipping(id, request);
 	}
 
 	/** Guests only: the number and the email together. */
