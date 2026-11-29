@@ -28,6 +28,7 @@ import com.ecommerce.store.repository.DiscountRepository;
 import com.ecommerce.store.repository.ProductImageRepository;
 import com.ecommerce.store.repository.ProductRepository;
 import com.ecommerce.store.repository.ProductVariantRepository;
+import com.ecommerce.store.service.Pricing;
 import com.ecommerce.store.service.interfaces.CatalogReadService;
 
 /** Reads only; the catalog services own the tables and clear these caches after their commits. */
@@ -114,9 +115,10 @@ class CatalogReadServiceImpl implements CatalogReadService {
 		if (product == null) {
 			return null;
 		}
+		List<Pricing.Reduction> discounted = Prices.applying(product, discounts, categories, clock.instant());
 		return variants.findByProductIdAndActiveTrueOrderByCreatedAt(productId).stream().map(variant -> {
 			BigDecimal list = Prices.list(variant, product);
-			return ProductVariantResponse.from(variant, list, Prices.effective(list), 0);
+			return ProductVariantResponse.from(variant, list, Pricing.effective(list, discounted), 0);
 		}).toList();
 	}
 
@@ -130,7 +132,7 @@ class CatalogReadServiceImpl implements CatalogReadService {
 			return null;
 		}
 		return new VariantPriceStockResponse(variant.getId(), product.getId(), variant.getSku(), product.getName(),
-				Prices.effective(Prices.list(variant, product)), 0, product.isActive() && variant.isActive());
+				Pricing.effective(Prices.list(variant, product), Prices.applying(product, discounts, categories, clock.instant())), 0, product.isActive() && variant.isActive());
 	}
 
 	@Override

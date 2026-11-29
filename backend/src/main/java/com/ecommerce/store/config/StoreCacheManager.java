@@ -51,30 +51,39 @@ class StoreCacheManager extends RedisCacheManager {
 
 	private final Map<String, String> groups = new HashMap<>();
 
+	private final Map<String, Duration> lifetimes = new HashMap<>();
+
 	private final List<StoreCache> caches = new ArrayList<>();
 
 	/** Groups whose clear did not reach Redis. */
 	private final Map<String, Object> unclearedGroups = new ConcurrentHashMap<>();
 
 	StoreCacheManager(RedisConnectionFactory connections, StringRedisTemplate redis, RedisGuard guard, String store,
-			List<CacheSpec> specs) {
+			Supplier<Optional<Duration>> priceHorizon, List<CacheSpec> specs) {
 		// by default Spring writes and clears in the background: a reader could still see what was just changed
 		super(RedisCacheWriter.create(connections, writer -> writer.immediateWrites().collectStatistics()), RedisCacheConfiguration.defaultCacheConfig(),
-				false, configurations(specs, store));
+				false, configurations(specs, store, priceHorizon));
 		this.redis = redis;
 		this.guard = guard;
 		this.store = store;
 		specs.stream().filter(spec -> spec.group() != null).forEach(spec -> groups.put(spec.name(), spec.group()));
+		specs.forEach(spec -> lifetimes.put(spec.name(), spec.lifetime()));
 		setTransactionAware(true);
 	}
 
-	private static Map<String, RedisCacheConfiguration> configurations(List<CacheSpec> specs, String store) {
+	private static Map<String, RedisCacheConfiguration> configurations(List<CacheSpec> specs, String store,
+			Supplier<Optional<Duration>> priceHorizon) {
 		JsonMapper json = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES).build();
 		Map<String, RedisCacheConfiguration> all = new HashMap<>();
 		for (CacheSpec spec : specs) {
 			all.put(spec.name(), RedisCacheConfiguration.defaultCacheConfig()
 				.computePrefixWith(name -> "s:" + store + ":" + VERSION + ":" + name + ":")
-				.entryTtl((key, value) -> (value == null || value instanceof NullValue) ? MISSING : vary(spec.lifetime()))
+				.entryTtl((key, value) -> {
+					if (value == null || value instanceof NullValue) {
+						return MISSING;
+					}
+					return spec.prices() ? bounded(vary(spec.lifetime()), priceHorizon) : vary(spec.lifetime());
+				})
 				.serializeValuesWith(SerializationPair.fromSerializer(new JacksonJsonRedisSerializer<>(json, spec.type()))));
 		}
 		return all;
@@ -85,9 +94,24 @@ class StoreCacheManager extends RedisCacheManager {
 		return lifetime.multipliedBy(ThreadLocalRandom.current().nextLong(90, 111)).dividedBy(100);
 	}
 
+	/** No longer than until the next discount start or end. Without an answer from Postgres, briefly. */
+	private static Duration bounded(Duration lifetime, Supplier<Optional<Duration>> priceHorizon) {
+		try {
+			return priceHorizon.get()
+				.filter(left -> left.compareTo(lifetime) < 0)
+				.map(left -> left.isPositive() ? left : Duration.ofMillis(1))
+				.orElse(lifetime);
+		}
+		catch (RuntimeException ex) {
+			log.warn("The next discount change could not be read; prices are cached briefly", ex);
+			return MISSING;
+		}
+	}
+
 	@Override
 	protected RedisCache createRedisCache(String name, RedisCacheConfiguration configuration) {
-		StoreCache cache = new StoreCache(name, getCacheWriter(), configuration, groups.get(name));
+		StoreCache cache = new StoreCache(name, getCacheWriter(), configuration, groups.get(name),
+				lifetimes.getOrDefault(name, MISSING));
 		caches.add(cache);
 		return cache;
 	}
@@ -119,10 +143,11 @@ class StoreCacheManager extends RedisCacheManager {
 		/** Keys whose clear did not reach Redis; forgotten when the entry has expired anyway. */
 		private final Cache<Object, Object> uncleared;
 
-		private StoreCache(String name, RedisCacheWriter writer, RedisCacheConfiguration configuration, String group) {
+		private StoreCache(String name, RedisCacheWriter writer, RedisCacheConfiguration configuration, String group,
+				Duration lifetime) {
 			super(name, writer, configuration);
 			this.group = group;
-			Duration longest = configuration.getTtlFunction().getTimeToLive("", "").multipliedBy(2);
+			Duration longest = lifetime.multipliedBy(2);
 			this.uncleared = Caffeine.newBuilder().expireAfterWrite(longest).build();
 		}
 
