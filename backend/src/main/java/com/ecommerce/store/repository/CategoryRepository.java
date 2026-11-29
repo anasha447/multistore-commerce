@@ -1,5 +1,6 @@
 package com.ecommerce.store.repository;
 
+import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -31,6 +32,23 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 			    select c.id, c.parent_id, p.depth + 1 from categories c join path p on c.id = p.parent_id)
 			select id from path order by depth""")
 	List<Long> findPath(Long id);
+
+	/** For each category: itself and every category above it, as (start, id) rows. */
+	@Query(nativeQuery = true, value = """
+			with recursive path (start, id, parent_id) as (
+			    select id, id, parent_id from categories where id in (:ids)
+			    union all
+			    select p.start, c.id, c.parent_id from categories c join path p on c.id = p.parent_id)
+			select start, id from path""")
+	List<PathStep> findPaths(Collection<Long> ids);
+
+	interface PathStep {
+
+		Long getStart();
+
+		Long getId();
+
+	}
 
 	/** Moves in the tree wait for each other until commit, so two moves cannot close a loop together. */
 	@Query(nativeQuery = true, value = "select 1 from (select pg_advisory_xact_lock(7311001)) tree")

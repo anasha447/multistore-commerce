@@ -17,4 +17,11 @@ public interface DiscountRepository extends JpaRepository<Discount, Long> {
 			order by d.createdAt""")
 	List<Discount> findApplying(Long productId, Collection<Long> categoryIds, Instant now);
 
+	/** The same for many products at once; neither collection may be empty. */
+	@Query("""
+			select d from Discount d
+			where d.active and d.validFrom <= :now and d.validTo > :now
+			  and (d.productId in :productIds or d.categoryId in :categoryIds)""")
+	List<Discount> findApplyingToAny(Collection<Long> productIds, Collection<Long> categoryIds, Instant now);
+
 }

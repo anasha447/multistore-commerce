@@ -20,10 +20,10 @@ import com.ecommerce.store.dto.response.CouponResponse;
 import com.ecommerce.store.dto.response.CouponValidationResponse;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.Coupon;
-import com.ecommerce.store.model.enums.DiscountType;
 import com.ecommerce.store.repository.CouponRepository;
 import com.ecommerce.store.repository.CouponUseRepository;
 import com.ecommerce.store.service.Paging;
+import com.ecommerce.store.service.Pricing;
 import com.ecommerce.store.service.interfaces.AuditService;
 import com.ecommerce.store.service.interfaces.CouponService;
 
@@ -128,12 +128,8 @@ class CouponServiceImpl implements CouponService {
 		return Optional.empty();
 	}
 
-	/** A percentage of the subtotal, or the fixed value; never more than the subtotal. */
 	private static BigDecimal amount(Coupon coupon, BigDecimal subtotal) {
-		BigDecimal amount = (coupon.getDiscountType() == DiscountType.PERCENTAGE)
-				? subtotal.multiply(coupon.getDiscountValue()).divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP)
-				: coupon.getDiscountValue();
-		return amount.min(subtotal).setScale(2, RoundingMode.HALF_UP);
+		return Pricing.couponAmount(new Pricing.Reduction(coupon.getDiscountType(), coupon.getDiscountValue()), subtotal);
 	}
 
 	/** A code taken at the same moment by another request still answers 409, not a database error. */
