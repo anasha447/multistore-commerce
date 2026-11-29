@@ -12,6 +12,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import tools.jackson.databind.type.TypeFactory;
 
 import com.ecommerce.store.dto.response.AddressResponse;
+import com.ecommerce.store.dto.response.CartLines;
 import com.ecommerce.store.dto.response.CategoryResponse;
 import com.ecommerce.store.dto.response.DiscountResponse;
 import com.ecommerce.store.dto.response.ProductImageResponse;
@@ -49,6 +50,7 @@ class CacheConfig {
 				new CacheSpec(CacheNames.DISCOUNTS, tenMinutes, t.constructCollectionType(List.class, DiscountResponse.class), catalog)
 					.withPrices(),
 				new CacheSpec(CacheNames.DISCOUNT, tenMinutes, t.constructType(DiscountResponse.class), catalog),
+				new CacheSpec(CacheNames.CART, Duration.ofMinutes(10), t.constructType(CartLines.class)),
 				new CacheSpec(CacheNames.STOCK, Duration.ofSeconds(30), t.constructType(Integer.class))));
 	}
 

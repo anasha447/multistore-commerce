@@ -24,6 +24,9 @@ public final class CacheNames {
 
 	public static final String DISCOUNT = "discount";
 
+	/** An account's cart lines, without prices or stock. */
+	public static final String CART = "cart";
+
 	/** Stock apart from the catalog: it changes with every order (CACHING.md, why stock is separate). */
 	public static final String STOCK = "stock";
 
