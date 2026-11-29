@@ -1,6 +1,7 @@
 package com.ecommerce.store.service.interfaces;
 
 import com.ecommerce.store.dto.request.CartItemRequest;
+import com.ecommerce.store.dto.request.CartPriceRequest;
 import com.ecommerce.store.dto.request.UpdateCartItemRequest;
 import com.ecommerce.store.dto.response.CartResponse;
 
@@ -18,5 +19,8 @@ public interface CartService {
 	void remove(Long userId, Long itemId);
 
 	void clear(Long userId);
+
+	/** A guest basket, priced like a cart: cartId and userId null, a line's id is its variant id. */
+	CartResponse price(CartPriceRequest request);
 
 }
