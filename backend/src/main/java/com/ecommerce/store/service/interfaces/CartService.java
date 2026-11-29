@@ -1,9 +1,11 @@
 package com.ecommerce.store.service.interfaces;
 
+import java.util.List;
 import com.ecommerce.store.dto.request.CartItemRequest;
 import com.ecommerce.store.dto.request.CartPriceRequest;
 import com.ecommerce.store.dto.request.UpdateCartItemRequest;
 import com.ecommerce.store.dto.response.CartResponse;
+import com.ecommerce.store.service.Pricing;
 
 /** Owns carts and their lines. Prices come from Pricing, stock from InventoryService. */
 public interface CartService {
@@ -19,6 +21,9 @@ public interface CartService {
 	void remove(Long userId, Long itemId);
 
 	void clear(Long userId);
+
+	/** For checkout: the lines from Postgres, never from Redis, in the order added. Empty when there are none. */
+	List<Pricing.Line> checkoutLines(Long userId);
 
 	/** A guest basket, priced like a cart: cartId and userId null, a line's id is its variant id. */
 	CartResponse price(CartPriceRequest request);
