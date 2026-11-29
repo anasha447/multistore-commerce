@@ -144,7 +144,25 @@ services:
     mem_limit: 128m
     restart: unless-stopped
 
+  # hourly encrypted dumps to the backup bucket (DEPLOYMENT 7); deploy.sh also runs one before a release
+  backup:
+    <<: *logging
+    build: ./backup
+    image: shop-backup
+    env_file: ["${ENV_DIR:-/opt/shop/env}/backup.env"]
+    networks: [data, backup-net]
+    mem_limit: 128m
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+
 networks:
+  # the backup's way out to the bucket; it reaches nothing else
+  backup-net: {}
   edge: {}
   matessa-net: {}
   adventure-net: {}
