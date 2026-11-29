@@ -27,7 +27,8 @@ cd ../frontend && npm ci && npm run dev          # the storefront on port 3100
 `node scripts/smoke/sign-in.mjs` checks sign-in through the storefront; `catalog.mjs` creates, edits, uploads and
 deactivates through the admin's paths and checks the shop shows it; `cart.mjs` runs a customer cart, a guest
 basket, the coupon preview and the admin coupon and discount calls; `checkout.mjs` places guest and signed-in
-orders (double click, retry, tracking, cancel) and walks the admin order steps; `limits.mjs` checks limits by visitor address
+orders (double click, retry, tracking, cancel) and walks the admin order steps; `engagement.mjs` reviews a product, keeps it
+in a wishlist, sends the contact form, signs up for the newsletter and opens every dashboard; `limits.mjs` checks limits by visitor address
 (storefront started with `TRUST_PROXY_IP_HEADER=true`). The first admin is in `backend/.env`. Uploaded images go to
 `backend/media/` locally (`MEDIA_STORE=local`).
 
