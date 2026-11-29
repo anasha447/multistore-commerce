@@ -23,6 +23,7 @@ import com.ecommerce.store.dto.response.ReviewPage;
 import com.ecommerce.store.dto.response.ReviewSummaryResponse;
 import com.ecommerce.store.dto.response.VariantPriceStockResponse;
 import com.ecommerce.store.dto.response.UserResponse;
+import com.ecommerce.store.dto.response.WishlistResponse;
 
 /** Outside transactions: a cached answer needs no connection, and clearing waits for the commit. */
 @Configuration
@@ -55,6 +56,7 @@ class CacheConfig {
 				// reviews: one group, cleared by any review change
 				new CacheSpec(CacheNames.REVIEWS, Duration.ofMinutes(5), t.constructType(ReviewPage.class), "reviews"),
 				new CacheSpec(CacheNames.REVIEW_SUMMARY, Duration.ofMinutes(5), t.constructType(ReviewSummaryResponse.class), "reviews"),
+				new CacheSpec(CacheNames.WISHLIST, Duration.ofMinutes(10), t.constructType(WishlistResponse.class)),
 				new CacheSpec(CacheNames.CART, Duration.ofMinutes(10), t.constructType(CartLines.class)),
 				new CacheSpec(CacheNames.STOCK, Duration.ofSeconds(30), t.constructType(Integer.class))));
 	}

@@ -23,7 +23,7 @@ class CacheRulesTests {
 	private static final Set<String> PROVEN = Set.of(CacheNames.ME, CacheNames.ADDRESSES, CacheNames.CATEGORY,
 			CacheNames.CATEGORY_LISTS, CacheNames.PRODUCT, CacheNames.PRODUCT_PAGES, CacheNames.VARIANTS, CacheNames.VARIANT,
 			CacheNames.IMAGES, CacheNames.DISCOUNTS, CacheNames.DISCOUNT, CacheNames.CART, CacheNames.REVIEWS,
-			CacheNames.REVIEW_SUMMARY, CacheNames.STOCK);
+			CacheNames.REVIEW_SUMMARY, CacheNames.WISHLIST, CacheNames.STOCK);
 
 	private final List<Method> methods = new ClassFileImporter().importPackages("com.ecommerce.store.service.impl")
 		.stream()
