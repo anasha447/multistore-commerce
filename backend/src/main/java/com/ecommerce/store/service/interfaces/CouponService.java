@@ -33,6 +33,12 @@ public interface CouponService {
 	 */
 	BigDecimal claim(String code, String customerKey, String orderNumber, BigDecimal subtotal);
 
+	/**
+	 * In the caller's transaction: a single-use percentage code for one customer, valid 30 days, named WELCOME15-
+	 * and six characters from SecureRandom (CHECKOUT-AND-ORDERS section 5). Answers the code.
+	 */
+	String issueWelcome(int percent);
+
 	/** In the order transaction: gives the order's use back. Nothing happens the second time, or without a use. */
 	void giveBack(String orderNumber);
 
