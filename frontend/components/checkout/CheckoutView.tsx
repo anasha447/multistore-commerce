@@ -93,6 +93,9 @@ export function CheckoutView({
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const inFlight = useRef(false);
+  // Set once an order is placed: the basket is then emptied on purpose, and the empty-cart guard
+  // below must not send the shopper to /cart instead of the confirmation page.
+  const placed = useRef(false);
   const [error, setError] = useState<{ text: string; signIn?: boolean; checkOrders?: boolean } | null>(null);
 
   const [methods, setMethods] = useState<PaymentMethod[] | null>(null);
@@ -183,7 +186,7 @@ export function CheckoutView({
   // ── Entry guard: an empty cart has nothing to check out ──────────────────────────────
   const empty = revalidated && cart !== null && items.length === 0;
   useEffect(() => {
-    if (empty) router.replace("/cart");
+    if (empty && !placed.current) router.replace("/cart");
   }, [empty, router]);
 
   // ── Keep the form across reloads (never a guest's email) ─────────────────────────────
@@ -318,6 +321,7 @@ export function CheckoutView({
         /* the confirmation page falls back to the order number alone */
       }
       checkoutKey.clear();
+      placed.current = true;
       if (guest) clearGuestCart();
       void refresh();
       inFlight.current = false;

@@ -69,10 +69,8 @@ The BFF repeats a call after refreshing **only on 401**. So an expired token mus
 - Matessa checks Indian mobile numbers and PIN codes in the page; the backend stays general.
 - The guest basket lives in the browser and is priced through `POST /api/cart/price`. It keeps variant ids, so ids must never change.
 - After success it goes to `/order-confirmed?number=...` (Matessa).
-- **Known storefront issue (29 November 2026):** for a guest, the page empties the basket and then its own empty-cart
-  guard sends the browser to `/cart`, which wins over `/order-confirmed`. The order is placed and tracking works;
-  only the confirmation page is skipped. It is client code, so the backend cannot change it; fixing it needs an
-  exception to ADR-0016.
+- Fixed with the owner's approval (ADR-0016, second amendment): a guest used to land on the empty `/cart` after a
+  successful order, because the page's empty-cart guard overrode the confirmation page.
 
 ## 6. What it calls heavily (cache these first)
 
