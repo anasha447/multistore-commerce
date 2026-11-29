@@ -28,6 +28,9 @@ public final class CacheNames {
 
 	public static final String REVIEW_SUMMARY = "review-summary";
 
+	/** An account's wishlist. */
+	public static final String WISHLIST = "wishlist";
+
 	/** An account's cart lines, without prices or stock. */
 	public static final String CART = "cart";
 
