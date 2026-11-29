@@ -8,7 +8,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * What every copy of the app does for itself, again and again. Switches scheduling on, so @Scheduled methods
- * elsewhere (DeniedAccountsJob, CheckoutService.forgetOldKeys) run only where jobs are on.
+ * elsewhere (DeniedAccountsJob, CheckoutService.forgetOldKeys,
+ * InventoryService.checkLedger) run only where jobs are on.
  */
 @Component
 @EnableScheduling
