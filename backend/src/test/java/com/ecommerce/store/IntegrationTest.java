@@ -18,7 +18,7 @@ import org.springframework.test.context.ContextConfiguration;
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = { "store.rate-limits=false", "store.jobs=false",
 		"store.payments.fake-online=true" })
 @ContextConfiguration(initializers = Containers.class)
-@Import({ TestClock.Configuration.class, Api.Configuration.class, People.Configuration.class, SqlCounter.Configuration.class })
+@Import({ TestClock.Configuration.class, CapturingMailer.Configuration.class, Api.Configuration.class, People.Configuration.class, SqlCounter.Configuration.class })
 public @interface IntegrationTest {
 
 }

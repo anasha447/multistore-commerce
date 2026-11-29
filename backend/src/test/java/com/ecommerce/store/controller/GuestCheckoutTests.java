@@ -21,7 +21,7 @@ import com.ecommerce.store.controller.CheckoutTests.Shop;
 @IntegrationTest
 class GuestCheckoutTests {
 
-	private static final String GUEST = "/api/orders/guest";
+	static final String GUEST = "/api/orders/guest";
 
 	private static final String TRACK = "/api/orders/track";
 
@@ -102,11 +102,11 @@ class GuestCheckoutTests {
 		return Shop.variantOf(api, Shop.product(api, people.manager().accessToken(), price, stock));
 	}
 
-	private static Map<String, Object> line(long variant, int quantity) {
+	static Map<String, Object> line(long variant, int quantity) {
 		return Map.of("productVariantId", variant, "quantity", quantity);
 	}
 
-	private static Map<String, Object> guest(String email, List<Map<String, Object>> items, String coupon) {
+	static Map<String, Object> guest(String email, List<Map<String, Object>> items, String coupon) {
 		Map<String, Object> body = new HashMap<>(CheckoutTests.checkout("COD", coupon));
 		body.put("guestEmail", email);
 		body.put("items", items);

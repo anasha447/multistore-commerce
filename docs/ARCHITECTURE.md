@@ -157,9 +157,10 @@ storefront is wired to the right app; the JWT still carries a `tenant` claim wit
 
 ## 6. Events
 
-Spring application events with `@ApplicationModuleListener`, stored by the Modulith JDBC event registry in
+Spring application events with `@Async @TransactionalEventListener`, stored by the Modulith JDBC event registry in
 the same transaction as the change. Delivered after commit on a separate thread; retried on startup and
-every 5 minutes if incomplete. Listeners must tolerate running twice.
+every 5 minutes if incomplete. Listeners must tolerate running twice. Not `@ApplicationModuleListener`: it wraps the
+listener in a transaction, and no mail goes out inside one. Events carry ids only, so no address is stored with them.
 
 | Event | Published by | Listeners |
 |---|---|---|
