@@ -71,6 +71,8 @@ function setup() {
     TUNNEL_TOKEN: () => "none-on-this-computer",
     ENV_DIR: () => "./local",
     KEYS_DIR: () => "./local/keys",
+    // the second store borrows the Matessa storefront, which calls the API as Matessa: deploy.sh checks its page only
+    ADVENTURE_CHECK_PATHS: () => "/",
   });
   const s3 = settings("s3.env", { S3_ACCESS_KEY: () => "shop" + randomBytes(6).toString("hex"), S3_SECRET_KEY: secret });
   const passwords = settings("passwords.env", Object.fromEntries(stores.flatMap((s) =>

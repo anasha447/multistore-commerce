@@ -41,6 +41,14 @@ Its settings and passwords are generated into `deploy/local/`. `node scripts/res
 restores the newest backups into an empty
 Postgres and compares them with the live data. `node scripts/stack.mjs down` stops it.
 
+## Releases
+
+A merge on `main` whose CI passes builds the backend image and pushes it to GitHub's registry
+(`.github/workflows/release.yml`). It is deployed by digest only, after the owner approves it in the GitHub
+environment `production`: `deploy/deploy.sh <image>@sha256:…` backs up, then moves one store at a time, waits up
+to 90 s for it to be ready, checks a page and the API through Caddy, and puts a failing store back on its previous
+image. The deploy job is skipped until the server exists (`DEPLOY_HOST`).
+
 ## Work
 
 Work is tracked in [milestones](https://github.com/anasha447/multistore-commerce/milestones), one per sprint.
