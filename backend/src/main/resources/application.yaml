@@ -16,6 +16,12 @@ store:
   payments:
     # a fake online provider that pays at once: tests and demos only, refused in production
     fake-online: ${FAKE_ONLINE_PAYMENTS:false}
+  mail:
+    store-name: ${STORE_NAME:Matessa}
+    # links in mails point here, never at the address a request came in on
+    public-url: ${STORE_PUBLIC_URL:http://localhost:3000}
+    from: ${MAIL_FROM:Matessa <orders@matessa.in>}
+    staff-alert: ${STAFF_ALERT_EMAIL:}
 
 spring:
   application:
@@ -82,6 +88,8 @@ spring:
         enabled: false
   modulith:
     events:
+      # what was stored but not delivered when the app stopped
+      republish-outstanding-events-on-restart: true
       jdbc:
         schema-initialization:
           # Flyway creates the table
@@ -95,6 +103,24 @@ spring:
           audiences: ${store.id}
           authorities-claim-name: roles
           authority-prefix: ROLE_
+  mail:
+    # blank: mails are dropped with a log line (development); production refuses to start without it
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USER:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      "[mail.smtp.auth]": ${SMTP_AUTH:true}
+      "[mail.smtp.starttls.enable]": ${SMTP_STARTTLS:true}
+      "[mail.smtp.connectiontimeout]": 5000
+      "[mail.smtp.timeout]": 10000
+      "[mail.smtp.writetimeout]": 10000
+  task:
+    execution:
+      # mails being sent finish before the app stops; the rest are delivered again on restart
+      shutdown:
+        await-termination: true
+        await-termination-period: 20s
   threads:
     virtual:
       enabled: false

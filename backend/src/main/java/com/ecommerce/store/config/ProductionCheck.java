@@ -25,6 +25,8 @@ class ProductionCheck {
 		Assert.state("r2".equalsIgnoreCase(environment.getProperty("MEDIA_STORE", "")), "MEDIA_STORE must be r2");
 		Assert.state(!environment.getProperty("store.payments.fake-online", Boolean.class, false),
 				"Fake online payments must be off");
+		Assert.state(!environment.getProperty("spring.mail.host", "").isBlank(), "SMTP_HOST must be set: order mails go out by SMTP");
+		Assert.state(environment.getProperty("store.mail.public-url", "").startsWith("https://"), "STORE_PUBLIC_URL must be https");
 	}
 
 }

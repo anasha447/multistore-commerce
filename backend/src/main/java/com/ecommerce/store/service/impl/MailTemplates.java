@@ -1,0 +1,185 @@
+package com.ecommerce.store.service.impl;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import com.ecommerce.store.config.MailSettings;
+import com.ecommerce.store.config.Mailer.Mail;
+import com.ecommerce.store.model.Order;
+import com.ecommerce.store.model.OrderItem;
+import com.ecommerce.store.model.enums.PaymentMethod;
+import com.ecommerce.store.model.enums.PaymentStatus;
+
+/**
+ * Every mail as plain text and simple HTML in the store's look (BRAND.md: dark green bar, cream name, green
+ * button, rupees without paise). Never a password, a token or payment details; guests' links carry the order
+ * number only.
+ */
+final class MailTemplates {
+
+	private static final String DARK_GREEN = "#2F3B28";
+
+	private static final String GREEN = "#3E5F2D";
+
+	private static final String CREAM = "#EADBA2";
+
+	private static final String PAGE = "#F9F7F3";
+
+	private static final String BODY = "#374151";
+
+	private static final String MUTED = "#6B7280";
+
+	private MailTemplates() {
+	}
+
+	/** What a mail says, before it is written out twice. Rows are label and amount. */
+	record Message(String subject, String heading, List<String> paragraphs, List<String[]> rows, String button, String link) {
+	}
+
+	static Mail orderPlaced(MailSettings store, String to, Order order, List<OrderItem> items) {
+		List<String> says = new ArrayList<>();
+		says.add("We have your order " + order.getOrderNumber() + " and are getting it ready.");
+		says.add(order.getPaymentStatus() == PaymentStatus.COMPLETED
+				? "Your payment of " + rupees(order.getTotal()) + " has been received."
+				: (order.getPaymentMethod() == PaymentMethod.COD) ? "You pay " + rupees(order.getTotal()) + " in cash when it arrives."
+						: "We are waiting for your payment of " + rupees(order.getTotal()) + ".");
+		List<String[]> rows = new ArrayList<>();
+		for (OrderItem item : items) {
+			rows.add(new String[] { item.getProductName() + " × " + item.getQuantity(),
+					rupees(item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()))) });
+		}
+		if (order.getDiscountAmount().signum() > 0) {
+			rows.add(new String[] { "Discount", "−" + rupees(order.getDiscountAmount()) });
+		}
+		rows.add(new String[] { "Total", rupees(order.getTotal()) });
+		return render(store, to, new Message("Your " + store.storeName() + " order " + order.getOrderNumber(), "Thank you for your order",
+				says, rows, viewLabel(order), orderLink(store, order)));
+	}
+
+	static Mail orderShipped(MailSettings store, String to, Order order) {
+		List<String> says = new ArrayList<>();
+		says.add("Your order " + order.getOrderNumber() + " has left us and is on its way to you.");
+		if (order.getShippingMethod() != null) {
+			says.add("Shipping: " + order.getShippingMethod() + ".");
+		}
+		if (order.getTrackingNumber() != null) {
+			says.add("Tracking number: " + order.getTrackingNumber() + ".");
+		}
+		return render(store, to, new Message("Your order " + order.getOrderNumber() + " is on its way", "On its way", says, List.of(),
+				viewLabel(order), orderLink(store, order)));
+	}
+
+	static Mail orderDelivered(MailSettings store, String to, Order order) {
+		return render(store, to, new Message("Your order " + order.getOrderNumber() + " has been delivered", "Delivered",
+				List.of("Your order " + order.getOrderNumber() + " has been delivered. We hope you enjoy every cup."), List.of(),
+				viewLabel(order), orderLink(store, order)));
+	}
+
+	static Mail orderCancelled(MailSettings store, String to, Order order) {
+		List<String> says = new ArrayList<>();
+		says.add("Your order " + order.getOrderNumber() + " has been cancelled.");
+		if (order.getPaymentStatus() == PaymentStatus.REFUNDED) {
+			says.add("The " + rupees(order.getTotal()) + " you paid will be refunded.");
+		}
+		says.add("If you did not expect this, reply to this mail and we will look into it.");
+		return render(store, to, new Message("Your order " + order.getOrderNumber() + " has been cancelled", "Order cancelled", says,
+				List.of(), viewLabel(order), orderLink(store, order)));
+	}
+
+	/** Guests track with the order number only; their email never goes in an address. */
+	static String orderLink(MailSettings store, Order order) {
+		return (order.getUserId() == null)
+				? store.link("/track?number=" + URLEncoder.encode(order.getOrderNumber(), StandardCharsets.UTF_8))
+				: store.link("/orders/" + URLEncoder.encode(order.getOrderNumber(), StandardCharsets.UTF_8).replace("+", "%20"));
+	}
+
+	/** ₹ with Indian grouping and no paise: ₹1,23,456. */
+	static String rupees(BigDecimal amount) {
+		String digits = amount.setScale(0, RoundingMode.HALF_UP).abs().toPlainString();
+		StringBuilder grouped = new StringBuilder();
+		int length = digits.length();
+		for (int i = 0; i < length; i++) {
+			int left = length - i;
+			if (i > 0 && (left == 3 || (left > 3 && (left - 3) % 2 == 0))) {
+				grouped.append(',');
+			}
+			grouped.append(digits.charAt(i));
+		}
+		return "₹" + grouped;
+	}
+
+	static Mail render(MailSettings store, String to, Message message) {
+		return new Mail(to, message.subject(), text(store, message), html(store, message));
+	}
+
+	private static String viewLabel(Order order) {
+		return (order.getUserId() == null) ? "Track your order" : "View your order";
+	}
+
+	private static String text(MailSettings store, Message message) {
+		StringBuilder text = new StringBuilder(message.heading()).append("\n\n");
+		message.paragraphs().forEach(paragraph -> text.append(paragraph).append("\n\n"));
+		for (String[] row : message.rows()) {
+			text.append(row[0]).append("  ").append(row[1]).append('\n');
+		}
+		if (!message.rows().isEmpty()) {
+			text.append('\n');
+		}
+		if (message.link() != null) {
+			text.append(message.button()).append(": ").append(message.link()).append("\n\n");
+		}
+		return text.append(store.storeName()).append('\n').append(store.link("/")).append('\n').toString();
+	}
+
+	private static String html(MailSettings store, Message message) {
+		StringBuilder body = new StringBuilder();
+		body.append("<h1 style=\"margin:0 0 16px;font-family:Asul,Georgia,serif;font-size:24px;color:").append(DARK_GREEN).append("\">")
+			.append(escape(message.heading())).append("</h1>");
+		for (String paragraph : message.paragraphs()) {
+			body.append("<p style=\"margin:0 0 12px\">").append(escape(paragraph)).append("</p>");
+		}
+		if (!message.rows().isEmpty()) {
+			body.append("<table role=\"presentation\" width=\"100%\" style=\"border-collapse:collapse;margin:8px 0 16px\">");
+			for (String[] row : message.rows()) {
+				body.append("<tr><td style=\"padding:6px 0;border-bottom:1px solid #E5E7EB\">").append(escape(row[0]))
+					.append("</td><td align=\"right\" style=\"padding:6px 0;border-bottom:1px solid #E5E7EB;color:").append(GREEN)
+					.append(";font-weight:bold\">").append(escape(row[1])).append("</td></tr>");
+			}
+			body.append("</table>");
+		}
+		if (message.link() != null) {
+			body.append("<p style=\"margin:20px 0\"><a href=\"").append(escape(message.link()))
+				.append("\" style=\"display:inline-block;padding:12px 24px;border-radius:9999px;background:").append(GREEN)
+				.append(";color:#FFFFFF;text-decoration:none;font-weight:bold\">").append(escape(message.button())).append("</a></p>");
+		}
+		return "<!doctype html><html><body style=\"margin:0;background:" + PAGE + "\">"
+				+ "<table role=\"presentation\" width=\"100%\" style=\"background:" + PAGE + "\"><tr><td align=\"center\" style=\"padding:24px 12px\">"
+				+ "<table role=\"presentation\" width=\"100%\" style=\"max-width:560px;background:#FFFFFF;border-radius:16px;overflow:hidden\">"
+				+ "<tr><td style=\"background:" + DARK_GREEN + ";padding:20px 24px;font-family:Asul,Georgia,serif;font-size:22px;color:" + CREAM
+				+ "\">" + escape(store.storeName()) + "</td></tr>"
+				+ "<tr><td style=\"padding:24px;font-family:Quicksand,Arial,sans-serif;font-size:15px;line-height:1.5;color:" + BODY + "\">"
+				+ body + "</td></tr>"
+				+ "<tr><td style=\"padding:16px 24px;font-family:Quicksand,Arial,sans-serif;font-size:12px;color:" + MUTED + "\"><a href=\""
+				+ escape(store.link("/")) + "\" style=\"color:" + MUTED + "\">" + escape(store.storeName()) + "</a></td></tr>"
+				+ "</table></td></tr></table></body></html>";
+	}
+
+	private static String escape(String value) {
+		StringBuilder escaped = new StringBuilder(value.length());
+		for (char c : value.toCharArray()) {
+			switch (c) {
+				case '&' -> escaped.append("&amp;");
+				case '<' -> escaped.append("&lt;");
+				case '>' -> escaped.append("&gt;");
+				case '"' -> escaped.append("&quot;");
+				case '\'' ->escaped.append("&#39;");
+				default -> escaped.append(c);
+			}
+		}
+		return escaped.toString();
+	}
+
+}

@@ -42,6 +42,15 @@ class ProductionCheckTests {
 	}
 
 	@Test
+	void ordersNeedSmtpAndAnHttpsAddressForTheirLinks() {
+		assertThatIllegalStateException().isThrownBy(() -> new ProductionCheck(complete().withProperty("spring.mail.host", "")))
+			.withMessageContaining("SMTP_HOST");
+		assertThatIllegalStateException()
+			.isThrownBy(() -> new ProductionCheck(complete().withProperty("store.mail.public-url", "http://matessa.in")))
+			.withMessageContaining("STORE_PUBLIC_URL");
+	}
+
+	@Test
 	void itIsActiveInProductionOnly() {
 		ApplicationContextRunner runner = new ApplicationContextRunner().withUserConfiguration(ProductionCheck.class);
 		runner.run(context -> org.assertj.core.api.Assertions.assertThat(context).hasNotFailed());
@@ -84,7 +93,9 @@ class ProductionCheckTests {
 			.withProperty("DB_OWNER_PASSWORD", "y".repeat(16))
 			.withProperty("REDIS_PASSWORD", "z".repeat(16))
 			.withProperty("TRUSTED_CALLER", "matessa-web")
-			.withProperty("MEDIA_STORE", "r2");
+			.withProperty("MEDIA_STORE", "r2")
+			.withProperty("spring.mail.host", "smtp.example.com")
+			.withProperty("store.mail.public-url", "https://matessa.in");
 	}
 
 }

@@ -91,7 +91,7 @@ Materialized views `mv_top_products`, `mv_top_customers`, `mv_revenue_trend`, ea
 
 | Table | Columns | Rules |
 |---|---|---|
-| `sent_mail` | id, kind, recipient_hash, subject, dedupe_key, status, error, created_at | unique dedupe_key: an event delivered twice sends one mail |
+| `sent_mail` | id, kind, recipient_hash, subject, dedupe_key, status (SENDING, SENT, FAILED), error, created_at, updated_at | unique dedupe_key: an event delivered twice sends one mail; FAILED, or SENDING for over 10 minutes, may be tried again; error holds the kind of failure only |
 | `audit_entries` | id, at, actor_id, actor_roles, action, entity, entity_id, before jsonb, after jsonb, client_ip, request_id | append-only; index (entity, entity_id, at), (actor_id, at); secrets and hashes never recorded |
 | `event_publication` | Modulith's own table | completed rows removed after 7 days |
 | `shedlock` | ShedLock's own table | unused so far: the analytics refresh takes an advisory lock instead |

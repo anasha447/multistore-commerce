@@ -10,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +34,9 @@ import com.ecommerce.store.repository.OrderItemRepository;
 import com.ecommerce.store.repository.OrderRepository;
 import com.ecommerce.store.security.Caller;
 import com.ecommerce.store.service.NewOrder;
+import com.ecommerce.store.service.OrderCancelled;
+import com.ecommerce.store.service.OrderPlaced;
+import com.ecommerce.store.service.OrderStatusChanged;
 import com.ecommerce.store.service.OrderNumbers;
 import com.ecommerce.store.service.Paging;
 import com.ecommerce.store.service.Pricing;
@@ -69,6 +73,8 @@ class OrderServiceImpl implements OrderService {
 	private final StoreProperties store;
 
 	private final Caller caller;
+
+	private final ApplicationEventPublisher events;
 
 	private final Clock clock;
 
@@ -128,6 +134,7 @@ class OrderServiceImpl implements OrderService {
 		items.saveAll(lines);
 		record(order, null, order.getStatus(), null, now);
 		orders.flush();
+		events.publishEvent(new OrderPlaced(order.getId()));
 		return OrderResponse.from(order, lines);
 	}
 
@@ -194,7 +201,9 @@ class OrderServiceImpl implements OrderService {
 			case DELIVERED -> order.setShippingStatus(ShippingStatus.DELIVERED);
 			default -> throw new IllegalStateException("No move to " + request.status());
 		}
-		return move(order, from, request.status(), request.note(), before, "ORDER_STATUS_CHANGED");
+		OrderResponse after = move(order, from, request.status(), request.note(), before, "ORDER_STATUS_CHANGED");
+		events.publishEvent(new OrderStatusChanged(order.getId(), request.status()));
+		return after;
 	}
 
 	@Override
@@ -229,7 +238,9 @@ class OrderServiceImpl implements OrderService {
 			order.setPaymentStatus(PaymentStatus.REFUNDED);
 			payments.refund(order.getId());
 		}
-		return move(order, order.getStatus(), OrderStatus.CANCELLED, note, before, "ORDER_CANCELLED");
+		OrderResponse after = move(order, order.getStatus(), OrderStatus.CANCELLED, note, before, "ORDER_CANCELLED");
+		events.publishEvent(new OrderCancelled(order.getId()));
+		return after;
 	}
 
 	/** Saves the move with its history row; staff moves are audited too. A simultaneous edit fails on the version. */
