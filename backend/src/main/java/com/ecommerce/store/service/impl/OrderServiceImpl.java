@@ -106,6 +106,13 @@ class OrderServiceImpl implements OrderService {
 		return OrderResponse.from(order, lines);
 	}
 
+	@Override
+	@Transactional(readOnly = true)
+	public OrderResponse load(Long orderId) {
+		Order order = orders.findById(orderId).orElseThrow();
+		return OrderResponse.from(order, items.findByOrderIdOrderByLineNo(orderId));
+	}
+
 	private void record(Order order, OrderStatus from, OrderStatus to, String note, Instant at) {
 		OrderStatusHistory move = new OrderStatusHistory();
 		move.setOrderId(order.getId());
