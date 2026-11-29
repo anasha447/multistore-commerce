@@ -13,6 +13,16 @@ import tools.jackson.databind.type.TypeFactory;
 
 import com.ecommerce.store.dto.response.AddressResponse;
 import com.ecommerce.store.dto.response.CartLines;
+import com.ecommerce.store.dto.response.CatalogAnalyticsResponse;
+import com.ecommerce.store.dto.response.CustomerAnalyticsResponse;
+import com.ecommerce.store.dto.response.LowStockItemResponse;
+import com.ecommerce.store.dto.response.MostWishlistedResponse;
+import com.ecommerce.store.dto.response.RevenueTrendPoint;
+import com.ecommerce.store.dto.response.SalesAnalyticsResponse;
+import com.ecommerce.store.dto.response.StateOrderCountResponse;
+import com.ecommerce.store.dto.response.TopCustomerResponse;
+import com.ecommerce.store.dto.response.TopProductResponse;
+import com.ecommerce.store.dto.response.TopRatedProductResponse;
 import com.ecommerce.store.dto.response.CategoryResponse;
 import com.ecommerce.store.dto.response.DiscountResponse;
 import com.ecommerce.store.dto.response.ProductImageResponse;
@@ -36,6 +46,7 @@ class CacheConfig {
 		TypeFactory types = TypeFactory.createDefaultInstance();
 		TypeFactory t = types;
 		Duration tenMinutes = Duration.ofMinutes(10);
+		Duration minute = Duration.ofSeconds(60);
 		// one group: a catalog write counts its generation up and every catalog entry is old at once
 		String catalog = "catalog";
 		return new StoreCacheManager(connections, redis, guard, store.id(), () -> horizon.getObject().left(), List.of(
@@ -56,9 +67,24 @@ class CacheConfig {
 				// reviews: one group, cleared by any review change
 				new CacheSpec(CacheNames.REVIEWS, Duration.ofMinutes(5), t.constructType(ReviewPage.class), "reviews"),
 				new CacheSpec(CacheNames.REVIEW_SUMMARY, Duration.ofMinutes(5), t.constructType(ReviewSummaryResponse.class), "reviews"),
+				// dashboards: one group, so tests can make them old; in use they expire after 60 s
+				new CacheSpec(CacheNames.ANALYTICS_SALES, minute, t.constructType(SalesAnalyticsResponse.class), "analytics"),
+				new CacheSpec(CacheNames.ANALYTICS_TREND, minute, list(t, RevenueTrendPoint.class), "analytics"),
+				new CacheSpec(CacheNames.ANALYTICS_TOP_PRODUCTS, minute, list(t, TopProductResponse.class), "analytics"),
+				new CacheSpec(CacheNames.ANALYTICS_TOP_CUSTOMERS, minute, list(t, TopCustomerResponse.class), "analytics"),
+				new CacheSpec(CacheNames.ANALYTICS_STATES, minute, list(t, StateOrderCountResponse.class), "analytics"),
+				new CacheSpec(CacheNames.ANALYTICS_CATALOG, minute, t.constructType(CatalogAnalyticsResponse.class), "analytics"),
+				new CacheSpec(CacheNames.ANALYTICS_LOW_STOCK, minute, list(t, LowStockItemResponse.class), "analytics"),
+				new CacheSpec(CacheNames.ANALYTICS_TOP_RATED, minute, list(t, TopRatedProductResponse.class), "analytics"),
+				new CacheSpec(CacheNames.ANALYTICS_WISHLISTED, minute, list(t, MostWishlistedResponse.class), "analytics"),
+				new CacheSpec(CacheNames.ANALYTICS_CUSTOMERS, minute, t.constructType(CustomerAnalyticsResponse.class), "analytics"),
 				new CacheSpec(CacheNames.WISHLIST, Duration.ofMinutes(10), t.constructType(WishlistResponse.class)),
 				new CacheSpec(CacheNames.CART, Duration.ofMinutes(10), t.constructType(CartLines.class)),
 				new CacheSpec(CacheNames.STOCK, Duration.ofSeconds(30), t.constructType(Integer.class))));
+	}
+
+	private static tools.jackson.databind.JavaType list(TypeFactory types, Class<?> element) {
+		return types.constructCollectionType(List.class, element);
 	}
 
 }

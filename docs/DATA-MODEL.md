@@ -84,7 +84,8 @@ The idempotency row is written in the order's transaction, so it needs no IN_PRO
 ## analytics
 
 Materialized views `mv_top_products`, `mv_top_customers`, `mv_revenue_trend`, each with a unique index, refreshed
-`CONCURRENTLY` every 2 minutes under ShedLock. Only orders with payment `COMPLETED`.
+`CONCURRENTLY` every 2 minutes, one copy at a time under a Postgres advisory lock
+(`pg_try_advisory_xact_lock`; a copy that does not get it skips that round). Only orders with payment `COMPLETED`.
 
 ## notifications, audit, platform
 
@@ -93,7 +94,7 @@ Materialized views `mv_top_products`, `mv_top_customers`, `mv_revenue_trend`, ea
 | `sent_mail` | id, kind, recipient_hash, subject, dedupe_key, status, error, created_at | unique dedupe_key: an event delivered twice sends one mail |
 | `audit_entries` | id, at, actor_id, actor_roles, action, entity, entity_id, before jsonb, after jsonb, client_ip, request_id | append-only; index (entity, entity_id, at), (actor_id, at); secrets and hashes never recorded |
 | `event_publication` | Modulith's own table | completed rows removed after 7 days |
-| `shedlock` | ShedLock's own table | |
+| `shedlock` | ShedLock's own table | unused so far: the analytics refresh takes an advisory lock instead |
 
 ## Database roles per store
 

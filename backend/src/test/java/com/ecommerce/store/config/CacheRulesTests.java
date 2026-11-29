@@ -25,6 +25,12 @@ class CacheRulesTests {
 			CacheNames.IMAGES, CacheNames.DISCOUNTS, CacheNames.DISCOUNT, CacheNames.CART, CacheNames.REVIEWS,
 			CacheNames.REVIEW_SUMMARY, CacheNames.WISHLIST, CacheNames.STOCK);
 
+	/** Caches that only expire (CACHING.md: "time only"); nothing clears them, so nothing is proven. */
+	private static final Set<String> TIME_ONLY = Set.of(CacheNames.ANALYTICS_SALES, CacheNames.ANALYTICS_TREND,
+			CacheNames.ANALYTICS_TOP_PRODUCTS, CacheNames.ANALYTICS_TOP_CUSTOMERS, CacheNames.ANALYTICS_STATES,
+			CacheNames.ANALYTICS_CATALOG, CacheNames.ANALYTICS_LOW_STOCK, CacheNames.ANALYTICS_TOP_RATED,
+			CacheNames.ANALYTICS_WISHLISTED, CacheNames.ANALYTICS_CUSTOMERS);
+
 	private final List<Method> methods = new ClassFileImporter().importPackages("com.ecommerce.store.service.impl")
 		.stream()
 		.flatMap(type -> Arrays.stream(type.reflect().getDeclaredMethods()))
@@ -46,8 +52,10 @@ class CacheRulesTests {
 			}
 		}
 		assertThat(read).as("cached").isEqualTo(names);
-		assertThat(cleared).as("cleared").isEqualTo(names);
-		assertThat(new TreeSet<>(PROVEN)).as("proven").isEqualTo(names);
+		Set<String> clearable = new TreeSet<>(names);
+		clearable.removeAll(TIME_ONLY);
+		assertThat(cleared).as("cleared").isEqualTo(clearable);
+		assertThat(new TreeSet<>(PROVEN)).as("proven").isEqualTo(clearable);
 	}
 
 	/** Only synchronised reads load once, survive Redis and respect a failed clear. */
