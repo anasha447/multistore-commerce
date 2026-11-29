@@ -6,12 +6,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import com.ecommerce.store.config.CacheNames;
 import com.ecommerce.store.dto.request.CartItemRequest;
 import com.ecommerce.store.dto.request.CartPriceRequest;
 import com.ecommerce.store.dto.request.UpdateCartItemRequest;
 import com.ecommerce.store.dto.response.CartLineResponse;
+import com.ecommerce.store.dto.response.CartLines;
 import com.ecommerce.store.dto.response.CartResponse;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.BaseEntity;
@@ -23,6 +27,7 @@ import com.ecommerce.store.repository.CartRepository;
 import com.ecommerce.store.repository.ProductRepository;
 import com.ecommerce.store.repository.ProductVariantRepository;
 import com.ecommerce.store.service.Pricing;
+import com.ecommerce.store.service.interfaces.CartReadService;
 import com.ecommerce.store.service.interfaces.CartService;
 import com.ecommerce.store.service.interfaces.InventoryService;
 import com.ecommerce.store.service.interfaces.PricingService;
@@ -43,15 +48,28 @@ class CartServiceImpl implements CartService {
 
 	private final InventoryService inventory;
 
+	private final CartReadService reads;
+
+	private final TransactionTemplate transaction;
+
 	private final Clock clock;
 
+	/**
+	 * Outside a transaction: cached lines need no connection. Prices and stock are read each time, in the same few
+	 * statements whatever the size of the cart.
+	 */
 	@Override
-	@Transactional
 	public CartResponse get(Long userId) {
-		return answer(userId, cartOf(userId));
+		CartLines cached = reads.lines(userId);
+		if (cached != null) {
+			return answer(userId, cached);
+		}
+		// no cart yet, and "none" is remembered briefly: create it and answer from Postgres meanwhile
+		return answer(userId, transaction.execute(status -> lines(cartOf(userId))));
 	}
 
 	@Override
+	@CacheEvict(cacheNames = CacheNames.CART, key = "#userId")
 	@Transactional
 	public CartResponse add(Long userId, CartItemRequest request) {
 		Long variantId = request.productVariantId();
@@ -61,20 +79,22 @@ class CartServiceImpl implements CartService {
 		Long cartId = cartOf(userId);
 		items.add(BaseEntity.newId(), cartId, variantId, request.quantity(), Pricing.MAX_UNITS, clock.instant());
 		carts.touch(cartId, clock.instant());
-		return answer(userId, cartId);
+		return answer(userId, lines(cartId));
 	}
 
 	@Override
+	@CacheEvict(cacheNames = CacheNames.CART, key = "#userId")
 	@Transactional
 	public CartResponse update(Long userId, Long itemId, UpdateCartItemRequest request) {
 		CartItem item = owned(userId, itemId);
 		item.setQuantity(request.quantity());
 		items.flush();
 		carts.touch(item.getCartId(), clock.instant());
-		return answer(userId, item.getCartId());
+		return answer(userId, lines(item.getCartId()));
 	}
 
 	@Override
+	@CacheEvict(cacheNames = CacheNames.CART, key = "#userId")
 	@Transactional
 	public void remove(Long userId, Long itemId) {
 		CartItem item = owned(userId, itemId);
@@ -83,6 +103,7 @@ class CartServiceImpl implements CartService {
 	}
 
 	@Override
+	@CacheEvict(cacheNames = CacheNames.CART, key = "#userId")
 	@Transactional
 	public void clear(Long userId) {
 		carts.findIdByUserId(userId).ifPresent(items::deleteLines);
@@ -117,15 +138,19 @@ class CartServiceImpl implements CartService {
 		return items.findOwned(itemId, userId).orElseThrow(() -> ApiException.notFound("Cart item not found: " + itemId));
 	}
 
+	private CartLines lines(Long cartId) {
+		return new CartLines(cartId, items.findLines(cartId).stream().map(CartLines.Line::from).toList());
+	}
+
 	/** Fresh prices and stock for the lines, in the order they were added. */
-	private CartResponse answer(Long userId, Long cartId) {
+	private CartResponse answer(Long userId, CartLines cart) {
 		Map<Long, Long> itemIds = new HashMap<>();
-		List<Pricing.Line> lines = items.findLines(cartId).stream().map(item -> {
-			itemIds.put(item.getVariantId(), item.getId());
-			return new Pricing.Line(item.getVariantId(), item.getQuantity());
+		List<Pricing.Line> lines = cart.lines().stream().map(line -> {
+			itemIds.put(line.variantId(), line.id());
+			return new Pricing.Line(line.variantId(), line.quantity());
 		}).toList();
 		Priced priced = priced(lines);
-		return new CartResponse(cartId, userId, priced.lines(itemIds::get), priced.quote().subtotal());
+		return new CartResponse(cart.cartId(), userId, priced.lines(itemIds::get), priced.quote().subtotal());
 	}
 
 	/** The one way a cart and a guest basket are priced, so both always agree. */
