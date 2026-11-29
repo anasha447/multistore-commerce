@@ -31,6 +31,12 @@ public class Caller {
 		return token().map(jwt -> String.valueOf(Optional.ofNullable(jwt.getClaimAsStringList("roles")).orElse(List.of())));
 	}
 
+	/** A manager or an admin, from the verified token. */
+	public boolean isStaff() {
+		List<String> roles = token().map(jwt -> jwt.getClaimAsStringList("roles")).orElse(null);
+		return roles != null && (roles.contains("MANAGER") || roles.contains("ADMIN"));
+	}
+
 	public Optional<String> address() {
 		return (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes)
 				? clientAddress.of(attributes.getRequest()) : Optional.empty();

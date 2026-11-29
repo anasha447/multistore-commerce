@@ -1,9 +1,13 @@
 package com.ecommerce.store.controller;
 
+import java.util.List;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -14,6 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ecommerce.store.dto.request.CheckoutRequest;
 import com.ecommerce.store.dto.request.GuestCheckoutRequest;
 import com.ecommerce.store.dto.response.OrderResponse;
+import com.ecommerce.store.dto.response.OrderStatusHistoryResponse;
+import com.ecommerce.store.dto.response.OrderSummaryResponse;
 import com.ecommerce.store.model.enums.RateLimitRule;
 import com.ecommerce.store.security.CurrentUserId;
 import com.ecommerce.store.security.RateLimited;
@@ -46,6 +52,31 @@ class OrderController {
 	OrderResponse guestCheckout(@Valid @RequestBody GuestCheckoutRequest request,
 			@RequestHeader(name = IDEMPOTENCY_KEY, required = false) String key) {
 		return checkoutService.guestCheckout(request, key);
+	}
+
+	@GetMapping
+	Page<OrderSummaryResponse> mine(@CurrentUserId Long userId, Pageable pageable) {
+		return orderService.mine(userId, pageable);
+	}
+
+	@GetMapping("/admin")
+	Page<OrderSummaryResponse> all(Pageable pageable) {
+		return orderService.all(pageable);
+	}
+
+	@GetMapping("/{id}")
+	OrderResponse get(@CurrentUserId Long userId, @PathVariable Long id) {
+		return orderService.get(userId, id);
+	}
+
+	@GetMapping("/by-number/{orderNumber}")
+	OrderResponse byNumber(@CurrentUserId Long userId, @PathVariable String orderNumber) {
+		return orderService.byNumber(userId, orderNumber);
+	}
+
+	@GetMapping("/{id}/history")
+	List<OrderStatusHistoryResponse> history(@CurrentUserId Long userId, @PathVariable Long id) {
+		return orderService.history(userId, id);
 	}
 
 	/** Guests only: the number and the email together. */
