@@ -52,6 +52,16 @@ function keys(store) {
   writeFileSync(`${folder}/jwt-public.pem`, pair.publicKey);
 }
 
+// The owner's backup key: the server holds only the public half (AGE_RECIPIENT); the private half restores.
+function ageKey() {
+  const identity = `${local}/age-identity.txt`;
+  if (!existsSync(identity)) {
+    const key = execFileSync("docker", ["run", "--rm", "--entrypoint", "age-keygen", "shop-backup"], { encoding: "utf8" });
+    writeFileSync(identity, key, { mode: 0o600 });
+  }
+  return readFileSync(identity, "utf8").match(/public key: (age1\w+)/)[1];
+}
+
 function setup() {
   mkdirSync(local, { recursive: true });
   const platform = settings("platform.env", {
@@ -76,6 +86,17 @@ function setup() {
     STORES: () => stores.join(" "),
     REDIS_HEALTH_PASSWORD: () => passwords.REDIS_HEALTH_PASSWORD,
     ...Object.fromEntries(stores.map((s) => [`${s.toUpperCase()}_REDIS_PASSWORD`, p(s, "REDIS")])),
+  });
+  settings("backup.env", {
+    STORES: () => stores.join(" "),
+    ...Object.fromEntries(stores.map((s) => [`${s.toUpperCase()}_BACKUP_PASSWORD`, p(s, "BACKUP")])),
+    AGE_RECIPIENT: () => ageKey(),
+    RCLONE_CONFIG_BACKUP_TYPE: () => "s3",
+    RCLONE_CONFIG_BACKUP_PROVIDER: () => "Other",
+    RCLONE_CONFIG_BACKUP_ENDPOINT: () => "http://s3:9000",
+    RCLONE_CONFIG_BACKUP_ACCESS_KEY_ID: () => s3.S3_ACCESS_KEY,
+    RCLONE_CONFIG_BACKUP_SECRET_ACCESS_KEY: () => s3.S3_SECRET_KEY,
+    BACKUP_BUCKET: () => "shop-backups",
   });
   for (const store of stores) {
     keys(store);
@@ -168,6 +189,7 @@ if (command === "up") {
     buildApp();
     buildWeb();
   }
+  docker("build", "-q", "-t", "shop-backup", `${root}deploy/backup`);
   setup();
   compose("up", "-d", "--wait");
   console.log("Up: http://127.0.0.1:8088 (Host matessa.localhost or adventure.localhost), mail on http://127.0.0.1:8025");
