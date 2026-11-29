@@ -1,0 +1,120 @@
+package com.ecommerce.store.service.impl;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+import com.ecommerce.store.config.PaymentProvider;
+import com.ecommerce.store.config.StoreProperties;
+import com.ecommerce.store.dto.response.OrderResponse;
+import com.ecommerce.store.model.Order;
+import com.ecommerce.store.model.OrderItem;
+import com.ecommerce.store.model.OrderStatusHistory;
+import com.ecommerce.store.model.enums.OrderStatus;
+import com.ecommerce.store.model.enums.PaymentStatus;
+import com.ecommerce.store.model.enums.ShippingStatus;
+import com.ecommerce.store.repository.OrderHistoryRepository;
+import com.ecommerce.store.repository.OrderItemRepository;
+import com.ecommerce.store.repository.OrderRepository;
+import com.ecommerce.store.security.Caller;
+import com.ecommerce.store.service.NewOrder;
+import com.ecommerce.store.service.OrderNumbers;
+import com.ecommerce.store.service.Pricing;
+import com.ecommerce.store.service.interfaces.OrderService;
+import com.ecommerce.store.service.interfaces.PaymentService;
+
+@Service
+@RequiredArgsConstructor
+class OrderServiceImpl implements OrderService {
+
+	private static final int NUMBER_TRIES = 5;
+
+	private final OrderRepository orders;
+
+	private final OrderItemRepository items;
+
+	private final OrderHistoryRepository history;
+
+	private final PaymentService payments;
+
+	private final StoreProperties store;
+
+	private final Caller caller;
+
+	private final Clock clock;
+
+	@Override
+	@Transactional(readOnly = true)
+	public String newNumber() {
+		for (int i = 0; i < NUMBER_TRIES; i++) {
+			String number = OrderNumbers.next(store.id(), clock.instant());
+			if (!orders.existsByOrderNumber(number)) {
+				return number;
+			}
+		}
+		throw new IllegalStateException("No free order number after " + NUMBER_TRIES + " tries");
+	}
+
+	@Override
+	@Transactional(propagation = Propagation.MANDATORY)
+	public OrderResponse place(NewOrder placed) {
+		Instant now = clock.instant();
+		Order order = new Order();
+		order.setOrderNumber(placed.orderNumber());
+		order.setUserId(placed.userId());
+		order.setGuestEmail(placed.guestEmail());
+		order.setSubtotal(placed.subtotal());
+		order.setDiscountAmount(placed.discountAmount());
+		order.setTotal(placed.total());
+		order.setCouponCode(placed.couponCode());
+		order.setShippingAddress(placed.shippingAddress());
+		order.setShippingState(placed.shippingState());
+		order.setPaymentMethod(placed.paymentMethod());
+		order.setShippingMethod(placed.shippingMethod());
+		order.setShippingStatus(ShippingStatus.PENDING);
+		order.setStatus(OrderStatus.PENDING);
+		order.setPaymentStatus(PaymentStatus.PENDING);
+		order.setCreatedAt(now);
+		order.setUpdatedAt(now);
+		orders.save(order);
+
+		// the attempt row follows the order row in the same flush, and the provider decides how the order starts
+		PaymentProvider.Started started = payments.start(order.getId(), placed.orderNumber(), placed.paymentMethod(), placed.total());
+		order.setStatus(started.orderStatus());
+		order.setPaymentStatus(started.paymentStatus());
+		order.setTransactionId(started.transactionId());
+
+		List<OrderItem> lines = new ArrayList<>();
+		for (Pricing.QuotedLine line : placed.lines()) {
+			OrderItem item = new OrderItem();
+			item.setOrderId(order.getId());
+			item.setLineNo(lines.size() + 1);
+			item.setVariantId(line.variantId());
+			item.setProductName(line.productName());
+			item.setSku(line.sku());
+			item.setUnitPrice(line.unitPrice());
+			item.setQuantity(line.quantity());
+			lines.add(item);
+		}
+		items.saveAll(lines);
+		record(order, null, order.getStatus(), null, now);
+		orders.flush();
+		return OrderResponse.from(order, lines);
+	}
+
+	private void record(Order order, OrderStatus from, OrderStatus to, String note, Instant at) {
+		OrderStatusHistory move = new OrderStatusHistory();
+		move.setOrderId(order.getId());
+		move.setFromStatus(from);
+		move.setToStatus(to);
+		move.setNote(note);
+		move.setChangedBy(caller.id().orElse(null));
+		move.setChangedAt(at);
+		history.save(move);
+	}
+
+}

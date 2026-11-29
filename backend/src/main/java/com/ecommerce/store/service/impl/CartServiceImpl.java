@@ -111,6 +111,14 @@ class CartServiceImpl implements CartService {
 
 	@Override
 	@Transactional(readOnly = true)
+	public List<Pricing.Line> checkoutLines(Long userId) {
+		return carts.findIdByUserId(userId)
+			.map(cartId -> items.findLines(cartId).stream().map(item -> new Pricing.Line(item.getVariantId(), item.getQuantity())).toList())
+			.orElse(List.of());
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public CartResponse price(CartPriceRequest request) {
 		List<Pricing.Line> lines = request.items()
 			.stream()

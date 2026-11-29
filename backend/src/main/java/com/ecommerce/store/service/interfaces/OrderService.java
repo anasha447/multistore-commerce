@@ -1,0 +1,18 @@
+package com.ecommerce.store.service.interfaces;
+
+import com.ecommerce.store.dto.response.OrderResponse;
+import com.ecommerce.store.service.NewOrder;
+
+/** Owns orders, their lines and their history. */
+public interface OrderService {
+
+	/** A number no order has yet (CHECKOUT-AND-ORDERS section 6). */
+	String newNumber();
+
+	/**
+	 * In the checkout transaction: writes the order, its lines and its first history row, and starts the payment,
+	 * which decides the first status. Every line must be available.
+	 */
+	OrderResponse place(NewOrder order);
+
+}
