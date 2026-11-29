@@ -19,9 +19,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.json.JsonMapper;
 import com.ecommerce.store.dto.request.CheckoutRequest;
+import com.ecommerce.store.dto.request.GuestCheckoutRequest;
 import com.ecommerce.store.dto.request.ShippingAddressRequest;
 import com.ecommerce.store.dto.response.OrderResponse;
 import com.ecommerce.store.exception.ApiException;
+import com.ecommerce.store.model.User;
 import com.ecommerce.store.model.enums.PaymentMethod;
 import com.ecommerce.store.repository.IdempotencyRepository;
 import com.ecommerce.store.repository.OrderRepository;
@@ -78,6 +80,15 @@ class CheckoutServiceImpl implements CheckoutService {
 		Purchase purchase = new Purchase(new Buyer(userId, null), request.shippingAddress(), request.paymentMethod(),
 				blankToNull(request.couponCode()), blankToNull(request.shippingMethod()));
 		return run(key, purchase, () -> carts.checkoutLines(userId), () -> carts.clear(userId));
+	}
+
+	@Override
+	public OrderResponse guestCheckout(GuestCheckoutRequest request, String key) {
+		Purchase purchase = new Purchase(new Buyer(null, User.normaliseEmail(request.guestEmail())), request.shippingAddress(),
+				request.paymentMethod(), blankToNull(request.couponCode()), blankToNull(request.shippingMethod()));
+		List<Pricing.Line> lines = request.items().stream().map(item -> new Pricing.Line(item.productVariantId(), item.quantity())).toList();
+		return run(key, purchase, () -> lines, () -> {
+		});
 	}
 
 	/** Runs where jobs are on (Jobs enables scheduling). */
@@ -149,6 +160,7 @@ class CheckoutServiceImpl implements CheckoutService {
 	/** The steps after the key, in the documented lock order: variants by ascending id, coupon, then the order. */
 	private OrderResponse place(List<Pricing.Line> lines, Purchase purchase) {
 		Pricing.Quote quote = pricing.quote(lines);
+		// a guest basket may hold a variant that no longer exists or cannot be sold
 		quote.lines().stream().filter(line -> !line.available()).findFirst().ifPresent(line -> {
 			throw ApiException.conflict("Variant is not available: " + line.variantId());
 		});

@@ -3,18 +3,22 @@ package com.ecommerce.store.controller;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import com.ecommerce.store.dto.request.CheckoutRequest;
+import com.ecommerce.store.dto.request.GuestCheckoutRequest;
 import com.ecommerce.store.dto.response.OrderResponse;
 import com.ecommerce.store.model.enums.RateLimitRule;
 import com.ecommerce.store.security.CurrentUserId;
 import com.ecommerce.store.security.RateLimited;
 import com.ecommerce.store.service.interfaces.CheckoutService;
+import com.ecommerce.store.service.interfaces.OrderService;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -26,12 +30,29 @@ class OrderController {
 
 	private final CheckoutService checkoutService;
 
+	private final OrderService orderService;
+
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	@RateLimited(RateLimitRule.CHECKOUT)
 	OrderResponse checkout(@CurrentUserId Long userId, @Valid @RequestBody CheckoutRequest request,
 			@RequestHeader(name = IDEMPOTENCY_KEY, required = false) String key) {
 		return checkoutService.checkout(userId, request, key);
+	}
+
+	@PostMapping("/guest")
+	@ResponseStatus(HttpStatus.CREATED)
+	@RateLimited(RateLimitRule.CHECKOUT)
+	OrderResponse guestCheckout(@Valid @RequestBody GuestCheckoutRequest request,
+			@RequestHeader(name = IDEMPOTENCY_KEY, required = false) String key) {
+		return checkoutService.guestCheckout(request, key);
+	}
+
+	/** Guests only: the number and the email together. */
+	@GetMapping("/track")
+	@RateLimited(RateLimitRule.TRACK)
+	OrderResponse track(@RequestParam String number, @RequestParam String email) {
+		return orderService.track(number, email);
 	}
 
 }

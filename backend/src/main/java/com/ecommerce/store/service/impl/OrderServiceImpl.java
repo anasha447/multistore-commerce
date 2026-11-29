@@ -11,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ecommerce.store.config.PaymentProvider;
 import com.ecommerce.store.config.StoreProperties;
 import com.ecommerce.store.dto.response.OrderResponse;
+import com.ecommerce.store.exception.ApiException;
+import com.ecommerce.store.model.User;
 import com.ecommerce.store.model.Order;
 import com.ecommerce.store.model.OrderItem;
 import com.ecommerce.store.model.OrderStatusHistory;
@@ -104,6 +106,14 @@ class OrderServiceImpl implements OrderService {
 		record(order, null, order.getStatus(), null, now);
 		orders.flush();
 		return OrderResponse.from(order, lines);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public OrderResponse track(String orderNumber, String email) {
+		Order order = orders.findByOrderNumberAndGuestEmail(orderNumber.strip(), User.normaliseEmail(email))
+			.orElseThrow(() -> ApiException.notFound("Order not found."));
+		return OrderResponse.from(order, items.findByOrderIdOrderByLineNo(order.getId()));
 	}
 
 	@Override

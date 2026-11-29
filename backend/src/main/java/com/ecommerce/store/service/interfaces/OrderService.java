@@ -15,6 +15,9 @@ public interface OrderService {
 	 */
 	OrderResponse place(NewOrder order);
 
+	/** A guest order by its number and the email it was placed with; 404 otherwise, and for account orders. */
+	OrderResponse track(String orderNumber, String email);
+
 	/** For checkout's own replay of a key: no owner check here; callers check who asks. */
 	OrderResponse load(Long orderId);
 
