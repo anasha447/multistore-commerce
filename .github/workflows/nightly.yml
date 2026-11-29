@@ -45,3 +45,32 @@ jobs:
           done
           echo "$failed of 10 failed"
           [ "$failed" = 0 ]
+
+  # The server's stack from fresh images: the 59 storefront checks through Caddy, then a restore of the backups.
+  stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Start the stack
+        run: node scripts/stack.mjs up
+      - name: 59 storefront checks
+        run: node scripts/smoke/production.mjs
+      - name: Restore the newest backups into an empty Postgres
+        run: node scripts/restore-check.mjs
+      - name: Memory of every container
+        if: always()
+        run: docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' | sort
+      - name: Logs on failure
+        if: failure()
+        run: node scripts/stack.mjs compose logs --tail 80 matessa-app matessa-web caddy backup
