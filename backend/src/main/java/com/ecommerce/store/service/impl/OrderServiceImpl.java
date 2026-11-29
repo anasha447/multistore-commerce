@@ -4,6 +4,9 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -11,6 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.ecommerce.store.config.PaymentProvider;
 import com.ecommerce.store.config.StoreProperties;
 import com.ecommerce.store.dto.response.OrderResponse;
+import com.ecommerce.store.dto.response.OrderStatusHistoryResponse;
+import com.ecommerce.store.dto.response.OrderSummaryResponse;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.User;
 import com.ecommerce.store.model.Order;
@@ -25,6 +30,7 @@ import com.ecommerce.store.repository.OrderRepository;
 import com.ecommerce.store.security.Caller;
 import com.ecommerce.store.service.NewOrder;
 import com.ecommerce.store.service.OrderNumbers;
+import com.ecommerce.store.service.Paging;
 import com.ecommerce.store.service.Pricing;
 import com.ecommerce.store.service.interfaces.OrderService;
 import com.ecommerce.store.service.interfaces.PaymentService;
@@ -34,6 +40,10 @@ import com.ecommerce.store.service.interfaces.PaymentService;
 class OrderServiceImpl implements OrderService {
 
 	private static final int NUMBER_TRIES = 5;
+
+	private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "createdAt");
+
+	private static final String[] SORTS = { "createdAt", "total", "status" };
 
 	private final OrderRepository orders;
 
@@ -110,9 +120,54 @@ class OrderServiceImpl implements OrderService {
 
 	@Override
 	@Transactional(readOnly = true)
+	public Page<OrderSummaryResponse> mine(Long userId, Pageable pageable) {
+		return orders.findByUserId(userId, Paging.sorted(pageable, NEWEST_FIRST, SORTS)).map(OrderSummaryResponse::from);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Page<OrderSummaryResponse> all(Pageable pageable) {
+		return orders.findAll(Paging.sorted(pageable, NEWEST_FIRST, SORTS)).map(OrderSummaryResponse::from);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public OrderResponse get(Long userId, Long orderId) {
+		Order order = visible(userId, orders.findById(orderId).orElse(null));
+		return OrderResponse.from(order, items.findByOrderIdOrderByLineNo(order.getId()));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public OrderResponse byNumber(Long userId, String orderNumber) {
+		Order order = visible(userId, orders.findByOrderNumber(orderNumber).orElse(null));
+		return OrderResponse.from(order, items.findByOrderIdOrderByLineNo(order.getId()));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<OrderStatusHistoryResponse> history(Long userId, Long orderId) {
+		Order order = visible(userId, orders.findById(orderId).orElse(null));
+		return history.findByOrderIdOrderByChangedAt(order.getId()).stream().map(OrderStatusHistoryResponse::from).toList();
+	}
+
+	/** An id or a number is never proof: only the owner and staff see an order. */
+	private Order visible(Long userId, Order order) {
+		if (order == null || !(caller.isStaff() || userId.equals(order.getUserId()))) {
+			throw notFound();
+		}
+		return order;
+	}
+
+	private static ApiException notFound() {
+		return ApiException.notFound("Order not found.");
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public OrderResponse track(String orderNumber, String email) {
 		Order order = orders.findByOrderNumberAndGuestEmail(orderNumber.strip(), User.normaliseEmail(email))
-			.orElseThrow(() -> ApiException.notFound("Order not found."));
+			.orElseThrow(OrderServiceImpl::notFound);
 		return OrderResponse.from(order, items.findByOrderIdOrderByLineNo(order.getId()));
 	}
 
