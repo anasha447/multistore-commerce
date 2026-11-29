@@ -28,7 +28,7 @@ jobs:
           java-version: "21"
           cache: maven
       # Maven Central drops a connection now and then
-      - run: for i in 1 2 3; do timeout 120 ./mvnw -B -ntp -q dependency:resolve dependency:resolve-plugins && break; sleep 10; done || true
+      - run: for _ in 1 2 3; do timeout 120 ./mvnw -B -ntp -q dependency:resolve dependency:resolve-plugins && break; sleep 10; done || true
       - run: ./mvnw -B -ntp verify
 
   image:
@@ -71,11 +71,16 @@ jobs:
           docker run --rm -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" -e MATESSA_DOMAIN=m.example -e ADVENTURE_DOMAIN=a.example
           caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
           caddy validate --config /etc/caddy/Caddyfile
+      - name: Scripts the server runs are executable
+        run: |
+          for f in deploy/deploy.sh deploy/postgres/init.sh deploy/redis/start.sh deploy/backup/backup.sh deploy/backup/restore.sh; do
+            test -x "$f" || { echo "::error::$f is not executable (git update-index --chmod=+x $f)"; exit 1; }
+          done
       - name: Shell scripts
         run: >
           docker run --rm -v "$PWD/deploy:/mnt:ro"
           koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d
-          /mnt/postgres/init.sh /mnt/redis/start.sh /mnt/backup/backup.sh /mnt/backup/restore.sh
+          /mnt/deploy.sh /mnt/postgres/init.sh /mnt/redis/start.sh /mnt/backup/backup.sh /mnt/backup/restore.sh
 
   storefront:
     runs-on: ubuntu-24.04
