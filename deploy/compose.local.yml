@@ -1,0 +1,37 @@
+# The server's stack on this computer: node scripts/stack.mjs up
+# Differences from the server, and only these:
+#  - no tunnel; Caddy listens on 127.0.0.1:8088 and the checks send the header Cloudflare would add
+#  - an rclone S3 server stands in for R2 and Mailpit for the SMTP server (its inbox on 127.0.0.1:8025)
+#  - the second store uses the Matessa storefront image until Adventure has its own
+services:
+  cloudflared:
+    profiles: [tunnel]
+
+  caddy:
+    ports: ["127.0.0.1:8088:80"]
+
+  adventure-web:
+    image: ${MATESSA_WEB_IMAGE:?}
+    environment:
+      PORT: "3000"
+
+  # an S3 server in place of R2; one folder per bucket
+  s3:
+    image: ${S3_IMAGE:?}
+    entrypoint: ["sh", "-c"]
+    command:
+      - mkdir -p /data/matessa-media /data/adventure-media
+        && exec rclone serve s3 /data --addr :9000 --auth-key "$$S3_ACCESS_KEY,$$S3_SECRET_KEY"
+    env_file: ["${ENV_DIR}/s3.env"]
+    volumes: ["s3:/data"]
+    networks: [matessa-net, adventure-net]
+    mem_limit: 128m
+
+  mailpit:
+    image: ${MAILPIT_IMAGE:?}
+    ports: ["127.0.0.1:8025:8025"]
+    networks: [matessa-net, adventure-net]
+    mem_limit: 64m
+
+volumes:
+  s3: {}

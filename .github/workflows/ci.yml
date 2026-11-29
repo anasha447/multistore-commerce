@@ -57,6 +57,26 @@ jobs:
       - name: Starts read-only, as its own user
         run: node scripts/setup-local.mjs && node scripts/image-check.mjs shop-backend:local
 
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: No published port, memory within budget, read-only, isolated networks
+        run: node scripts/check-compose.mjs
+      - name: Caddyfile
+        run: >
+          docker run --rm -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" -e MATESSA_DOMAIN=m.example -e ADVENTURE_DOMAIN=a.example
+          caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+          caddy validate --config /etc/caddy/Caddyfile
+      - name: Shell scripts
+        run: >
+          docker run --rm -v "$PWD/deploy:/mnt:ro"
+          koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d
+          /mnt/postgres/init.sh /mnt/redis/start.sh
+
   storefront:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

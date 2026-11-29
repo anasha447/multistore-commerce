@@ -32,6 +32,14 @@ in a wishlist, sends the contact form, signs up for the newsletter and opens eve
 (storefront started with `TRUST_PROXY_IP_HEADER=true`). The first admin is in `backend/.env`. Uploaded images go to
 `backend/media/` locally (`MEDIA_STORE=local`).
 
+## The server's stack on this computer
+
+`deploy/` holds what the server runs: Compose, Caddy, and the Postgres and Redis setup.
+`node scripts/stack.mjs up` builds the images and starts that stack here, both stores, with Caddy on
+`127.0.0.1:8088`, an S3 server in place of R2 and Mailpit in place of the mail server (inbox on `127.0.0.1:8025`).
+Its settings and passwords are generated into `deploy/local/`.
+`node scripts/stack.mjs down` stops it.
+
 ## Work
 
 Work is tracked in [milestones](https://github.com/anasha447/multistore-commerce/milestones), one per sprint.
