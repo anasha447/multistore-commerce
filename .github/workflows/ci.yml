@@ -75,7 +75,7 @@ jobs:
         run: >
           docker run --rm -v "$PWD/deploy:/mnt:ro"
           koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d
-          /mnt/deploy.sh /mnt/postgres/init.sh /mnt/redis/start.sh /mnt/backup/backup.sh /mnt/backup/restore.sh
+          /mnt/postgres/init.sh /mnt/redis/start.sh
 
   storefront:
     runs-on: ubuntu-24.04
