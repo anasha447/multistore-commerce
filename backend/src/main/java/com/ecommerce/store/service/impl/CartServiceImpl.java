@@ -4,10 +4,12 @@ import java.time.Clock;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.ecommerce.store.dto.request.CartItemRequest;
+import com.ecommerce.store.dto.request.CartPriceRequest;
 import com.ecommerce.store.dto.request.UpdateCartItemRequest;
 import com.ecommerce.store.dto.response.CartLineResponse;
 import com.ecommerce.store.dto.response.CartResponse;
@@ -86,6 +88,17 @@ class CartServiceImpl implements CartService {
 		carts.findIdByUserId(userId).ifPresent(items::deleteLines);
 	}
 
+	@Override
+	@Transactional(readOnly = true)
+	public CartResponse price(CartPriceRequest request) {
+		List<Pricing.Line> lines = request.items()
+			.stream()
+			.map(item -> new Pricing.Line(item.productVariantId(), item.quantity()))
+			.toList();
+		Priced priced = priced(lines);
+		return new CartResponse(null, null, priced.lines(variantId -> variantId), priced.quote().subtotal());
+	}
+
 	private Long cartOf(Long userId) {
 		return carts.findIdByUserId(userId).orElseGet(() -> {
 			carts.addIfMissing(BaseEntity.newId(), userId, clock.instant());
@@ -106,17 +119,32 @@ class CartServiceImpl implements CartService {
 
 	/** Fresh prices and stock for the lines, in the order they were added. */
 	private CartResponse answer(Long userId, Long cartId) {
-		List<CartItem> lines = items.findLines(cartId);
-		Pricing.Quote quote = pricing.quote(lines.stream().map(line -> new Pricing.Line(line.getVariantId(), line.getQuantity())).toList());
-		Map<Long, Pricing.QuotedLine> byVariant = new HashMap<>();
-		quote.lines().forEach(line -> byVariant.put(line.variantId(), line));
-		Map<Long, Integer> stock = byVariant.isEmpty() ? Map.of() : inventory.levels(byVariant.keySet());
-		List<CartLineResponse> answered = lines.stream().map(line -> {
-			Pricing.QuotedLine priced = byVariant.get(line.getVariantId());
-			return new CartLineResponse(line.getId(), line.getVariantId(), priced.productName(), priced.sku(), priced.unitPrice(),
-					priced.quantity(), priced.lineTotal(), priced.available(), stock.getOrDefault(line.getVariantId(), 0));
+		Map<Long, Long> itemIds = new HashMap<>();
+		List<Pricing.Line> lines = items.findLines(cartId).stream().map(item -> {
+			itemIds.put(item.getVariantId(), item.getId());
+			return new Pricing.Line(item.getVariantId(), item.getQuantity());
 		}).toList();
-		return new CartResponse(cartId, userId, answered, quote.subtotal());
+		Priced priced = priced(lines);
+		return new CartResponse(cartId, userId, priced.lines(itemIds::get), priced.quote().subtotal());
+	}
+
+	/** The one way a cart and a guest basket are priced, so both always agree. */
+	private Priced priced(List<Pricing.Line> lines) {
+		Pricing.Quote quote = pricing.quote(lines);
+		List<Long> ids = quote.lines().stream().map(Pricing.QuotedLine::variantId).toList();
+		return new Priced(quote, ids.isEmpty() ? Map.of() : inventory.levels(ids));
+	}
+
+	private record Priced(Pricing.Quote quote, Map<Long, Integer> stock) {
+
+		/** lineId: from the variant id to the id the line is shown with. */
+		List<CartLineResponse> lines(Function<Long, Long> lineId) {
+			return quote.lines().stream().map(line -> new CartLineResponse(lineId.apply(line.variantId()), line.variantId(),
+					line.productName(), line.sku(), line.unitPrice(), line.quantity(), line.lineTotal(), line.available(),
+					stock.getOrDefault(line.variantId(), 0)))
+				.toList();
+		}
+
 	}
 
 }

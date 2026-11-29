@@ -13,9 +13,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import com.ecommerce.store.dto.request.CartItemRequest;
+import com.ecommerce.store.dto.request.CartPriceRequest;
 import com.ecommerce.store.dto.request.UpdateCartItemRequest;
 import com.ecommerce.store.dto.response.CartResponse;
+import com.ecommerce.store.model.enums.RateLimitRule;
 import com.ecommerce.store.security.CurrentUserId;
+import com.ecommerce.store.security.RateLimited;
 import com.ecommerce.store.service.interfaces.CartService;
 
 @RestController
@@ -28,6 +31,13 @@ class CartController {
 	@GetMapping
 	CartResponse get(@CurrentUserId Long userId) {
 		return cartService.get(userId);
+	}
+
+	/** Public: a guest basket from the browser. */
+	@PostMapping("/price")
+	@RateLimited(RateLimitRule.PRICE)
+	CartResponse price(@Valid @RequestBody CartPriceRequest request) {
+		return cartService.price(request);
 	}
 
 	@PostMapping("/items")
