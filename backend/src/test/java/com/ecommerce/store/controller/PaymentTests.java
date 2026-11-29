@@ -1,5 +1,6 @@
 package com.ecommerce.store.controller;
 
+import static com.ecommerce.store.contract.Shape.assertShape;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -42,7 +43,9 @@ class PaymentTests {
 	/** Tests switch the fake provider on; production answers { "methods": ["COD"] } and refuses it (ProductionCheck). */
 	@Test
 	void theMethodsOfThisCopyAreListed() {
-		assertThat(api.get("/api/orders/payment-methods", null).text()).isEqualTo("{\"methods\":[\"COD\",\"ONLINE\"]}");
+		var methods = api.get("/api/orders/payment-methods", null);
+		assertShape(methods.json(), "Map<String, List<PaymentMethod>>");
+		assertThat(methods.text()).isEqualTo("{\"methods\":[\"COD\",\"ONLINE\"]}");
 	}
 
 	@Test

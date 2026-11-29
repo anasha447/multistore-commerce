@@ -21,7 +21,7 @@ class EndpointMappingTests {
 	private RequestMappingHandlerMapping mappings;
 
 	@Test
-	void everyMappingIsInTheContract() {
+	void theAppServesExactlyTheContract() {
 		Set<String> known = Contract.load()
 			.endpoints()
 			.stream()
@@ -36,7 +36,8 @@ class EndpointMappingTests {
 				.forEach(path -> info.getMethodsCondition()
 					.getMethods()
 					.forEach(method -> served.add(method + " " + Contract.shapeOf(path)))));
-		assertThat(served).isSubsetOf(known);
+		assertThat(known).as("the contract").hasSize(91);
+		assertThat(served).as("every endpoint is built, and nothing else").isEqualTo(new TreeSet<>(known));
 	}
 
 }
