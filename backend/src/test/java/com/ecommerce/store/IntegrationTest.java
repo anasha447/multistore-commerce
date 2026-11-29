@@ -15,7 +15,8 @@ import org.springframework.test.context.ContextConfiguration;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @Inherited
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = { "store.rate-limits=false", "store.jobs=false" })
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = { "store.rate-limits=false", "store.jobs=false",
+		"store.payments.fake-online=true" })
 @ContextConfiguration(initializers = Containers.class)
 @Import({ TestClock.Configuration.class, Api.Configuration.class, People.Configuration.class, SqlCounter.Configuration.class })
 public @interface IntegrationTest {
