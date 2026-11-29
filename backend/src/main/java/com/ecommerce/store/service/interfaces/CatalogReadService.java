@@ -3,6 +3,7 @@ package com.ecommerce.store.service.interfaces;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
 import com.ecommerce.store.dto.response.CategoryResponse;
+import com.ecommerce.store.dto.response.DiscountResponse;
 import com.ecommerce.store.dto.response.ProductImageResponse;
 import com.ecommerce.store.dto.response.ProductPage;
 import com.ecommerce.store.dto.response.ProductResponse;
@@ -39,5 +40,10 @@ public interface CatalogReadService {
 
 	/** Null when the product does not exist. */
 	List<ProductImageResponse> images(Long productId);
+
+	/** Applying now to the product and the categories above it. Null when the product does not exist. */
+	List<DiscountResponse> discountsFor(Long productId);
+
+	DiscountResponse discount(Long id);
 
 }

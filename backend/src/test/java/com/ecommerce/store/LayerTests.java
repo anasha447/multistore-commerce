@@ -93,7 +93,7 @@ class LayerTests {
 			"AuditRepository", "AuditServiceImpl", "CategoryRepository", "CategoryServiceImpl",
 			"StockRepository", "InventoryServiceImpl",
 			"ProductRepository", "ProductServiceImpl", "ProductVariantRepository", "VariantServiceImpl",
-			"ProductImageRepository", "ProductImageServiceImpl");
+			"ProductImageRepository", "ProductImageServiceImpl", "DiscountRepository", "DiscountServiceImpl");
 
 	/** Services work the same in a request and in a job, so they never see the request or the token. */
 	@Test

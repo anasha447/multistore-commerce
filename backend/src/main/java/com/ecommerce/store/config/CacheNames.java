@@ -20,6 +20,10 @@ public final class CacheNames {
 
 	public static final String IMAGES = "images";
 
+	public static final String DISCOUNTS = "discounts";
+
+	public static final String DISCOUNT = "discount";
+
 	/** Stock apart from the catalog: it changes with every order (CACHING.md, why stock is separate). */
 	public static final String STOCK = "stock";
 
