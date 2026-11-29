@@ -6,9 +6,11 @@ import java.util.Objects;
 import java.util.Map;
 import java.util.TreeMap;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +22,7 @@ import com.ecommerce.store.repository.StockRepository;
 import com.ecommerce.store.security.Caller;
 import com.ecommerce.store.service.interfaces.InventoryService;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 class InventoryServiceImpl implements InventoryService {
@@ -29,6 +32,18 @@ class InventoryServiceImpl implements InventoryService {
 	private final Caller caller;
 
 	private final CacheManager caches;
+
+	@Override
+	@Transactional(readOnly = true)
+	@Scheduled(cron = "0 30 3 * * *", zone = "Asia/Kolkata")
+	public List<Long> checkLedger() {
+		List<Long> wrong = stock.findLedgerMismatches();
+		wrong.forEach(variantId -> log.error("Stock ledger mismatch: the level of variant {} is not the sum of its movements", variantId));
+		if (wrong.isEmpty()) {
+			log.info("Stock ledger checked: every level is the sum of its movements");
+		}
+		return wrong;
+	}
 
 	@Override
 	@Transactional(readOnly = true)

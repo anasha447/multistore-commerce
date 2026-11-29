@@ -1,6 +1,7 @@
 package com.ecommerce.store.service.interfaces;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -23,6 +24,12 @@ public interface InventoryService {
 
 	/** Puts back what a sale took; repeating the same reference changes nothing. */
 	void putBack(String reference, Map<Long, Integer> quantities);
+
+	/**
+	 * The invariant (CHECKOUT-AND-ORDERS section 4): every level equals the sum of its movements. Answers the
+	 * variants where it does not, and logs each; runs every night where jobs are on.
+	 */
+	List<Long> checkLedger();
 
 	/** Sets a level from a staff edit or a new variant; writes a movement only when it changes. */
 	void setLevel(Long variantId, int quantity);

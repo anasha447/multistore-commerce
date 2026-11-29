@@ -32,6 +32,16 @@ public class StockRepository {
 		return levels;
 	}
 
+	/** Variants whose level is not the sum of their movements. Empty when the ledger is right. */
+	public List<Long> findLedgerMismatches() {
+		return jdbc.sql("""
+				select l.variant_id from stock_levels l
+				  left join (select variant_id, sum(delta) as total from stock_movements group by variant_id) m
+				    on m.variant_id = l.variant_id
+				 where l.quantity <> coalesce(m.total, 0)
+				 order by l.variant_id""").query(Long.class).list();
+	}
+
 	/** Locks the rows in ascending id order, the order every transaction uses, so two cannot wait for each other. */
 	public void lock(Collection<Long> variantIds) {
 		if (!variantIds.isEmpty()) {
