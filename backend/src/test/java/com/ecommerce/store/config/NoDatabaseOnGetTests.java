@@ -121,7 +121,8 @@ class NoDatabaseOnGetTests {
 	void whatDoesNotExistIsRememberedToo() {
 		for (String path : new String[] { "/api/products/1000000000000001", "/api/products/slug/no-such-blend",
 				"/api/categories/1000000000000001", "/api/variants/1000000000000001", "/api/products/1000000000000001/images",
-				"/api/products/1000000000000001/discounts", "/api/discounts/1000000000000001" }) {
+				"/api/products/1000000000000001/discounts", "/api/discounts/1000000000000001",
+				"/api/products/1000000000000001/reviews", "/api/products/1000000000000001/reviews/summary" }) {
 			publicRead(path, 404);
 			assertThat(publicRead(path, 404)).as(path).isZero();
 		}
@@ -159,6 +160,21 @@ class NoDatabaseOnGetTests {
 		assertThat(publicRead(listed, 200)).isZero();
 	}
 
+	@Test
+	void aReviewIsSeenRightAfterItsCommit() {
+		Catalog catalog = catalog();
+		String summary = "/api/products/" + catalog.product() + "/reviews/summary";
+		String list = "/api/products/" + catalog.product() + "/reviews";
+		publicRead(summary, 200);
+		publicRead(list, 200);
+		long id = api.post(list, Map.of("rating", 4, "text", "Bright"), people.customer().accessToken()).json().get("id").asLong();
+		assertThat(api.get(summary, null).json().get("reviewCount").asInt()).isEqualTo(1);
+		assertThat(api.get(list, null).json().get("content")).hasSize(1);
+		assertThat(publicRead(summary, 200)).isZero();
+		api.delete("/api/reviews/" + id, catalog.staff());
+		assertThat(api.get(summary, null).json().get("reviewCount").asInt()).isZero();
+	}
+
 	/** An order changes stock, not the catalog: the catalog part stays cached, only stock is read again. */
 	@Test
 	void stockIsCachedApartFromTheCatalog() {
@@ -191,7 +207,8 @@ class NoDatabaseOnGetTests {
 					"/api/categories/" + category + "/children", "/api/products?categoryId=" + category, "/api/products",
 					"/api/products?size=1000&sort=name,asc", "/api/products/" + product, "/api/products/slug/" + slug,
 					"/api/products/" + product + "/variants", "/api/variants/" + variant, "/api/products/" + product + "/images",
-					"/api/products/" + product + "/discounts");
+					"/api/products/" + product + "/discounts", "/api/products/" + product + "/reviews?size=10&sort=createdAt,desc",
+					"/api/products/" + product + "/reviews/summary");
 		}
 
 	}

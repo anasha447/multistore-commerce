@@ -22,7 +22,8 @@ class CacheRulesTests {
 	/** Caches whose clearing is proven in NoDatabaseOnGetTests (the cart: CartCacheTests). A new one fails until it is added with its test. */
 	private static final Set<String> PROVEN = Set.of(CacheNames.ME, CacheNames.ADDRESSES, CacheNames.CATEGORY,
 			CacheNames.CATEGORY_LISTS, CacheNames.PRODUCT, CacheNames.PRODUCT_PAGES, CacheNames.VARIANTS, CacheNames.VARIANT,
-			CacheNames.IMAGES, CacheNames.DISCOUNTS, CacheNames.DISCOUNT, CacheNames.CART, CacheNames.STOCK);
+			CacheNames.IMAGES, CacheNames.DISCOUNTS, CacheNames.DISCOUNT, CacheNames.CART, CacheNames.REVIEWS,
+			CacheNames.REVIEW_SUMMARY, CacheNames.STOCK);
 
 	private final List<Method> methods = new ClassFileImporter().importPackages("com.ecommerce.store.service.impl")
 		.stream()

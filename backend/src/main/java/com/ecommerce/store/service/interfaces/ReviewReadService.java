@@ -1,0 +1,15 @@
+package com.ecommerce.store.service.interfaces;
+
+import org.springframework.data.domain.Pageable;
+import com.ecommerce.store.dto.response.ReviewPage;
+import com.ecommerce.store.dto.response.ReviewSummaryResponse;
+
+/** Public review reads, answered from Redis when they can be. Null when the product does not exist. */
+public interface ReviewReadService {
+
+	/** The pageable is already checked: sort fields are known. */
+	ReviewPage page(Long productId, Pageable pageable);
+
+	ReviewSummaryResponse summary(Long productId);
+
+}
