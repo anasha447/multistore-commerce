@@ -88,12 +88,19 @@ class LayerTests {
 	}
 
 	/** Who changes which table. Others may read it; security reads accounts. */
-	private static final Map<String, String> OWNERS = Map.of("UserRepository", "UserServiceImpl",
-			"RefreshTokenRepository", "RefreshTokenServiceImpl", "AddressRepository", "AddressServiceImpl",
-			"AuditRepository", "AuditServiceImpl", "CategoryRepository", "CategoryServiceImpl",
-			"StockRepository", "InventoryServiceImpl",
-			"ProductRepository", "ProductServiceImpl", "ProductVariantRepository", "VariantServiceImpl",
-			"ProductImageRepository", "ProductImageServiceImpl", "DiscountRepository", "DiscountServiceImpl");
+	private static final Map<String, String> OWNERS = Map.ofEntries(
+			Map.entry("UserRepository", "UserServiceImpl"),
+			Map.entry("RefreshTokenRepository", "RefreshTokenServiceImpl"),
+			Map.entry("AddressRepository", "AddressServiceImpl"),
+			Map.entry("AuditRepository", "AuditServiceImpl"),
+			Map.entry("CategoryRepository", "CategoryServiceImpl"),
+			Map.entry("StockRepository", "InventoryServiceImpl"),
+			Map.entry("ProductRepository", "ProductServiceImpl"),
+			Map.entry("ProductVariantRepository", "VariantServiceImpl"),
+			Map.entry("ProductImageRepository", "ProductImageServiceImpl"),
+			Map.entry("DiscountRepository", "DiscountServiceImpl"),
+			Map.entry("CouponRepository", "CouponServiceImpl"),
+			Map.entry("CouponUseRepository", "CouponServiceImpl"));
 
 	/** Services work the same in a request and in a job, so they never see the request or the token. */
 	@Test
