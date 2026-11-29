@@ -157,3 +157,6 @@ management:
 logging:
   pattern:
     correlation: "[%X{requestId:-}] "
+  level:
+    # it prints a failed listener's message, and a mail server's may quote an address; the app logs the kind
+    org.springframework.modulith.events.support.CompletionRegisteringAdvisor: warn

@@ -8,6 +8,7 @@ import java.util.TreeMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.CacheManager;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -20,6 +21,7 @@ import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.enums.StockReason;
 import com.ecommerce.store.repository.StockRepository;
 import com.ecommerce.store.security.Caller;
+import com.ecommerce.store.service.StockLow;
 import com.ecommerce.store.service.interfaces.InventoryService;
 
 @Slf4j
@@ -32,6 +34,8 @@ class InventoryServiceImpl implements InventoryService {
 	private final Caller caller;
 
 	private final CacheManager caches;
+
+	private final ApplicationEventPublisher events;
 
 	@Override
 	@Transactional(readOnly = true)
@@ -68,6 +72,9 @@ class InventoryServiceImpl implements InventoryService {
 				int after = stock.change(variantId, -quantity).orElseThrow(() -> ApiException.conflict("Not enough stock."));
 				stock.addMovement(variantId, -quantity, after, StockReason.SALE, reference, caller.id().orElse(null));
 				forget(variantId);
+				if (stock.findRestockLevel(variantId).filter(level -> after <= level).isPresent()) {
+					events.publishEvent(new StockLow(variantId));
+				}
 			}
 		});
 	}
