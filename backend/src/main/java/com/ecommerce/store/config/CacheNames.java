@@ -24,6 +24,10 @@ public final class CacheNames {
 
 	public static final String DISCOUNT = "discount";
 
+	public static final String REVIEWS = "reviews";
+
+	public static final String REVIEW_SUMMARY = "review-summary";
+
 	/** An account's cart lines, without prices or stock. */
 	public static final String CART = "cart";
 
