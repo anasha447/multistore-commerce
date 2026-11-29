@@ -32,7 +32,8 @@ class AuditTests {
 			"POST /api/categories", "PUT /api/categories/{}", "DELETE /api/categories/{}",
 			"POST /api/products", "PUT /api/products/{}", "DELETE /api/products/{}",
 			"POST /api/products/{}/variants", "PUT /api/variants/{}", "DELETE /api/variants/{}",
-			"POST /api/products/{}/images", "POST /api/products/{}/images/upload", "PUT /api/images/{}", "DELETE /api/images/{}");
+			"POST /api/products/{}/images", "POST /api/products/{}/images/upload", "PUT /api/images/{}", "DELETE /api/images/{}",
+			"POST /api/discounts", "PUT /api/discounts/{}", "DELETE /api/discounts/{}");
 
 	@Autowired
 	private Api api;
@@ -146,6 +147,23 @@ class AuditTests {
 		assertThat(only("IMAGE_UPDATED", id).get("after").toString()).contains("A gourd");
 		api.delete("/api/images/" + id, token);
 		assertThat(only("IMAGE_DELETED", id)).containsEntry("after", null);
+	}
+
+	@Test
+	void discountWritesAreRecorded() {
+		Person manager = people.manager();
+		String token = manager.accessToken();
+		long category = api.post("/api/categories", Map.of("name", "Sale", "slug", "s-" + java.util.UUID.randomUUID(), "displayOrder", 0),
+				token).json().get("id").asLong();
+		Map<String, Object> discount = new java.util.HashMap<>(Map.of("categoryId", category, "type", "PERCENTAGE", "value", 10,
+				"validFrom", "2026-01-01T00:00:00Z", "validTo", "2027-01-01T00:00:00Z"));
+		long id = api.post("/api/discounts", discount, token).json().get("id").asLong();
+		assertThat(only("DISCOUNT_CREATED", id)).containsEntry("actor_id", manager.id()).containsEntry("entity", "discount");
+		discount.put("value", 15);
+		api.put("/api/discounts/" + id, discount, token);
+		assertThat(only("DISCOUNT_UPDATED", id).get("after").toString()).contains("15.00");
+		api.delete("/api/discounts/" + id, token);
+		assertThat(only("DISCOUNT_DELETED", id)).containsEntry("after", null);
 	}
 
 	@Test

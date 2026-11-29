@@ -12,6 +12,7 @@ import tools.jackson.databind.type.TypeFactory;
 
 import com.ecommerce.store.dto.response.AddressResponse;
 import com.ecommerce.store.dto.response.CategoryResponse;
+import com.ecommerce.store.dto.response.DiscountResponse;
 import com.ecommerce.store.dto.response.ProductImageResponse;
 import com.ecommerce.store.dto.response.ProductPage;
 import com.ecommerce.store.dto.response.ProductResponse;
@@ -43,6 +44,8 @@ class CacheConfig {
 				new CacheSpec(CacheNames.VARIANTS, tenMinutes, t.constructCollectionType(List.class, ProductVariantResponse.class), catalog),
 				new CacheSpec(CacheNames.VARIANT, tenMinutes, t.constructType(VariantPriceStockResponse.class), catalog),
 				new CacheSpec(CacheNames.IMAGES, tenMinutes, t.constructCollectionType(List.class, ProductImageResponse.class), catalog),
+				new CacheSpec(CacheNames.DISCOUNTS, tenMinutes, t.constructCollectionType(List.class, DiscountResponse.class), catalog),
+				new CacheSpec(CacheNames.DISCOUNT, tenMinutes, t.constructType(DiscountResponse.class), catalog),
 				new CacheSpec(CacheNames.STOCK, Duration.ofSeconds(30), t.constructType(Integer.class))));
 	}
 

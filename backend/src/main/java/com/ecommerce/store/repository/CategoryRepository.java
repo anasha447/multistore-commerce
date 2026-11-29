@@ -23,6 +23,15 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 	@Query("select c.parentId from Category c where c.id = :id")
 	Long findParentId(Long id);
 
+	/** The category and every category above it, nearest first. The tree has no loops (lockTree). */
+	@Query(nativeQuery = true, value = """
+			with recursive path (id, parent_id, depth) as (
+			    select id, parent_id, 0 from categories where id = :id
+			    union all
+			    select c.id, c.parent_id, p.depth + 1 from categories c join path p on c.id = p.parent_id)
+			select id from path order by depth""")
+	List<Long> findPath(Long id);
+
 	/** Moves in the tree wait for each other until commit, so two moves cannot close a loop together. */
 	@Query(nativeQuery = true, value = "select 1 from (select pg_advisory_xact_lock(7311001)) tree")
 	int lockTree();

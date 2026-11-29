@@ -120,7 +120,8 @@ class NoDatabaseOnGetTests {
 	@Test
 	void whatDoesNotExistIsRememberedToo() {
 		for (String path : new String[] { "/api/products/1000000000000001", "/api/products/slug/no-such-blend",
-				"/api/categories/1000000000000001", "/api/variants/1000000000000001", "/api/products/1000000000000001/images" }) {
+				"/api/categories/1000000000000001", "/api/variants/1000000000000001", "/api/products/1000000000000001/images",
+				"/api/products/1000000000000001/discounts", "/api/discounts/1000000000000001" }) {
 			publicRead(path, 404);
 			assertThat(publicRead(path, 404)).as(path).isZero();
 		}
@@ -137,6 +138,25 @@ class NoDatabaseOnGetTests {
 		assertThat(api.get(product, null).json().get("name").asString()).isEqualTo("Renamed blend");
 		assertThat(api.get("/api/products/slug/" + catalog.slug(), null).json().get("name").asString()).isEqualTo("Renamed blend");
 		assertThat(publicRead(product, 200)).isZero();
+	}
+
+	@Test
+	void aDiscountWriteIsSeenRightAfterItsCommit() {
+		Catalog catalog = catalog();
+		String listed = "/api/products/" + catalog.product() + "/discounts";
+		publicRead(listed, 200);
+		Map<String, Object> body = new java.util.HashMap<>(Map.of("productId", catalog.product(), "type", "PERCENTAGE", "value", 10,
+				"validFrom", "2026-01-01T00:00:00Z", "validTo", "2099-01-01T00:00:00Z"));
+		long id = api.post("/api/discounts", body, catalog.staff()).json().get("id").asLong();
+		String one = "/api/discounts/" + id;
+		assertThat(api.get(listed, null).json()).hasSize(1);
+		publicRead(one, 200);
+		body.put("value", 20);
+		api.put(one, body, catalog.staff());
+		assertThat(api.get(one, null).json().get("value").decimalValue()).isEqualByComparingTo("20");
+		assertThat(api.get(listed, null).json().get(0).get("value").decimalValue()).isEqualByComparingTo("20");
+		assertThat(publicRead(one, 200)).isZero();
+		assertThat(publicRead(listed, 200)).isZero();
 	}
 
 	/** An order changes stock, not the catalog: the catalog part stays cached, only stock is read again. */
@@ -170,7 +190,8 @@ class NoDatabaseOnGetTests {
 			return List.of("/api/categories", "/api/categories/tree", "/api/categories/" + category,
 					"/api/categories/" + category + "/children", "/api/products?categoryId=" + category, "/api/products",
 					"/api/products?size=1000&sort=name,asc", "/api/products/" + product, "/api/products/slug/" + slug,
-					"/api/products/" + product + "/variants", "/api/variants/" + variant, "/api/products/" + product + "/images");
+					"/api/products/" + product + "/variants", "/api/variants/" + variant, "/api/products/" + product + "/images",
+					"/api/products/" + product + "/discounts");
 		}
 
 	}

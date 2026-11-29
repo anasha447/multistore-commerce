@@ -1,6 +1,7 @@
 package com.ecommerce.store.service.impl;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.ecommerce.store.config.CacheNames;
 import com.ecommerce.store.dto.response.CategoryResponse;
+import com.ecommerce.store.dto.response.DiscountResponse;
 import com.ecommerce.store.dto.response.ProductImageResponse;
 import com.ecommerce.store.dto.response.ProductPage;
 import com.ecommerce.store.dto.response.ProductResponse;
@@ -22,6 +24,7 @@ import com.ecommerce.store.model.Category;
 import com.ecommerce.store.model.Product;
 import com.ecommerce.store.model.ProductVariant;
 import com.ecommerce.store.repository.CategoryRepository;
+import com.ecommerce.store.repository.DiscountRepository;
 import com.ecommerce.store.repository.ProductImageRepository;
 import com.ecommerce.store.repository.ProductRepository;
 import com.ecommerce.store.repository.ProductVariantRepository;
@@ -39,6 +42,10 @@ class CatalogReadServiceImpl implements CatalogReadService {
 	private final ProductVariantRepository variants;
 
 	private final ProductImageRepository images;
+
+	private final DiscountRepository discounts;
+
+	private final Clock clock;
 
 	@Override
 	@Cacheable(cacheNames = CacheNames.CATEGORY_LISTS, key = "'top'", sync = true)
@@ -134,6 +141,27 @@ class CatalogReadServiceImpl implements CatalogReadService {
 			return null;
 		}
 		return images.findByProductIdOrderByDisplayOrderAscCreatedAtAsc(productId).stream().map(ProductImageResponse::from).toList();
+	}
+
+	@Override
+	@Cacheable(cacheNames = CacheNames.DISCOUNTS, key = "#productId", sync = true)
+	@Transactional(readOnly = true)
+	public List<DiscountResponse> discountsFor(Long productId) {
+		Product product = products.findById(productId).orElse(null);
+		if (product == null) {
+			return null;
+		}
+		return discounts.findApplying(productId, categories.findPath(product.getCategoryId()), clock.instant())
+			.stream()
+			.map(DiscountResponse::from)
+			.toList();
+	}
+
+	@Override
+	@Cacheable(cacheNames = CacheNames.DISCOUNT, key = "#id", sync = true)
+	@Transactional(readOnly = true)
+	public DiscountResponse discount(Long id) {
+		return discounts.findById(id).map(DiscountResponse::from).orElse(null);
 	}
 
 	private List<CategoryResponse> branch(Map<Long, List<Category>> byParent, Long parentId) {
