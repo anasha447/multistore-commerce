@@ -13,7 +13,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.datasource.DelegatingDataSource;
 
-/** Counts the statements the app sends to Postgres. */
+/** Counts the statements the app sends to Postgres for requests and tests, not for background listeners. */
 public class SqlCounter {
 
 	private static final Set<String> STATEMENTS = Set.of("prepareStatement", "createStatement", "prepareCall");
@@ -30,7 +30,8 @@ public class SqlCounter {
 	private Connection counting(Connection connection) {
 		return (Connection) Proxy.newProxyInstance(SqlCounter.class.getClassLoader(), new Class<?>[] { Connection.class },
 				(proxy, method, arguments) -> {
-					if (STATEMENTS.contains(method.getName())) {
+					// event listeners run on Boot's task threads, outside the request being counted
+					if (STATEMENTS.contains(method.getName()) && !Thread.currentThread().getName().startsWith("task-")) {
 						count.incrementAndGet();
 					}
 					try {
