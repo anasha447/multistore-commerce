@@ -63,6 +63,13 @@ class ProductionCheckTests {
 	}
 
 	@Test
+	void fakePaymentsAreRefused() {
+		assertThatIllegalStateException()
+			.isThrownBy(() -> new ProductionCheck(complete().withProperty("store.payments.fake-online", "true")))
+			.withMessage("Fake online payments must be off");
+	}
+
+	@Test
 	void imagesGoToR2() {
 		assertThatIllegalStateException().isThrownBy(() -> new ProductionCheck(complete().withProperty("MEDIA_STORE", "local")))
 			.withMessage("MEDIA_STORE must be r2");

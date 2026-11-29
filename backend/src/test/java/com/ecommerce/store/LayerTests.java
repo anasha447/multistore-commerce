@@ -102,7 +102,8 @@ class LayerTests {
 			Map.entry("CouponRepository", "CouponServiceImpl"),
 			Map.entry("CouponUseRepository", "CouponServiceImpl"),
 			Map.entry("CartRepository", "CartServiceImpl"),
-			Map.entry("CartItemRepository", "CartServiceImpl"));
+			Map.entry("CartItemRepository", "CartServiceImpl"),
+			Map.entry("PaymentAttemptRepository", "PaymentServiceImpl"));
 
 	/** Services work the same in a request and in a job, so they never see the request or the token. */
 	@Test

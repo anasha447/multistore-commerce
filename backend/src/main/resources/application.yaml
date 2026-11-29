@@ -13,6 +13,9 @@ store:
     r2-bucket: ${R2_BUCKET:}
     r2-access-key: ${R2_ACCESS_KEY:}
     r2-secret-key: ${R2_SECRET_KEY:}
+  payments:
+    # a fake online provider that pays at once: tests and demos only, refused in production
+    fake-online: ${FAKE_ONLINE_PAYMENTS:false}
 
 spring:
   application:
