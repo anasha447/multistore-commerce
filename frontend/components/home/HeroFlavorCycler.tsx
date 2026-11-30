@@ -4,8 +4,9 @@
 // left, pouch on a color-field circle right); the pouch stage itself now diverges from it:
 //
 //  - Capable devices: a real 3D pouch (hero/PouchScene) fades in once its textures load
-//    — drag to turn, tap to flip, ingredients orbit it. Nothing else is drawn in the
-//    stage first, so there is no second, flat pouch to swap out.
+//    — drag to turn, tap to flip, ingredients orbit it. Until then the stage shows the
+//    flavour's pack photo, sent in the server's HTML, so the hero is never empty (it took
+//    2–3 s on mobile networks for the 3D textures to arrive).
 //  - Fallback only (reduced motion, data-saver, low-power devices, no WebGL, or a WebGL
 //    error): a two-sided CSS pouch built from the flat pack art. Tap to flip it and read
 //    the back; the flavor's ingredient cut-outs orbit it in CSS.
@@ -212,10 +213,42 @@ export function HeroFlavorCycler() {
                 height: 30,
                 background: "radial-gradient(ellipse at center, rgba(24,32,16,0.26), transparent 68%)",
                 filter: "blur(7px)",
-                opacity: mode === "flat" ? 1 : 0,
+                opacity: mode === "flat" || !show3D ? 1 : 0,
                 transition: "opacity 0.7s ease",
               }}
             />
+
+            {/* The shown flavour's pack photo, in the server's HTML and loaded first, so the hero is never empty.
+                The 3D scene fades in over it once its textures are ready (ADR-0016, fourth amendment). */}
+            {mode !== "flat" && (
+              <div
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  left: "50%",
+                  top: "50%",
+                  height: "74%",
+                  aspectRatio: String(PACK_ASPECT),
+                  transform: "translate(-50%, -50%)",
+                  zIndex: 2,
+                  opacity: show3D ? 0 : 1,
+                  transition: "opacity 0.7s ease",
+                  pointerEvents: "none",
+                  filter: "drop-shadow(0 22px 30px rgba(24,32,16,0.22))",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  key={flavor.slug}
+                  src={flavor.front}
+                  alt=""
+                  draggable={false}
+                  fetchPriority="high"
+                  decoding="async"
+                  style={{ display: "block", width: "100%", height: "100%", userSelect: "none", borderRadius: "4.5% / 2.7%" }}
+                />
+              </div>
+            )}
 
             {/* CSS pouch + orbiting cut-outs: only for devices that cannot run the 3D scene */}
             {mode === "flat" && (
