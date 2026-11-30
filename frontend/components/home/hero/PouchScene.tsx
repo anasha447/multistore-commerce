@@ -228,20 +228,57 @@ function baseColour(tex: THREE.Texture) {
   return new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace).multiplyScalar(0.82);
 }
 
-function usePackTextures() {
-  const urls = useMemo(() => HERO_FLAVORS.flatMap((f) => [f.front, f.back]), []);
-  const textures = useLoader(THREE.TextureLoader, urls);
+/**
+ * Textures in two steps (ADR-0016, fifth amendment): `first` suspends the scene until loaded, the rest
+ * arrive in the background. Before, the scene waited for every flavour's art, 1.8 MB, before its first frame.
+ */
+function useStagedTextures(first: string[], rest: string[], anisotropy: number) {
+  const loaded = useLoader(THREE.TextureLoader, first);
+  const [later, setLater] = useState<Record<string, THREE.Texture>>({});
+  useEffect(() => {
+    let live = true;
+    const loader = new THREE.TextureLoader();
+    rest.forEach((url) =>
+      loader.load(url, (t) => {
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = anisotropy;
+        if (live) setLater((m) => ({ ...m, [url]: t }));
+      }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [rest, anisotropy]);
   return useMemo(() => {
-    textures.forEach((t) => {
+    const byUrl: Record<string, THREE.Texture> = { ...later };
+    loaded.forEach((t, i) => {
       t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 8;
+      t.anisotropy = anisotropy;
+      byUrl[first[i]] = t;
     });
-    return HERO_FLAVORS.map((_, i) => ({
-      front: textures[i * 2],
-      back: textures[i * 2 + 1],
-      base: baseColour(textures[i * 2]),
-    }));
-  }, [textures]);
+    return byUrl;
+  }, [loaded, later, first, anisotropy]);
+}
+
+type Pack = { front: THREE.Texture; back: THREE.Texture; base: THREE.Color };
+
+/** The first flavour's art before the first frame, the others right after. */
+function usePackTextures(firstFlavor: number): (Pack | undefined)[] {
+  const first = useMemo(() => [HERO_FLAVORS[firstFlavor].front, HERO_FLAVORS[firstFlavor].back], [firstFlavor]);
+  const rest = useMemo(
+    () => HERO_FLAVORS.flatMap((f, i) => (i === firstFlavor ? [] : [f.front, f.back])),
+    [firstFlavor],
+  );
+  const byUrl = useStagedTextures(first, rest, 8);
+  return useMemo(
+    () =>
+      HERO_FLAVORS.map((f) =>
+        byUrl[f.front] && byUrl[f.back]
+          ? { front: byUrl[f.front], back: byUrl[f.back], base: baseColour(byUrl[f.front]) }
+          : undefined,
+      ),
+    [byUrl],
+  );
 }
 
 /** Soft studio reflections from a generated room — no external HDR file. */
@@ -254,8 +291,8 @@ function addRoomEnvironment(gl: THREE.WebGLRenderer, scene: THREE.Scene) {
   pmrem.dispose();
 }
 
-function Pouch({ ctlRef, active }: { ctlRef: React.RefObject<Controls>; active: number }) {
-  const packs = usePackTextures();
+function Pouch({ ctlRef, active, first }: { ctlRef: React.RefObject<Controls>; active: number; first: number }) {
+  const packs = usePackTextures(first);
   const face = useMemo(() => makeFaceGeometry(), []);
   const base = useMemo(() => makeBaseGeometry(), []);
   const contact = useMemo(() => makeContactTexture(), []);
@@ -283,7 +320,8 @@ function Pouch({ ctlRef, active }: { ctlRef: React.RefObject<Controls>; active: 
     if (!c || !root.current || !turn.current || !tilt.current) return;
     const t = state.clock.elapsedTime;
 
-    if (active !== c.shown && c.spin < 0) {
+    // a flavour whose art has not arrived yet waits on the one shown
+    if (active !== c.shown && c.spin < 0 && packs[active]) {
       c.spin = 0;
       c.rest = Math.round(c.rotY / TAU) * TAU; // always land on the front
     }
@@ -291,11 +329,12 @@ function Pouch({ ctlRef, active }: { ctlRef: React.RefObject<Controls>; active: 
     if (c.spin >= 0) {
       c.spin = Math.min(1, c.spin + dt / SPIN_SECONDS);
       spinAngle = easeInOut(c.spin) * TAU;
-      if (spinAngle >= Math.PI / 2 && c.shown !== active) {
+      const next = packs[active];
+      if (spinAngle >= Math.PI / 2 && c.shown !== active && next) {
         // Edge-on: nobody can see either face, so swap the art now.
-        if (frontMat.current) frontMat.current.map = packs[active].front;
-        if (backMat.current) backMat.current.map = packs[active].back;
-        if (baseMat.current) baseMat.current.color.copy(packs[active].base);
+        if (frontMat.current) frontMat.current.map = next.front;
+        if (backMat.current) backMat.current.map = next.back;
+        if (baseMat.current) baseMat.current.color.copy(next.base);
         c.shown = active;
       }
       if (c.spin >= 1) {
@@ -331,13 +370,13 @@ function Pouch({ ctlRef, active }: { ctlRef: React.RefObject<Controls>; active: 
         <group ref={tilt} position-y={-POUCH_H / 2}>
           <group position-y={POUCH_H / 2}>
             <mesh geometry={face} onClick={flip} castShadow receiveShadow>
-              <meshPhysicalMaterial ref={frontMat} map={packs[0].front} {...film} />
+              <meshPhysicalMaterial ref={frontMat} map={packs[first]!.front} {...film} />
             </mesh>
             <mesh geometry={face} rotation-y={Math.PI} onClick={flip} castShadow receiveShadow>
-              <meshPhysicalMaterial ref={backMat} map={packs[0].back} {...film} />
+              <meshPhysicalMaterial ref={backMat} map={packs[first]!.back} {...film} />
             </mesh>
             <mesh geometry={base} castShadow>
-              <meshStandardMaterial ref={baseMat} color={packs[0].base} roughness={0.6} side={THREE.DoubleSide} />
+              <meshStandardMaterial ref={baseMat} color={packs[first]!.base} roughness={0.6} side={THREE.DoubleSide} />
             </mesh>
           </group>
         </group>
@@ -365,15 +404,20 @@ function Ingredients({
   ctlRef,
   selected,
   onSelect,
+  first,
 }: {
   ctlRef: React.RefObject<Controls>;
   selected: string | null;
   onSelect: (ingredient: string | null) => void;
+  first: number;
 }) {
-  const textures = useLoader(
-    THREE.TextureLoader,
-    useMemo(() => HERO_SPRITES.map((s) => s.src), []),
+  const firstUrls = useMemo(() => [...new Set(HERO_SPRITES.filter((s) => s.flavor === first).map((s) => s.src))], [first]);
+  const restUrls = useMemo(
+    () => [...new Set(HERO_SPRITES.map((s) => s.src))].filter((u) => !firstUrls.includes(u)),
+    [firstUrls],
   );
+  const byUrl = useStagedTextures(firstUrls, restUrls, 4);
+  const textures = HERO_SPRITES.map((s) => byUrl[s.src]);
   const meshes = useRef<(THREE.Mesh | null)[]>([]);
   const { viewport } = useThree();
 
@@ -394,13 +438,6 @@ function Ingredients({
       tilt: ((i * 37) % 60) / 100 - 0.3,
     }));
   }, []);
-
-  useEffect(() => {
-    textures.forEach((t) => {
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 4;
-    });
-  }, [textures]);
 
   const target = useMemo(() => new THREE.Vector3(), []);
 
@@ -440,7 +477,7 @@ function Ingredients({
         mesh.userData.placed = true;
       }
 
-      const image = textures[i].image as { width: number; height: number } | undefined;
+      const image = textures[i]?.image as { width: number; height: number } | undefined;
       const aspect = image ? image.width / image.height : 1;
       const base = 0.62 * sizeMul * (isSelected ? (s.primary ? 1.55 : 1.2) : selected ? 0.82 : 1) * visible;
       const sx = damp(mesh.scale.x, aspect >= 1 ? base : base * aspect, 6, dt);
@@ -454,7 +491,7 @@ function Ingredients({
 
   return (
     <>
-      {HERO_SPRITES.map((s, i) => (
+      {HERO_SPRITES.map((s, i) => textures[i] && (
         <mesh
           key={`${s.flavor}-${s.src}`}
           ref={(m) => {
@@ -502,6 +539,8 @@ export default function PouchScene({ active, selected, onSelect, onReady, onInte
     orbitSpeed: 1,
   });
   const [onScreen, setOnScreen] = useState(true);
+  // the flavour on screen when the scene mounts: its art is loaded first
+  const [first] = useState(active);
 
   // Stop rendering while the hero is scrolled out of view.
   useEffect(() => {
@@ -593,8 +632,8 @@ export default function PouchScene({ active, selected, onSelect, onReady, onInte
         <directionalLight position={[4, 1.4, 3.6]} intensity={0.55} color="#ffe9cc" />
         <directionalLight position={[0.6, 3.2, -5]} intensity={1.5} color="#fffaf0" />
         <Suspense fallback={null}>
-          <Pouch ctlRef={ctl} active={active} />
-          <Ingredients ctlRef={ctl} selected={selected} onSelect={onSelect} />
+          <Pouch ctlRef={ctl} active={active} first={first} />
+          <Ingredients ctlRef={ctl} selected={selected} onSelect={onSelect} first={first} />
           <Ready onReady={onReady} />
         </Suspense>
       </Canvas>

@@ -59,3 +59,15 @@ for it to be fixed.
   at the same size. The PNG files stay, unused.
 
 The frozen check pins these files like the others.
+
+## Fifth amendment, 30 November 2026
+
+The owner found the fourth amendment's first frame, a flat pack photo with no ingredients, not good enough: the hero should look
+like itself from the start. So:
+
+- `components/home/HeroFlavorCycler.tsx`: the first paint, in the server's HTML, is the hero's CSS pouch (shading, float, the
+  shown flavour's ingredient cut-outs orbiting), the same view devices without 3D get. Until 3D is ready it holds only the
+  shown flavour's images. The 3D scene fades in over it, and it is removed once the fade is done. The photo of the fourth
+  amendment is gone.
+- `components/home/hero/PouchScene.tsx`: the scene shows once the shown flavour's two pouch photos and its cut-outs have
+  loaded; the other flavours load after the first frame. A flavour change waits until that flavour's art has arrived.
