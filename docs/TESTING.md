@@ -85,6 +85,23 @@ storefront, the second store uses the Matessa image (fixed to its store in code)
 | 10 checkouts per second for 1 minute | no oversell, p95 < 800 ms |
 | App memory after the run | below 600 MB |
 
+`node scripts/load.mjs browse` and `node scripts/load.mjs checkout` (k6 in a container on the store's network) run these against
+`scripts/stack.mjs`. First measured on a workstation on 30 November 2026, with the production memory limits but no CPU limit:
+
+| Measure | Target | Measured | |
+|---|---|---|---|
+| Cached GET at the app, p95 | 20 ms | 7 ms | met |
+| Checkout, 10 a second for a minute, p95 | 800 ms | 66 ms | met |
+| No oversell | 500 stock, 601 orders | 500 placed, 101 refused, stock 0, ledger equal | met |
+| Catalog cache hit rate | ≥ 95% | 99.9% | met |
+| App memory after the run | below 600 MB | 499–533 MB of 640 | met |
+| 50 shoppers for 10 minutes, no error | no error | 2.2% errors | **not met** (#155, #156) |
+| 20 shoppers for 5 minutes | (extra) | no error, p95 88 ms | met |
+
+Why 50 shoppers fail: the storefront makes about 30 app calls per shop page (one per product for images and variants). So 50 shoppers
+pass the whole-store limit of 100 requests a second (#155) and need about three CPU cores to render (#156). The backend is not the
+limit. Repeat on the server before launch, where there are only two cores.
+
 ## 6. Running
 
 ```bash

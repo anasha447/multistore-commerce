@@ -31,7 +31,8 @@ x-app: &app
 x-web: &web
   <<: *logging
   restart: unless-stopped
-  mem_limit: 256m
+  # measured (milestone 9): 50 shoppers filled a 160 MB heap in 90 s while renders queued, and Node died
+  mem_limit: 384m
   read_only: true
   # Next.js keeps resized images in .next/cache; they are made again after a restart
   tmpfs: ["/tmp:size=32m", "/app/.next/cache:size=64m,uid=1001,gid=1001"]
@@ -73,7 +74,7 @@ services:
       API_GATEWAY_URL: http://matessa-app:8080
       NEXT_PUBLIC_API_BASE_URL: http://matessa-app:8080
       TRUST_PROXY_IP_HEADER: "true"
-      NODE_OPTIONS: --max-old-space-size=160
+      NODE_OPTIONS: --max-old-space-size=256
     networks: [matessa-net]
     depends_on:
       matessa-app: { condition: service_healthy }
@@ -86,7 +87,7 @@ services:
       API_GATEWAY_URL: http://adventure-app:8080
       NEXT_PUBLIC_API_BASE_URL: http://adventure-app:8080
       TRUST_PROXY_IP_HEADER: "true"
-      NODE_OPTIONS: --max-old-space-size=160
+      NODE_OPTIONS: --max-old-space-size=256
     networks: [adventure-net]
     depends_on:
       adventure-app: { condition: service_healthy }
