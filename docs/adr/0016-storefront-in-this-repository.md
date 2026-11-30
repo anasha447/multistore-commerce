@@ -89,3 +89,18 @@ the mouse-leave a phone sends right after it. The owner asked that a tap open th
 - `components/what-is-mate/WorldConsumptionMap.tsx`: hover shows the card only for a mouse; a tap opens it and keeps it open;
   a tap anywhere but a country, scrolling the page by more than 24 px, or Escape closes it. The card is kept inside the screen.
   The map's size is unchanged.
+
+## Eighth amendment, 30 November 2026
+
+The owner asked for an animated admin dashboard with three.js, choosing the "living store" concept, plus light motion on the
+other admin pages.
+
+- `components/admin/DashboardHero.tsx` and `components/admin/three/IndiaTerrain.tsx`: the dashboard opens on a dark band with
+  this month's revenue (counting up), today, this year, orders, average order and the dispatch action, beside India in 3D. Each
+  state is a block whose height and colour follow its orders on a log scale; the states rise west to east once on load; drag
+  turns it, hover or tap shows a state's count. Without WebGL or with reduced motion: a still ranking of states. This replaces
+  the four KPI tiles and the flat India map card.
+- `components/admin/CountUp.tsx`, `components/admin/ui.tsx`: KPI numbers count up on every admin page.
+- `components/admin/RevealCharts.tsx`, `components/admin/TrendChart.tsx`, `components/admin/ui.tsx`, `app/admin/admin.css`:
+  charts draw once when first seen (line traces, rings sweep, bars grow), and stay still with reduced motion.
+- `app/admin/page.tsx` uses them. No API change.

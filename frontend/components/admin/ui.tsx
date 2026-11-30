@@ -2,6 +2,7 @@
 // count-up/tween animations so they render on the server). Charts that need pointer
 // interaction (TrendChart) live in their own client component.
 import { formatMoney, formatMoneyShort } from "@/lib/utils/money";
+import { CountUp } from "./CountUp";
 
 const STATUS_CLASS: Record<string, string> = {
   // OrderStatus
@@ -87,11 +88,12 @@ export function KpiCard({
   delta?: number;
   accent?: boolean;
 }) {
-  const display = money ? formatMoney(value) : value.toLocaleString("en-US");
   return (
     <div className={`kpi${accent ? " is-accent" : ""}`}>
       <div className="k-label">{label}</div>
-      <div className="k-value">{display}</div>
+      <div className="k-value">
+        <CountUp value={value} money={money} />
+      </div>
       {(sub || delta != null) && (
         <div className="k-sub">
           {delta != null && (
@@ -128,10 +130,12 @@ export function HBars({ rows, money }: { rows: BarRow[]; money?: boolean }) {
           </div>
           <div style={{ height: 8, background: "var(--bg-raised)", borderRadius: 3, overflow: "hidden" }}>
             <div
+              className="anim grow"
               style={{
                 height: "100%",
                 borderRadius: 3,
                 background: r.color || "var(--accent)",
+                transformOrigin: "left center",
                 width: `${(r.value / max) * 100}%`,
               }}
             />
@@ -170,7 +174,7 @@ export function Donut({
   }));
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
-      <svg width={size} height={size} viewBox="0 0 180 180" role="img" aria-label={centerLabel}>
+      <svg className="anim sweep" width={size} height={size} viewBox="0 0 180 180" role="img" aria-label={centerLabel}>
         <circle cx="90" cy="90" r={R} fill="none" stroke="var(--bg-raised)" strokeWidth="20" />
         {arcs.map(({ seg: s, frac, off }) => {
           return (
@@ -238,7 +242,7 @@ export function Gauge({
     <div className="gauge">
       <svg viewBox="0 0 160 104" role="img" aria-label={`${label}: ${display}`}>
         <path d={`M ${sx} ${sy} A ${R} ${R} 0 0 1 ${tx} ${ty}`} fill="none" stroke="var(--bg-raised)" strokeWidth="13" strokeLinecap="round" />
-        <path d={`M ${sx} ${sy} A ${R} ${R} 0 0 1 ${vx} ${vy}`} fill="none" stroke={color} strokeWidth="13" strokeLinecap="round" />
+        <path className="anim draw" pathLength={1} d={`M ${sx} ${sy} A ${R} ${R} 0 0 1 ${vx} ${vy}`} fill="none" stroke={color} strokeWidth="13" strokeLinecap="round" />
         <text x={CX} y="72" textAnchor="middle" fontSize="27" fontWeight="700" fontFamily="var(--font-action)" fill="currentColor" style={{ fontVariantNumeric: "tabular-nums" }}>
           {display}
         </text>
@@ -275,7 +279,7 @@ export function Pie({ segments, size = 156 }: { segments: DonutSegment[]; size?:
   });
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 20, flexWrap: "wrap" }}>
-      <svg width={size} height={size} viewBox="0 0 160 160" role="img" aria-label="Pie chart">
+      <svg className="anim sweep" width={size} height={size} viewBox="0 0 160 160" role="img" aria-label="Pie chart">
         {wedges.map(({ seg: s, d }) => (
           <path key={s.label} d={d} fill={s.color} stroke="var(--bg-surface)" strokeWidth="1.5" />
         ))}

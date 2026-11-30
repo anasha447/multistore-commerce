@@ -802,3 +802,95 @@ select.text-input { appearance: none; background-image: url("data:image/svg+xml;
   .modal-foot .btn { width: 100%; }
   .field-row { grid-template-columns: 1fr; }
 }
+
+/* ============ DASHBOARD HERO: this month beside India in 3D (ADR-0016, eighth amendment) ============ */
+.admin .dash-hero {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.85fr) 1.5fr;
+  min-height: 430px;
+  border-radius: 18px;
+  overflow: hidden;
+  color: #F9F7F3;
+  background:
+    radial-gradient(ellipse 60% 70% at 68% 55%, rgba(234, 219, 162, 0.16), transparent 70%),
+    linear-gradient(160deg, #34442B 0%, #26321F 55%, #1C2617 100%);
+}
+.admin .dash-hero-figures { display: flex; flex-direction: column; justify-content: center; padding: 34px 8px 34px 34px; }
+.admin .dh-kicker { font-size: 14px; color: #C9D6B3; }
+.admin .dh-money {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 4.6vw, 62px);
+  line-height: 1.02;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.admin .dh-change { margin-top: 10px; font-size: 14.5px; color: #DCE6CB; }
+.admin .dh-facts { display: grid; grid-template-columns: repeat(2, auto); gap: 14px 36px; margin-top: 28px; justify-content: start; }
+.admin .dh-facts dt { font-size: 12.5px; color: #AFC09A; }
+.admin .dh-facts dd { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.admin .dh-action {
+  align-self: flex-start;
+  margin-top: 30px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #F26323;
+  color: #FFF8F0;
+  font-weight: 600;
+  font-size: 14.5px;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.admin .dh-action:hover { background: #FF7A3D; color: #FFF8F0; transform: translateY(-1px); }
+.admin .dh-calm { margin-top: 30px; font-size: 14px; color: #AFC09A; }
+
+.admin .dash-hero-map { position: relative; display: flex; flex-direction: column; min-height: 360px; }
+.admin .terrain { position: relative; flex: 1; min-height: 340px; cursor: grab; }
+.admin .terrain:active { cursor: grabbing; }
+.admin .terrain-label {
+  position: absolute;
+  transform: translate(14px, -50%);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(249, 247, 243, 0.96);
+  color: #1C2617;
+  box-shadow: 0 10px 28px rgba(10, 14, 8, 0.35);
+  white-space: nowrap;
+}
+.admin .terrain-label b { font-size: 14px; }
+.admin .terrain-label span { font-size: 13px; color: #4A5A3F; font-variant-numeric: tabular-nums; }
+.admin .dh-legend { padding: 0 28px 20px; font-size: 12.5px; color: #AFC09A; }
+
+/* the still version: a ranking of states on the same band */
+.admin .dh-states { list-style: none; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 34px 34px 10px; }
+.admin .dh-states li { display: grid; grid-template-columns: 9.5em 1fr 3em; align-items: center; gap: 12px; font-size: 14px; }
+.admin .dh-states b { text-align: right; font-variant-numeric: tabular-nums; }
+.admin .dh-bar { height: 10px; border-radius: 5px; background: linear-gradient(90deg, #7A9D3E, #EADBA2); }
+.admin .dh-empty { color: #AFC09A; }
+
+@media (max-width: 900px) {
+  .admin .dash-hero { grid-template-columns: 1fr; min-height: 0; }
+  .admin .dash-hero-figures { padding: 28px 24px 6px; }
+  .admin .terrain { min-height: 320px; }
+  .admin .dh-facts { gap: 4px 20px; }
+  .admin .dh-legend { padding: 0 24px 18px; }
+}
+
+/* ============ charts draw themselves once, when first seen (RevealCharts) ============ */
+@property --sweep { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .admin .anim.draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .admin .anim.draw.is-in { animation: adm-draw 1.3s cubic-bezier(0.3, 0.1, 0.2, 1) forwards; }
+  .admin .anim.fade { opacity: 0; }
+  .admin .anim.fade.is-in { animation: adm-fade 0.9s ease 0.5s forwards; }
+  .admin .anim.sweep { --sweep: 0deg; mask: conic-gradient(#000 var(--sweep), transparent 0); }
+  .admin .anim.sweep.is-in { animation: adm-sweep 1.1s cubic-bezier(0.3, 0.1, 0.2, 1) forwards; }
+  .admin .anim.grow { transform: scaleX(0); }
+  .admin .anim.grow.is-in { animation: adm-grow 0.9s cubic-bezier(0.3, 0.1, 0.2, 1) forwards; }
+}
+@keyframes adm-draw { to { stroke-dashoffset: 0; } }
+@keyframes adm-fade { to { opacity: 1; } }
+@keyframes adm-sweep { to { --sweep: 360deg; } }
+@keyframes adm-grow { to { transform: scaleX(1); } }
