@@ -80,3 +80,12 @@ With the fifth amendment the visitor still saw a flat pouch turn into the 3D one
   orbiting, with no pouch; the pouch's first appearance is the 3D scene. The flat pouch is drawn only where 3D will not run.
   The 3D engine's download starts while the page starts up (before, after the next frame), and the first flavour's two pack
   photos are requested from the page head (`preload`), so the scene is ready sooner.
+
+## Seventh amendment, 30 November 2026
+
+On a phone, tapping a country in the What-is-Mate consumption map showed its card for a few milliseconds: the tap also fired
+the mouse-leave a phone sends right after it. The owner asked that a tap open the card until a tap elsewhere or a scroll.
+
+- `components/what-is-mate/WorldConsumptionMap.tsx`: hover shows the card only for a mouse; a tap opens it and keeps it open;
+  a tap anywhere but a country, scrolling the page by more than 24 px, or Escape closes it. The card is kept inside the screen.
+  The map's size is unchanged.

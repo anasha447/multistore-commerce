@@ -2,10 +2,14 @@
 
 // "Yerba Mate Consumption Map" (design: src/world-map.jsx) rebuilt with d3-geo +
 // topojson-client (no react-simple-maps — React 19 peer). Countries are tinted by a
-// consumption value; India is highlighted orange. Hover (desktop) / tap (mobile)
-// shows a flag + story tooltip.
+// consumption value; India is highlighted orange.
+//
+// A mouse shows a country's flag and story while hovering. A tap (phone, tablet) opens it and
+// keeps it open; a tap anywhere else, scrolling the page or Escape closes it. Before, a tap
+// also fired the mouse-leave a phone sends right after, so the card vanished in milliseconds
+// (ADR-0016, seventh amendment). The card is kept inside the screen on any width.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { geoNaturalEarth1, geoPath } from "d3-geo";
 import { scaleLinear } from "d3-scale";
 import { feature } from "topojson-client";
@@ -52,9 +56,12 @@ const ISO_TO_2: Record<string, string> = {
 
 const WIDTH = 980;
 const HEIGHT = 520;
+const CARD_W = 280;
+
+type Tip = { name: string; story: string | null; flag: string | null; x: number; y: number; pinned: boolean };
 
 export function WorldConsumptionMap() {
-  const [tip, setTip] = useState<{ name: string; story: string | null; flag: string | null; x: number; y: number } | null>(null);
+  const [tip, setTip] = useState<Tip | null>(null);
 
   const { features, path } = useMemo(() => {
     const topo = world as unknown as Topology<{ countries: GeometryCollection<CountryProps> }>;
@@ -72,51 +79,93 @@ export function WorldConsumptionMap() {
     return data ? scale(data.value) : "#F3EAD0";
   };
 
+  const tipFor = (f: (typeof features)[number], x: number, y: number, pinned: boolean): Tip => {
+    const iso = ID_TO_ISO[String(f.id)];
+    return {
+      name: f.properties.name,
+      story: (iso && COUNTRY_DATA[iso]?.story) || null,
+      flag: iso ? `https://flagcdn.com/w40/${ISO_TO_2[iso]}.webp` : null,
+      x,
+      y,
+      pinned,
+    };
+  };
+
+  // An open card closes on a tap or click anywhere but a country, on scrolling the page, and on Escape.
+  useEffect(() => {
+    if (!tip?.pinned) return;
+    const close = () => setTip(null);
+    const onDown = (e: PointerEvent) => {
+      if (!(e.target as Element | null)?.closest?.("[data-map-country]")) close();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    // a real scroll, not the last pixels of a momentum scroll or the address bar sliding away
+    const openedAt = window.scrollY;
+    const onScroll = () => {
+      if (Math.abs(window.scrollY - openedAt) > 24) close();
+    };
+    document.addEventListener("pointerdown", onDown);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [tip?.pinned]);
+
+  const isMouse = (e: ReactPointerEvent) => e.pointerType === "mouse";
+
+  // Inside the screen, on any width: beside the pointer when there is room, else above or below it.
+  const cardLeft = (x: number) =>
+    typeof window === "undefined" ? x : Math.max(8, Math.min(x + 14, window.innerWidth - CARD_W - 8));
+  const cardTop = (y: number) =>
+    typeof window === "undefined" ? y : y + 150 > window.innerHeight ? Math.max(8, y - 130) : y + 14;
+
   return (
     <section className="relative w-full overflow-hidden bg-white py-8">
       <div className="relative mx-auto max-w-6xl px-4">
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="h-auto w-full" role="img" aria-label="World map shaded by yerba mate consumption">
-          {features.map((f, i) => {
-            const iso = ID_TO_ISO[String(f.id)];
-            const data = iso ? COUNTRY_DATA[iso] : undefined;
-            return (
+        <svg
+            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+            className="h-auto w-full"
+            role="img"
+            aria-label="World map shaded by yerba mate consumption"
+          >
+            {features.map((f, i) => (
               <path
                 key={i}
+                data-map-country=""
                 d={path(f) ?? undefined}
                 fill={fillFor(f.id)}
                 stroke="#FFFFFF"
                 strokeWidth={0.5}
                 className="cursor-pointer transition-[fill] duration-300 hover:fill-craemy"
-                onMouseEnter={(e) =>
-                  setTip({
-                    name: f.properties.name,
-                    story: data?.story ?? null,
-                    flag: iso ? `https://flagcdn.com/w40/${ISO_TO_2[iso]}.webp` : null,
-                    x: e.clientX,
-                    y: e.clientY,
-                  })
-                }
-                onMouseMove={(e) => setTip((p) => (p ? { ...p, x: e.clientX, y: e.clientY } : p))}
-                onMouseLeave={() => setTip(null)}
-                onClick={(e) =>
-                  setTip({
-                    name: f.properties.name,
-                    story: data?.story ?? null,
-                    flag: iso ? `https://flagcdn.com/w40/${ISO_TO_2[iso]}.webp` : null,
-                    x: e.clientX,
-                    y: e.clientY,
-                  })
-                }
+                onPointerEnter={(e) => {
+                  if (isMouse(e)) setTip((p) => (p?.pinned ? p : tipFor(f, e.clientX, e.clientY, false)));
+                }}
+                onPointerMove={(e) => {
+                  if (isMouse(e)) setTip((p) => (p && !p.pinned ? { ...p, x: e.clientX, y: e.clientY } : p));
+                }}
+                onPointerLeave={(e) => {
+                  if (isMouse(e)) setTip((p) => (p?.pinned ? p : null));
+                }}
+                onClick={(e) => {
+                  // a mouse already sees the card while hovering; a tap opens it until the next tap or scroll
+                  if ((e.nativeEvent as PointerEvent).pointerType === "mouse") return;
+                  setTip(tipFor(f, e.clientX, e.clientY, true));
+                }}
               />
-            );
-          })}
-        </svg>
+            ))}
+          </svg>
       </div>
 
       {tip && (
         <div
-          className="pointer-events-none fixed z-50 max-w-[280px] rounded-lg border border-gray-200 bg-white p-3 shadow-xl"
-          style={{ left: Math.min(tip.x + 14, WIDTH), top: tip.y + 14 }}
+          role="status"
+          className="pointer-events-none fixed z-50 rounded-lg border border-gray-200 bg-white p-3 shadow-xl"
+          style={{ left: cardLeft(tip.x), top: cardTop(tip.y), width: CARD_W }}
         >
           <div className="mb-1 flex items-center gap-2">
             {tip.flag && (
