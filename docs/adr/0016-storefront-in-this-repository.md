@@ -45,3 +45,17 @@ failure behind a product page showed "not found". The owner allowed a storefront
 
 Prices and stock on public pages may be up to a minute old; checkout reads them live in the backend, as before. The frozen
 check leaves these files out of the comparison and pins each by SHA-256 to its approved version.
+
+## Fourth amendment, 30 November 2026
+
+On a capable device the home page hero drew nothing until the 3D scene had loaded the 3D engine, all six pouch photos
+(1.1 MB) and every ingredient cut-out (about 0.7 MB): 2 to 3 seconds of an empty stage on a mobile network. The owner asked
+for it to be fixed.
+
+- `components/home/HeroFlavorCycler.tsx`: the shown flavour's pack photo (`public/brand/pack`, WebP) is in the server's HTML
+  with high fetch priority, at the size and place of the 3D pouch. The 3D scene fades in over it when ready. Devices without
+  3D keep the flat pouch as before.
+- `components/home/hero/flavors.ts` and three new files in `public/brand`: the PNG cut-outs as WebP, 505 KB down to 115 KB
+  at the same size. The PNG files stay, unused.
+
+The frozen check pins these files like the others.

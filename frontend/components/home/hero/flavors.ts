@@ -45,9 +45,9 @@ export const FLAVORS: HeroFlavor[] = [
       MATE,
       { name: "Cinnamon", benefit: "Sweet warmth that rounds off the mate.", imgs: ["/brand/ing-cinnamon1.webp"] },
       { name: "Star anise", benefit: "A soft, liquorice-like sweetness.", imgs: ["/brand/ing-anise1.webp"] },
-      { name: "Cardamom", benefit: "Bright and floral, the soul of masala.", imgs: ["/brand/ing-cardamom.png"] },
+      { name: "Cardamom", benefit: "Bright and floral, the soul of masala.", imgs: ["/brand/ing-cardamom.webp"] },
       { name: "Clove", benefit: "Deep, lingering spice.", imgs: ["/brand/ing-clove1.webp"] },
-      { name: "Ginger", benefit: "A gentle heat on the finish.", imgs: ["/brand/ing-ginger1.png"] },
+      { name: "Ginger", benefit: "A gentle heat on the finish.", imgs: ["/brand/ing-ginger1.webp"] },
       { name: "Bay leaf", benefit: "A quiet herbal depth." },
       { name: "Black pepper", benefit: "A light peppery kick." },
       { name: "Nutmeg", benefit: "Nutty and mellow." },
@@ -62,8 +62,8 @@ export const FLAVORS: HeroFlavor[] = [
     back: "/brand/pack/lemon-back.webp",
     ingredients: [
       MATE,
-      { name: "Lemon", benefit: "Zesty lemon peel for a fresh lift.", imgs: ["/brand/ing-lemon2.webp", "/brand/ing-lemon1.png"] },
-      { name: "Ginger", benefit: "Warming ginger to balance the citrus.", imgs: ["/brand/ing-ginger-slices.webp", "/brand/ing-ginger1.png"] },
+      { name: "Lemon", benefit: "Zesty lemon peel for a fresh lift.", imgs: ["/brand/ing-lemon2.webp", "/brand/ing-lemon1.webp"] },
+      { name: "Ginger", benefit: "Warming ginger to balance the citrus.", imgs: ["/brand/ing-ginger-slices.webp", "/brand/ing-ginger1.webp"] },
     ],
   },
   {
