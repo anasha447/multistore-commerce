@@ -4,6 +4,7 @@
 // timeline, harmony, preparation ritual (6 videos), and the parallax quote — ported
 // to typed React + framer-motion. Honors prefers-reduced-motion throughout.
 
+import { LazyVideo } from "@/components/media/LazyVideo";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useScroll, useSpring, useTransform, useReducedMotion } from "framer-motion";
@@ -237,7 +238,7 @@ function StepCard({ step, n }: { step: (typeof STEPS)[number]; n: number }) {
   return (
     <div className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
       <div className="relative aspect-square bg-gray-100">
-        <video src={step.video} muted loop autoPlay playsInline className="h-full w-full object-cover" />
+        <LazyVideo src={step.video} className="h-full w-full object-cover" />
         <span className="absolute left-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-green font-body text-sm font-bold text-white">
           {n}
         </span>

@@ -8,7 +8,7 @@ import type {
 
 export const variantsApi = {
   listForProduct: (productId: number) =>
-    http.get<ProductVariantResponse[]>(`/api/products/${productId}/variants`, { auth: false }),
+    http.get<ProductVariantResponse[]>(`/api/products/${productId}/variants`, { auth: false, shared: true }),
 
   /** Authoritative purchasable price/stock for a selected variant (PDP & cart). */
   getPriceStock: (id: number) =>

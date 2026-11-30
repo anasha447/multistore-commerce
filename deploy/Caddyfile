@@ -26,6 +26,11 @@
 		respond @mediaWrite 405
 		reverse_proxy /media/* {args[0]}:8080
 
+		# the storefront's own pictures and videos: Next sends max-age=0, so browsers and Cloudflare
+		# fetched them again on every visit. A day, then served stale while it refreshes.
+		@publicFiles path /brand/* /wim/* /packaging/* /*.webp /*.png /*.jpg /*.svg /*.mp4 /*.ico
+		header @publicFiles >Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
+
 		# the visitor's address as Cloudflare saw it; whatever the visitor sent is replaced
 		reverse_proxy {args[1]} {
 			header_up X-Real-IP {http.request.header.Cf-Connecting-Ip}

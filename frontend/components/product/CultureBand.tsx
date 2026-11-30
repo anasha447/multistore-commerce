@@ -1,3 +1,5 @@
+import { LazyVideo } from "@/components/media/LazyVideo";
+
 /** PDP culture band (design: Product Page.dc.html §Culture) — dark-green card with the
  *  matessa-pattern texture, yellow Asul heading + copy, and a looping culture video. */
 export function CultureBand() {
@@ -26,13 +28,8 @@ export function CultureBand() {
             </p>
           </div>
           <div className="w-full flex-1">
-            <video
+            <LazyVideo
               src="/wim/culture.mp4"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
               aria-label="Yerba mate growing in the shade"
               className="h-full min-h-[300px] w-full object-cover nav:min-h-[460px]"
             />
