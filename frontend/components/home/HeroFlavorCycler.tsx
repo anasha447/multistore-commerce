@@ -5,10 +5,10 @@
 //
 //  - Capable devices: a real 3D pouch (hero/PouchScene) fades in once its textures load
 //    — drag to turn, tap to flip, ingredients orbit it. Until then the stage shows the
-//    flavour's pack photo, sent in the server's HTML, so the hero is never empty (it took
-//    2–3 s on mobile networks for the 3D textures to arrive).
-//  - Fallback only (reduced motion, data-saver, low-power devices, no WebGL, or a WebGL
-//    error): a two-sided CSS pouch built from the flat pack art. Tap to flip it and read
+//    CSS pouch below with its orbiting cut-outs, sent in the server's HTML, so the hero is
+//    never empty (the 3D textures took 2–3 s on mobile networks); it fades out under the 3D.
+//  - Fallback (reduced motion, data-saver, low-power devices, no WebGL, or a WebGL
+//    error) and first paint everywhere: a two-sided CSS pouch built from the flat pack art. Tap to flip it and read
 //    the back; the flavor's ingredient cut-outs orbit it in CSS.
 //  - Both modes share the blend tabs below the stage. Tapping a floating cut-out (3D)
 //    highlights that ingredient and shows its taste note under the tabs.
@@ -81,7 +81,8 @@ class SceneBoundary extends Component<{ onError: () => void; children: ReactNode
 
 export function HeroFlavorCycler() {
   const [active, setActive] = useState(0);
-  const [entered, setEntered] = useState(false);
+  // true from the start: the first paint must show the pouch without waiting for JavaScript
+  const [entered, setEntered] = useState(true);
   // pending until the first frame decides; the CSS pouch exists only for devices without 3D.
   const [mode, setMode] = useState<"pending" | "flat" | "3d">("pending");
   const [sceneReady, setSceneReady] = useState(false);
@@ -97,6 +98,16 @@ export function HeroFlavorCycler() {
 
   const flavor = HERO_FLAVORS[active];
   const show3D = mode === "3d" && sceneReady;
+  // the CSS pouch stays until the 3D scene has faded in over it, then leaves
+  const [flatGone, setFlatGone] = useState(false);
+  useEffect(() => {
+    if (!show3D) return;
+    const t = setTimeout(() => setFlatGone(true), 900);
+    return () => clearTimeout(t);
+  }, [show3D]);
+  const showFlat = mode === "flat" || !flatGone;
+  /** Before 3D is decided or ready, only the shown flavour's images: the rest would compete with the 3D download. */
+  const keep = (fi: number) => fi === active || mode === "flat";
 
   useEffect(() => {
     reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -213,53 +224,24 @@ export function HeroFlavorCycler() {
                 height: 30,
                 background: "radial-gradient(ellipse at center, rgba(24,32,16,0.26), transparent 68%)",
                 filter: "blur(7px)",
-                opacity: mode === "flat" || !show3D ? 1 : 0,
+                opacity: show3D ? 0 : 1,
                 transition: "opacity 0.7s ease",
               }}
             />
 
-            {/* The shown flavour's pack photo, in the server's HTML and loaded first, so the hero is never empty.
-                The 3D scene fades in over it once its textures are ready (ADR-0016, fourth amendment). */}
-            {mode !== "flat" && (
-              <div
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  left: "50%",
-                  top: "50%",
-                  height: "74%",
-                  aspectRatio: String(PACK_ASPECT),
-                  transform: "translate(-50%, -50%)",
-                  zIndex: 2,
-                  opacity: show3D ? 0 : 1,
-                  transition: "opacity 0.7s ease",
-                  pointerEvents: "none",
-                  filter: "drop-shadow(0 22px 30px rgba(24,32,16,0.22))",
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  key={flavor.slug}
-                  src={flavor.front}
-                  alt=""
-                  draggable={false}
-                  fetchPriority="high"
-                  decoding="async"
-                  style={{ display: "block", width: "100%", height: "100%", userSelect: "none", borderRadius: "4.5% / 2.7%" }}
-                />
-              </div>
-            )}
-
-            {/* CSS pouch + orbiting cut-outs: only for devices that cannot run the 3D scene */}
-            {mode === "flat" && (
+            {/* CSS pouch + orbiting cut-outs: first paint everywhere, and for devices that cannot run the 3D scene */}
+            {showFlat && (
               <div
                 style={{
                   position: "absolute",
                   inset: 0,
+                  opacity: show3D ? 0 : 1,
+                  pointerEvents: show3D ? "none" : undefined,
                   transition: "opacity 0.7s ease",
                 }}
               >
                 {HERO_FLAVORS.map((_, fi) => {
+                  if (!keep(fi)) return null;
                   const sprites = flavorSprites(fi);
                   return sprites.map((s, k) => {
                     const o = orbitSlot(k, sprites.length);
@@ -302,7 +284,7 @@ export function HeroFlavorCycler() {
                               src={s.src}
                               alt=""
                               draggable={false}
-                              loading={fi === 0 ? "eager" : "lazy"}
+                              loading={fi === active ? "eager" : "lazy"}
                               style={{
                                 display: "block",
                                 width: "100%",
@@ -369,14 +351,14 @@ export function HeroFlavorCycler() {
                           }}
                         >
                           {HERO_FLAVORS.map((f, fi) =>
-                            face === "back" && !wantBack ? null : (
+                            (face === "back" && !wantBack) || !keep(fi) ? null : (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
                                 key={f.slug}
                                 src={f[face]}
                                 alt=""
                                 draggable={false}
-                                fetchPriority={face === "front" && fi === 0 ? "high" : undefined}
+                                fetchPriority={face === "front" && fi === active ? "high" : undefined}
                                 style={{
                                   position: "absolute",
                                   inset: 0,
