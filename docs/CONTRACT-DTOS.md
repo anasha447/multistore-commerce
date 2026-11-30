@@ -597,6 +597,8 @@ longer password, and refresh tokens have 43 characters, so nothing the storefron
 | `id` | `Long` |  |
 | `orderNumber` | `String` |  |
 | `userId` | `Long` |  |
+| `customerName` | `String` | the account's first and last name; for a guest, the recipient's name (added 30 Nov 2026, owner) |
+| `customerEmail` | `String` | the account's email, or the email the guest ordered with (added 30 Nov 2026, owner) |
 | `status` | `OrderStatus` |  |
 | `subtotal` | `BigDecimal` |  |
 | `discountAmount` | `BigDecimal` |  |

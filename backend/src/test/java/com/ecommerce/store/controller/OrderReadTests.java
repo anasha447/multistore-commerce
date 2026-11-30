@@ -50,6 +50,10 @@ class OrderReadTests {
 		long id = placed.get(0);
 		JsonNode order = api.get("/api/orders/" + id, shopper.accessToken()).json();
 		assertShape(order, "OrderResponse");
+		assertThat(order.get("customerName").asString()).isEqualTo("Asha Rao");
+		assertThat(order.get("customerEmail").asString()).isEqualToIgnoringCase(shopper.email());
+		JsonNode asStaff = api.get("/api/orders/" + id, people.manager().accessToken()).json();
+		assertThat(asStaff.get("customerEmail").asString()).as("staff see the customer, not themselves").isEqualToIgnoringCase(shopper.email());
 		assertShape(api.get("/api/orders/by-number/" + order.get("orderNumber").asString(), shopper.accessToken()).json(),
 				"OrderResponse");
 		JsonNode history = api.get("/api/orders/" + id + "/history", shopper.accessToken()).json();

@@ -40,6 +40,8 @@ class GuestCheckoutTests {
 		JsonNode order = placed.json();
 		assertShape(order, "OrderResponse");
 		assertThat(order.get("userId").isNull()).isTrue();
+		assertThat(order.get("customerEmail").asString()).as("the email the guest ordered with").isEqualTo(email.toLowerCase());
+		assertThat(order.get("customerName").asString()).as("the recipient").isEqualTo("Mira Das");
 		assertThat(order.get("items")).hasSize(1);
 		assertThat(order.get("items").get(0).get("quantity").asInt()).as("merged").isEqualTo(3);
 		assertThat(order.get("total").decimalValue()).isEqualByComparingTo("120");

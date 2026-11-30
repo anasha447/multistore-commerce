@@ -55,7 +55,9 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             </h2>
             <StatusBadge value={order.status} label={orderStatusLabel(order.status)} />
           </div>
-          <p>Customer #{order.userId} · placed {fmtDateTime(order.createdAt)}</p>
+          <p>
+            {order.customerName ?? (order.userId ? `Customer #${order.userId}` : "Guest")}, placed {fmtDateTime(order.createdAt)}
+          </p>
         </div>
         <OrderActions
           orderId={order.id}
@@ -127,6 +129,22 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
 
         {/* Meta column */}
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <div className="card">
+            <div className="card-head">
+              <h3>Customer</h3>
+              <span className="sub">{order.userId ? "Account" : "Guest checkout"}</span>
+            </div>
+            <div className="card-body">
+              <p style={{ fontSize: 15, fontWeight: 600 }}>{order.customerName ?? "No name given"}</p>
+              {order.customerEmail ? (
+                <a href={`mailto:${order.customerEmail}`} style={{ fontSize: 14, wordBreak: "break-all" }}>
+                  {order.customerEmail}
+                </a>
+              ) : (
+                <p style={{ fontSize: 13, color: "var(--text-secondary)" }}>No email on this order.</p>
+              )}
+            </div>
+          </div>
           <div className="card">
             <div className="card-head">
               <h3>Payment</h3>

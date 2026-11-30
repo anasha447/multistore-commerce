@@ -104,3 +104,17 @@ other admin pages.
 - `components/admin/RevealCharts.tsx`, `components/admin/TrendChart.tsx`, `components/admin/ui.tsx`, `app/admin/admin.css`:
   charts draw once when first seen (line traces, rings sweep, bars grow), and stay still with reduced motion.
 - `app/admin/page.tsx` uses them. No API change.
+
+## Ninth amendment, 30 November 2026
+
+The owner asked to see the customer's name and email on the admin's single order page, and to move an order's shipping step
+from the order list. The order answer gained two fields for it, allowed by the owner (`customerName`, `customerEmail`, additive:
+CONTRACT-DTOS).
+
+- `lib/types/order.ts`: the two fields.
+- `app/admin/orders/[orderNumber]/page.tsx`: a Customer card (name, email as a mail link, account or guest); the heading shows
+  the name instead of the account number.
+- `components/admin/OrdersTable.tsx`: each row's Shipping cell has the next step (dispatched, in transit, delivered), one step
+  at a time as the API allows, without opening the order. Guest orders say "Guest" instead of an empty "Customer #".
+- `app/admin/admin.css`: the admin's reset (`.admin button`) outranked `.btn-outline`, so every outline button was drawn
+  without its border; it now keeps it.
