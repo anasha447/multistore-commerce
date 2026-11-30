@@ -71,3 +71,12 @@ like itself from the start. So:
   amendment is gone.
 - `components/home/hero/PouchScene.tsx`: the scene shows once the shown flavour's two pouch photos and its cut-outs have
   loaded; the other flavours load after the first frame. A flavour change waits until that flavour's art has arrived.
+
+## Sixth amendment, 30 November 2026
+
+With the fifth amendment the visitor still saw a flat pouch turn into the 3D one. The owner wants the pouch to appear only as 3D.
+
+- `components/home/HeroFlavorCycler.tsx`: on devices that can run 3D, the first paint is the shown flavour's ingredient cut-outs
+  orbiting, with no pouch; the pouch's first appearance is the 3D scene. The flat pouch is drawn only where 3D will not run.
+  The 3D engine's download starts while the page starts up (before, after the next frame), and the first flavour's two pack
+  photos are requested from the page head (`preload`), so the scene is ready sooner.

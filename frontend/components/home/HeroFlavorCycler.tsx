@@ -5,10 +5,11 @@
 //
 //  - Capable devices: a real 3D pouch (hero/PouchScene) fades in once its textures load
 //    — drag to turn, tap to flip, ingredients orbit it. Until then the stage shows the
-//    CSS pouch below with its orbiting cut-outs, sent in the server's HTML, so the hero is
-//    never empty (the 3D textures took 2–3 s on mobile networks); it fades out under the 3D.
-//  - Fallback (reduced motion, data-saver, low-power devices, no WebGL, or a WebGL
-//    error) and first paint everywhere: a two-sided CSS pouch built from the flat pack art. Tap to flip it and read
+//    shown flavour's cut-outs orbiting (CSS, in the server's HTML) and no pouch: the pouch's
+//    first appearance is the 3D one, never a flat one turning 3D. The 3D engine and the pack
+//    photos it needs first are requested while the page starts up (ADR-0016, sixth amendment).
+//  - Fallback only (reduced motion, data-saver, low-power devices, no WebGL, or a WebGL
+//    error): a two-sided CSS pouch built from the flat pack art. Tap to flip it and read
 //    the back; the flavor's ingredient cut-outs orbit it in CSS.
 //  - Both modes share the blend tabs below the stage. Tapping a floating cut-out (3D)
 //    highlights that ingredient and shows its taste note under the tabs.
@@ -19,9 +20,11 @@
 
 import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { preload } from "react-dom";
 import { HERO_FLAVORS, HERO_SPRITES, PACK_ASPECT } from "./hero/flavors";
 
-const PouchScene = dynamic(() => import("./hero/PouchScene"), { ssr: false });
+const loadPouchScene = () => import("./hero/PouchScene");
+const PouchScene = dynamic(loadPouchScene, { ssr: false });
 
 const AUTOPLAY_MS = 7000;
 /** After the visitor touches the pouch, leave them alone for this long. */
@@ -80,6 +83,9 @@ class SceneBoundary extends Component<{ onError: () => void; children: ReactNode
 }
 
 export function HeroFlavorCycler() {
+  // The 3D scene shows once the first flavour's two pack photos are in: ask for them in the page's head.
+  preload(HERO_FLAVORS[0].front, { as: "image", fetchPriority: "high" });
+  preload(HERO_FLAVORS[0].back, { as: "image" });
   const [active, setActive] = useState(0);
   // true from the start: the first paint must show the pouch without waiting for JavaScript
   const [entered, setEntered] = useState(true);
@@ -111,6 +117,8 @@ export function HeroFlavorCycler() {
 
   useEffect(() => {
     reduced.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // start the 3D engine's download now, not after the next frame has rendered the scene
+    if (canRun3D()) void loadPouchScene();
     const raf = requestAnimationFrame(() => {
       setEntered(true);
       setMode(canRun3D() ? "3d" : "flat");
@@ -224,12 +232,12 @@ export function HeroFlavorCycler() {
                 height: 30,
                 background: "radial-gradient(ellipse at center, rgba(24,32,16,0.26), transparent 68%)",
                 filter: "blur(7px)",
-                opacity: show3D ? 0 : 1,
+                opacity: mode === "flat" ? 1 : 0,
                 transition: "opacity 0.7s ease",
               }}
             />
 
-            {/* CSS pouch + orbiting cut-outs: first paint everywhere, and for devices that cannot run the 3D scene */}
+            {/* Orbiting cut-outs: first paint everywhere. The CSS pouch: only for devices that cannot run the 3D scene. */}
             {showFlat && (
               <div
                 style={{
@@ -300,6 +308,8 @@ export function HeroFlavorCycler() {
                   });
                 })}
 
+                {/* the flat pouch only where 3D will not run: elsewhere the pouch's first appearance is the 3D one */}
+                {mode === "flat" && (
                 <div
                   style={{
                     position: "absolute",
@@ -387,6 +397,7 @@ export function HeroFlavorCycler() {
                     </button>
                   </div>
                 </div>
+                )}
               </div>
             )}
 
