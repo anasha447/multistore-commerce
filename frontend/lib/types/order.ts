@@ -45,6 +45,10 @@ export interface OrderResponse {
   id: number;
   orderNumber: string;
   userId: number;
+  /** The account's name, or the guest's recipient name. */
+  customerName: string | null;
+  /** The account's email, or the email the guest ordered with. */
+  customerEmail: string | null;
   status: OrderStatus;
   subtotal: number;
   discountAmount: number;

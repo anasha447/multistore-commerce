@@ -273,6 +273,9 @@
 .btn-primary:disabled { opacity: .45; cursor: not-allowed; }
 .btn-outline { border: 1px solid var(--border); color: var(--text-primary); background: var(--bg-surface); }
 .btn-outline:hover { border-color: var(--steel); }
+/* `.admin button` (the reset) outranks the classes above, which left every outline <button> borderless */
+.admin button.btn-outline { border: 1px solid var(--border); background: var(--bg-surface); }
+.admin button.btn-outline:hover { border-color: var(--steel); }
 .btn-danger { border: 1px solid rgba(210,75,62,.45); color: var(--danger); background: var(--bg-surface); }
 .btn-danger:hover { background: rgba(210,75,62,.08); }
 .btn-sm { min-height: 32px; padding: 0 12px; font-size: 13px; letter-spacing: .06em; }
@@ -894,3 +897,8 @@ select.text-input { appearance: none; background-image: url("data:image/svg+xml;
 @keyframes adm-fade { to { opacity: 1; } }
 @keyframes adm-sweep { to { --sweep: 360deg; } }
 @keyframes adm-grow { to { transform: scaleX(1); } }
+
+/* orders list: the next shipping step inside its row (ADR-0016, ninth amendment) */
+.admin .ship-step { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; cursor: default; }
+.admin .ship-step .btn { white-space: nowrap; }
+.admin .ship-step-error { flex-basis: 100%; font-size: 12px; color: var(--danger); }

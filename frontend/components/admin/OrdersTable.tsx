@@ -1,6 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { api, ApiError } from "@/lib/api";
+import type { OrderStatus } from "@/lib/api";
 import { StatusBadge } from "./ui";
 import { formatMoney } from "@/lib/utils/money";
 import { orderStatusLabel } from "@/lib/utils/orderStatus";
@@ -11,6 +14,54 @@ function shortDate(iso: string): string {
   return Number.isNaN(d.getTime())
     ? ""
     : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+
+// The order's next shipping step, as on the order page: one step at a time, the way the API allows
+// (ADR-0016, ninth amendment). Placed → dispatched → in transit → delivered.
+const NEXT: Partial<Record<OrderStatus, { to: OrderStatus; label: string }>> = {
+  PENDING: { to: "PAID", label: "Mark dispatched" },
+  PAID: { to: "SHIPPED", label: "Mark in transit" },
+  SHIPPED: { to: "DELIVERED", label: "Mark delivered" },
+};
+
+function ShippingStep({ order }: { order: OrderSummaryResponse }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const next = NEXT[order.status];
+
+  const advance = async () => {
+    if (!next) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.orders.updateStatus(order.id, { status: next.to });
+      router.refresh();
+    } catch (e) {
+      setError(
+        e instanceof ApiError && e.isConflict ? "Not allowed in this order's current state." : "Could not update. Try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    // the row opens the order; this cell keeps its own clicks and keys
+    <div className="ship-step" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+      <StatusBadge value={order.shippingStatus} />
+      {next && (
+        <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={advance}>
+          {busy ? "Saving…" : next.label}
+        </button>
+      )}
+      {error && (
+        <span className="ship-step-error" role="alert">
+          {error}
+        </span>
+      )}
+    </div>
+  );
 }
 
 /** Admin orders table with keyboard-accessible clickable rows → order detail. */
@@ -46,7 +97,7 @@ export function OrdersTable({ orders }: { orders: OrderSummaryResponse[] }) {
               }}
             >
               <td className="id-cell">{o.orderNumber}</td>
-              <td className="muted">Customer #{o.userId}</td>
+              <td className="muted">{o.userId ? `Customer #${o.userId}` : "Guest"}</td>
               <td>
                 <StatusBadge value={o.status} label={orderStatusLabel(o.status)} />
               </td>
@@ -54,7 +105,7 @@ export function OrdersTable({ orders }: { orders: OrderSummaryResponse[] }) {
                 <StatusBadge value={o.paymentStatus} />
               </td>
               <td>
-                <StatusBadge value={o.shippingStatus} />
+                <ShippingStep order={o} />
               </td>
               <td className="num money">{formatMoney(o.total)}</td>
               <td className="muted">{shortDate(o.createdAt)}</td>

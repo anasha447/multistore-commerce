@@ -10,6 +10,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -32,6 +34,7 @@ import com.ecommerce.store.model.enums.ShippingStatus;
 import com.ecommerce.store.repository.OrderHistoryRepository;
 import com.ecommerce.store.repository.OrderItemRepository;
 import com.ecommerce.store.repository.OrderRepository;
+import com.ecommerce.store.repository.UserRepository;
 import com.ecommerce.store.security.Caller;
 import com.ecommerce.store.service.NewOrder;
 import com.ecommerce.store.service.OrderCancelled;
@@ -46,6 +49,7 @@ import com.ecommerce.store.service.interfaces.CouponService;
 import com.ecommerce.store.service.interfaces.InventoryService;
 import com.ecommerce.store.service.interfaces.PaymentService;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 class OrderServiceImpl implements OrderService {
@@ -59,6 +63,11 @@ class OrderServiceImpl implements OrderService {
 	private final OrderRepository orders;
 
 	private final OrderItemRepository items;
+
+	/** Read only: the account behind an order, for its name and email. */
+	private final UserRepository users;
+
+	private final JsonMapper json;
 
 	private final OrderHistoryRepository history;
 
@@ -135,7 +144,7 @@ class OrderServiceImpl implements OrderService {
 		record(order, null, order.getStatus(), null, now);
 		orders.flush();
 		events.publishEvent(new OrderPlaced(order.getId()));
-		return OrderResponse.from(order, lines);
+		return answer(order, lines);
 	}
 
 	@Override
@@ -154,14 +163,14 @@ class OrderServiceImpl implements OrderService {
 	@Transactional(readOnly = true)
 	public OrderResponse get(Long userId, Long orderId) {
 		Order order = visible(userId, orders.findById(orderId).orElse(null));
-		return OrderResponse.from(order, items.findByOrderIdOrderByLineNo(order.getId()));
+		return answer(order, items.findByOrderIdOrderByLineNo(order.getId()));
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public OrderResponse byNumber(Long userId, String orderNumber) {
 		Order order = visible(userId, orders.findByOrderNumber(orderNumber).orElse(null));
-		return OrderResponse.from(order, items.findByOrderIdOrderByLineNo(order.getId()));
+		return answer(order, items.findByOrderIdOrderByLineNo(order.getId()));
 	}
 
 	@Override
@@ -258,7 +267,7 @@ class OrderServiceImpl implements OrderService {
 	}
 
 	private OrderResponse response(Order order) {
-		return OrderResponse.from(order, items.findByOrderIdOrderByLineNo(order.getId()));
+		return answer(order, items.findByOrderIdOrderByLineNo(order.getId()));
 	}
 
 	/** An id or a number is never proof: only the owner and staff see an order. */
@@ -278,14 +287,14 @@ class OrderServiceImpl implements OrderService {
 	public OrderResponse track(String orderNumber, String email) {
 		Order order = orders.findByOrderNumberAndGuestEmail(orderNumber.strip(), User.normaliseEmail(email))
 			.orElseThrow(OrderServiceImpl::notFound);
-		return OrderResponse.from(order, items.findByOrderIdOrderByLineNo(order.getId()));
+		return answer(order, items.findByOrderIdOrderByLineNo(order.getId()));
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public OrderResponse load(Long orderId) {
 		Order order = orders.findById(orderId).orElseThrow();
-		return OrderResponse.from(order, items.findByOrderIdOrderByLineNo(orderId));
+		return answer(order, items.findByOrderIdOrderByLineNo(orderId));
 	}
 
 	private void record(Order order, OrderStatus from, OrderStatus to, String note, Instant at) {
@@ -297,6 +306,36 @@ class OrderServiceImpl implements OrderService {
 		move.setChangedBy(caller.id().orElse(null));
 		move.setChangedAt(at);
 		history.save(move);
+	}
+
+	/** The order's answer with who placed it: the account, or the guest's recipient name and email. */
+	private OrderResponse answer(Order order, List<OrderItem> lines) {
+		if (order.getUserId() != null) {
+			return users.findById(order.getUserId())
+				.map(u -> OrderResponse.from(order, lines, fullName(u.getFirstName(), u.getLastName()), u.getEmail()))
+				.orElseGet(() -> OrderResponse.from(order, lines, null, null));
+		}
+		return OrderResponse.from(order, lines, recipient(order.getShippingAddress()), order.getGuestEmail());
+	}
+
+	private static String fullName(String first, String last) {
+		String name = ((first == null ? "" : first) + " " + (last == null ? "" : last)).strip();
+		return name.isEmpty() ? null : name;
+	}
+
+	/** The recipient's name from the address snapshot; null when the snapshot cannot be read. */
+	private String recipient(String snapshot) {
+		if (snapshot == null) {
+			return null;
+		}
+		try {
+			String name = json.readTree(snapshot).path("recipientName").asString(null);
+			return name == null || name.isBlank() ? null : name;
+		}
+		catch (RuntimeException ex) {
+			log.warn("Unreadable address snapshot on an order");
+			return null;
+		}
 	}
 
 }
