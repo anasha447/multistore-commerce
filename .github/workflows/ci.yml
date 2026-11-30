@@ -115,12 +115,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      # the lock file may change for security updates of build tools; the storefront job proves it still builds
-      - run: >
-          git diff --stat --exit-code storefront-baseline HEAD -- frontend ':(exclude)frontend/package-lock.json'
-          ':(exclude)frontend/components/checkout/CheckoutView.tsx'
-      # ADR-0016, second amendment: the one approved storefront change, pinned to its approved version
-      - run: echo "940db912ea3ffc87f8500b3af8e40b9c0e4d6d7cbafdb4fcea43d0d8d21ec9df  frontend/components/checkout/CheckoutView.tsx" | sha256sum -c
+      # ADR-0016 amendments: the lock file may change for security updates of build tools (the storefront job proves
+      # it still builds); the approved files are left out of the comparison and pinned to their approved versions
+      - name: Nothing else changed
+        run: |
+          excludes=(':(exclude)frontend/package-lock.json')
+          while read -r _ file; do excludes+=(":(exclude)$file"); done < .github/storefront-approved.sha256
+          git diff --stat --exit-code storefront-baseline HEAD -- frontend "${excludes[@]}"
+      - name: Approved changes are the approved versions
+        run: sha256sum -c .github/storefront-approved.sha256
 
   scan:
     runs-on: ubuntu-24.04

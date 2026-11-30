@@ -27,3 +27,21 @@ to `/cart`, overriding the confirmation page (found in Sprint 7). The owner allo
 order is placed keeps the guard from firing. Only `frontend/components/checkout/CheckoutView.tsx` changed: one flag, set in one place and read in one (six lines with its comment).
 The frozen check leaves that file out of the comparison and instead pins it by SHA-256 to the approved
 version, so any other change to it still fails CI.
+
+## Third amendment, 30 November 2026
+
+The load test of milestone 9 showed the storefront, not the backend, limits the shop. It asked the API for each product's
+images and variants on every visit (about 30 calls per shop page), so 50 shoppers passed the whole-store limit and needed
+three CPU cores to render. Every product page also started a 5.9 MB video wherever the visitor was looking, and an API
+failure behind a product page showed "not found". The owner allowed a storefront-only fix; the API contract does not change.
+
+- `lib/api/http.ts`: a GET marked `shared`, made on the server without a token, uses Next's data cache for 60 seconds
+  under the tag `catalog`. Only catalog reads are marked (`endpoints/categories.ts`, `products.ts`, `images.ts`,
+  `variants.ts` for a product's list, `discounts.ts`). Order tracking, cart prices, reviews and everything signed-in are not.
+- `app/api/bff/[...path]/route.ts`: after a successful catalog write it expires the tag, so staff see their change at once.
+- `lib/server/product.ts`: only a 404 or 400 from the API is "not found"; anything else reaches the new `app/error.tsx`.
+- `components/media/LazyVideo.tsx`, used by `CultureBand.tsx` and `WhatIsMateSections.tsx`: a video loads and plays only
+  while on screen, and does not play with reduced motion.
+
+Prices and stock on public pages may be up to a minute old; checkout reads them live in the backend, as before. The frozen
+check leaves these files out of the comparison and pins each by SHA-256 to its approved version.

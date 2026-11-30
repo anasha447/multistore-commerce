@@ -1,7 +1,7 @@
 // Server-side product-detail assembly for the PDP: product + images + variants +
 // review summary, mapped into one view model. Public endpoints (no auth). Returns
 // null when the product doesn't exist so the route can render notFound().
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import type { CategoryResponse, ProductImageResponse, ProductResponse } from "@/lib/api";
 
 export interface ProductVariantView {
@@ -41,8 +41,8 @@ const FALLBACK_IMAGE = "/brand/leaf-pattern-light.webp";
 export async function getProductDetail(id: number): Promise<ProductDetail | null> {
   try {
     return await assemble(await api.products.get(id));
-  } catch {
-    return null;
+  } catch (error) {
+    return missing(error);
   }
 }
 
@@ -50,9 +50,15 @@ export async function getProductDetail(id: number): Promise<ProductDetail | null
 export async function getProductDetailBySlug(slug: string): Promise<ProductDetail | null> {
   try {
     return await assemble(await api.products.getBySlug(slug));
-  } catch {
-    return null;
+  } catch (error) {
+    return missing(error);
   }
+}
+
+/** Only "no such product" is a 404 page; a busy or unreachable shop shows the error page instead (ADR-0016, third amendment). */
+function missing(error: unknown): null {
+  if (error instanceof ApiError && (error.status === 404 || error.status === 400)) return null;
+  throw error;
 }
 
 async function assemble(product: ProductResponse): Promise<ProductDetail> {

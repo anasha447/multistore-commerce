@@ -4,7 +4,7 @@ import type { ProductImageRequest, ProductImageResponse } from '@/lib/types/cata
 
 export const imagesApi = {
   listForProduct: (productId: number) =>
-    http.get<ProductImageResponse[]>(`/api/products/${productId}/images`, { auth: false }),
+    http.get<ProductImageResponse[]>(`/api/products/${productId}/images`, { auth: false, shared: true }),
 
   // ---- staff ----
   createForProduct: (productId: number, body: ProductImageRequest) =>

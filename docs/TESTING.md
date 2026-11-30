@@ -95,12 +95,14 @@ storefront, the second store uses the Matessa image (fixed to its store in code)
 | No oversell | 500 stock, 601 orders | 500 placed, 101 refused, stock 0, ledger equal | met |
 | Catalog cache hit rate | ≥ 95% | 99.9% | met |
 | App memory after the run | below 600 MB | 499–533 MB of 640 | met |
-| 50 shoppers for 10 minutes, no error | no error | 2.2% errors | **not met** (#155, #156) |
+| 50 shoppers for 10 minutes, no error | no error | first 2.2% errors; **0 after the storefront fix** (#159), p95 129 ms | met |
 | 20 shoppers for 5 minutes | (extra) | no error, p95 88 ms | met |
 
-Why 50 shoppers fail: the storefront makes about 30 app calls per shop page (one per product for images and variants). So 50 shoppers
-pass the whole-store limit of 100 requests a second (#155) and need about three CPU cores to render (#156). The backend is not the
-limit. Repeat on the server before launch, where there are only two cores.
+The first run failed because the storefront made about 30 app calls per shop page (one per product for images and variants), so 50
+shoppers passed the whole-store limit of 100 requests a second and needed three CPU cores to render. With catalog reads shared in the
+storefront for 60 s (ADR-0016, third amendment), the same run had no error, the storefront used 1.3 cores and 128 MB, and the limit
+stayed at 100. With the 4 vCPU / 8 GB limits (2 cores per service at most), 50 shoppers for 3 minutes: p95 99 ms; checkout p95 52 ms.
+Repeat on the server before launch.
 
 ## 6. Running
 
