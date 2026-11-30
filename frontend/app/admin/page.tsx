@@ -14,7 +14,8 @@ import {
 } from "@/components/admin/ui";
 import { TrendChart } from "@/components/admin/TrendChart";
 import { OrdersOverTimeChart } from "@/components/admin/OrdersOverTimeChart";
-import { IndiaOrdersMap } from "@/components/admin/IndiaOrdersMap";
+import { DashboardHero } from "@/components/admin/DashboardHero";
+import { RevealCharts } from "@/components/admin/RevealCharts";
 import { orderStatusLabel } from "@/lib/utils/orderStatus";
 import { icons } from "@/components/admin/icons";
 
@@ -82,14 +83,17 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="adm-content">
-      {/* Headline KPIs (kpi-dashboard-design: 5-second executive scan — money now,
-          money trend, volume, and the alert that needs action today). */}
-      <div className="kpi-grid">
-        <KpiCard accent label="Revenue · this month" value={sales.revenue.thisMonth} money delta={sales.revenue.monthOverMonthPct} sub="vs last month" />
-        <KpiCard label="Revenue · today" value={sales.revenue.today} money sub={`week ${formatMoney(sales.revenue.thisWeek)}`} />
-        <KpiCard label="Revenue · this year" value={sales.revenue.thisYear} money sub={`all time ${formatMoney(sales.revenue.allTime)}`} />
-        <KpiCard label="Total orders" value={sales.totalOrders} sub={`AOV ${formatMoney(sales.averageOrderValue)}`} />
-      </div>
+      {/* This month and what needs doing, beside India in 3D (ADR-0016, eighth amendment). */}
+      <DashboardHero
+        revenueMonth={sales.revenue.thisMonth}
+        monthChange={sales.revenue.monthOverMonthPct}
+        revenueToday={sales.revenue.today}
+        revenueYear={sales.revenue.thisYear}
+        orders={sales.totalOrders}
+        averageOrder={sales.averageOrderValue}
+        newOrders={sales.operations.awaitingPayment}
+        byState={ordersByState}
+      />
 
       <div className="card">
         <div className="card-head">
@@ -324,15 +328,7 @@ export default async function AdminDashboardPage() {
         )}
       </div>
 
-      <div className="card">
-        <div className="card-head">
-          <h3>Orders across India</h3>
-          <span className="sub">by shipping state · excludes cancelled</span>
-        </div>
-        <div className="card-body">
-          <IndiaOrdersMap data={ordersByState} />
-        </div>
-      </div>
+      <RevealCharts />
     </div>
   );
 }
