@@ -23,5 +23,5 @@ acl=/tmp/users.acl
 chown redis "$acl"
 chmod 400 "$acl"
 
-exec docker-entrypoint.sh redis-server --aclfile "$acl" --maxmemory 96mb --maxmemory-policy volatile-lru \
+exec docker-entrypoint.sh redis-server --aclfile "$acl" --maxmemory "${REDIS_MAXMEMORY:-96mb}" --maxmemory-policy volatile-lru \
   --save "" --appendonly no

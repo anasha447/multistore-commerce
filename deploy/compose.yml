@@ -1,4 +1,4 @@
-# The server's stack (DEPLOYMENT 1 to 3). Run from /opt/shop:
+# The server's stack (DEPLOYMENT 1 to 3), sized for 4 vCPU and 8 GB. Run from /opt/shop:
 #   docker compose --env-file env/platform.env up -d --wait
 # Images come from platform.env, pinned by digest. No service publishes a port: visitors arrive through the tunnel.
 # Adventure has no storefront yet; its services start with --profile adventure.
@@ -12,7 +12,11 @@ x-logging: &logging
 x-app: &app
   <<: *logging
   restart: unless-stopped
-  mem_limit: 640m
+  mem_limit: 768m
+  cpus: 2
+  environment:
+    # heap a bit larger than the image default (320m): 8 GB leaves room, and the catalog keeps more in memory
+    JDK_JAVA_OPTIONS: -Xmx384m -XX:MaxMetaspaceSize=192m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError
   read_only: true
   tmpfs: ["/tmp:size=256m"]
   cap_drop: [ALL]
@@ -32,7 +36,8 @@ x-web: &web
   <<: *logging
   restart: unless-stopped
   # measured (milestone 9): 50 shoppers filled a 160 MB heap in 90 s while renders queued, and Node died
-  mem_limit: 384m
+  mem_limit: 512m
+  cpus: 2
   read_only: true
   # Next.js keeps resized images in .next/cache; they are made again after a restart
   tmpfs: ["/tmp:size=32m", "/app/.next/cache:size=64m,uid=1001,gid=1001"]
@@ -46,7 +51,7 @@ services:
     command: tunnel --no-autoupdate run
     environment: { TUNNEL_TOKEN: "${TUNNEL_TOKEN:?}" }
     networks: [edge]
-    mem_limit: 64m
+    mem_limit: 128m
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -60,7 +65,7 @@ services:
       MATESSA_DOMAIN: ${MATESSA_DOMAIN:?}
       ADVENTURE_DOMAIN: ${ADVENTURE_DOMAIN:-adventure.invalid}
     networks: [edge, matessa-net, adventure-net]
-    mem_limit: 64m
+    mem_limit: 128m
     read_only: true
     tmpfs: ["/data:size=8m", "/config:size=8m"]
     cap_drop: [ALL]
@@ -74,7 +79,7 @@ services:
       API_GATEWAY_URL: http://matessa-app:8080
       NEXT_PUBLIC_API_BASE_URL: http://matessa-app:8080
       TRUST_PROXY_IP_HEADER: "true"
-      NODE_OPTIONS: --max-old-space-size=256
+      NODE_OPTIONS: --max-old-space-size=320
     networks: [matessa-net]
     depends_on:
       matessa-app: { condition: service_healthy }
@@ -87,7 +92,7 @@ services:
       API_GATEWAY_URL: http://adventure-app:8080
       NEXT_PUBLIC_API_BASE_URL: http://adventure-app:8080
       TRUST_PROXY_IP_HEADER: "true"
-      NODE_OPTIONS: --max-old-space-size=256
+      NODE_OPTIONS: --max-old-space-size=320
     networks: [adventure-net]
     depends_on:
       adventure-app: { condition: service_healthy }
@@ -116,7 +121,8 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./postgres/init.sh:/docker-entrypoint-initdb.d/10-stores.sh:ro
     command: >
-      postgres -c shared_buffers=128MB -c max_connections=40 -c log_min_duration_statement=300
+      postgres -c shared_buffers=256MB -c effective_cache_size=2GB -c work_mem=8MB -c max_connections=60
+      -c log_min_duration_statement=300
       -c password_encryption=scram-sha-256
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d postgres"]
@@ -125,7 +131,8 @@ services:
       retries: 5
     shm_size: 128m
     networks: [data]
-    mem_limit: 512m
+    mem_limit: 1g
+    cpus: 2
     restart: unless-stopped
 
   redis:
@@ -142,7 +149,8 @@ services:
       timeout: 3s
       retries: 5
     networks: [data]
-    mem_limit: 128m
+    mem_limit: 256m
+    environment: { REDIS_MAXMEMORY: 192mb }
     restart: unless-stopped
 
   # hourly encrypted dumps to the backup bucket (DEPLOYMENT 7); deploy.sh also runs one before a release
@@ -152,7 +160,8 @@ services:
     image: shop-backup
     env_file: ["${ENV_DIR:-/opt/shop/env}/backup.env"]
     networks: [data, backup-net]
-    mem_limit: 128m
+    mem_limit: 256m
+    cpus: 1
     read_only: true
     tmpfs: ["/tmp:size=16m"]
     cap_drop: [ALL]
