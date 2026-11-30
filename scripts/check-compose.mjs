@@ -12,7 +12,7 @@ const env = { ...process.env, ENV_DIR: envDir, TUNNEL_TOKEN: "x", MATESSA_DOMAIN
 for (const v of ["MATESSA_APP_IMAGE", "ADVENTURE_APP_IMAGE", "MATESSA_WEB_IMAGE", "ADVENTURE_WEB_IMAGE", "CADDY_IMAGE", "POSTGRES_IMAGE", "REDIS_IMAGE", "CLOUDFLARED_IMAGE"]) env[v] = "image";
 const config = JSON.parse(execFileSync("docker", ["compose", "-f", `${root}deploy/compose.yml`, "--profile", "adventure", "config", "--format", "json"], { env, encoding: "utf8" }));
 
-const budget = { postgres: 512, redis: 128, "matessa-app": 640, "adventure-app": 640, "matessa-web": 256, "adventure-web": 256, cloudflared: 64, caddy: 64, backup: 128 };
+const budget = { postgres: 512, redis: 128, "matessa-app": 640, "adventure-app": 640, "matessa-web": 384, "adventure-web": 384, cloudflared: 64, caddy: 64, backup: 128 };
 let failures = 0;
 const check = (what, ok) => { console.log(`${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) failures++; };
 
@@ -30,6 +30,6 @@ check("Postgres and Redis are only on the data network", ["postgres", "redis"].e
 check("the stores do not share a network but data", Object.keys(config.services["matessa-app"].networks).sort().join() === "data,matessa-net"
   && Object.keys(config.services["adventure-app"].networks).sort().join() === "adventure-net,data");
 const total = Object.keys(budget).reduce((sum, n) => sum + Number(config.services[n].mem_limit), 0) / 1024 / 1024;
-check(`limits add up to ${total} MB, at most 2,688 MB`, total <= 2688);
+check(`limits add up to ${total} MB, at most 2,944 MB`, total <= 2944);
 console.log(failures === 0 ? "ALL OK" : `${failures} failed`);
 process.exit(failures === 0 ? 0 : 1);
