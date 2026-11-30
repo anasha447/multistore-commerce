@@ -37,8 +37,8 @@ in a wishlist, sends the contact form, signs up for the newsletter and opens eve
 `deploy/` holds what the server runs: Compose, Caddy, the Postgres and Redis setup, backups and `deploy.sh`.
 `node scripts/stack.mjs up` builds the images and starts that stack here, both stores, with Caddy on
 `127.0.0.1:8088`, an S3 server in place of R2 and Mailpit in place of the mail server (inbox on `127.0.0.1:8025`).
-Its settings and passwords are generated into `deploy/local/`. `node scripts/restore-check.mjs`
-restores the newest backups into an empty
+Its settings and passwords are generated into `deploy/local/`. `node scripts/smoke/production.mjs` then runs the
+59 storefront checks through Caddy, and `node scripts/restore-check.mjs` restores the newest backups into an empty
 Postgres and compares them with the live data. `node scripts/stack.mjs down` stops it.
 
 ## Releases

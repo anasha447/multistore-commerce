@@ -2,7 +2,9 @@
 // Against the local stack (node scripts/stack.mjs up); on the server's backups, run deploy/backup/restore.sh on another machine.
 // Proves: the dump in the bucket is encrypted, the owner's key opens it, and it restores to the same data.
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -34,10 +36,15 @@ for (let i = 0; i < 60; i++) {
   execFileSync(process.execPath, ["-e", "setTimeout(() => {}, 1000)"]);
 }
 const live = (...a) => compose("exec", "-T", "postgres", ...a);
+// the restore runs as the image's own user, which cannot read a 600 file of someone else: a readable copy for the check
+const keyDir = mkdtempSync(join(tmpdir(), "restore-key-"));
+copyFileSync(`${local}/age-identity.txt`, join(keyDir, "age-identity.txt"));
+chmodSync(join(keyDir, "age-identity.txt"), 0o444);
+chmodSync(keyDir, 0o755);
 try {
   for (const store of ["matessa", "adventure"]) {
     const out = run("run", "--rm", "--network", net, "--env-file", `${local}/backup.env`, "--env-file", `${local}/postgres.env`,
-      "-e", `PGHOST=${pg}`, "-e", "AGE_IDENTITY_FILE=/key/age-identity.txt", "-v", `${local}/age-identity.txt:/key/age-identity.txt:ro`,
+      "-e", `PGHOST=${pg}`, "-e", "AGE_IDENTITY_FILE=/key/age-identity.txt", "-v", `${join(keyDir, "age-identity.txt")}:/key/age-identity.txt:ro`,
       "--entrypoint", "restore.sh", "shop-backup", store);
     console.log(out.split("\n").map((l) => `     ${store}: ${l}`).join("\n"));
     for (const table of ["orders", "products", "users", "stock_movements"]) {
@@ -51,6 +58,7 @@ try {
   }
 } finally {
   run("rm", "-f", pg);
+  rmSync(keyDir, { recursive: true, force: true });
 }
 console.log(failures === 0 ? `ALL OK, restored on ${new Date().toISOString().slice(0, 10)}` : `${failures} failed`);
 process.exit(failures === 0 ? 0 : 1);
