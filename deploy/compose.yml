@@ -1,7 +1,7 @@
 # The server's stack (DEPLOYMENT 1 to 3), sized for 4 vCPU and 8 GB. Run from /opt/shop:
 #   docker compose --env-file env/platform.env up -d --wait
 # Images come from platform.env, pinned by digest. No service publishes a port: visitors arrive through the tunnel.
-# Adventure has no storefront yet; its services start with --profile adventure.
+# Adventure's two services start with --profile adventure, once its storefront launches.
 name: shop
 
 x-logging: &logging

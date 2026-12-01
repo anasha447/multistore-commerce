@@ -102,6 +102,8 @@ check("security headers on pages", /DENY/.test(r.headers["x-frame-options"]) && 
 check("no server banner", !r.headers.server && !r.headers["x-powered-by"], `${r.headers.server} ${r.headers["x-powered-by"]}`);
 r = await browser("adventure")("GET", "/");
 check("second store home page", r.status === 200, r.status);
+r = await browser("adventure")("GET", "/api/bff/api/products?size=1");
+check("second store's storefront reaches its own app", r.status === 200 && Array.isArray(r.json?.content), r.status);
 
 // ---------- a shopper
 const shopper = browser("matessa"); const email = `shopper-${tag}@example.com`; const password = secret();
