@@ -48,6 +48,12 @@ export interface TopCustomerResponse {
   totalSpent: number;
 }
 
+export interface StateOrderCount {
+  /** Canonical Indian state/UT name; "Other" groups orders with no state. */
+  state: string;
+  orderCount: number;
+}
+
 export interface CatalogAnalyticsResponse {
   counts: { products: number; variants: number; categories: number };
   inventory: { totalValue: number; lowStock: number; outOfStock: number };

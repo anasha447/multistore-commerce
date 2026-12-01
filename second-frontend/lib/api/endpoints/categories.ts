@@ -3,14 +3,14 @@ import { http } from '../http';
 import type { CategoryRequest, CategoryResponse } from '@/lib/types/catalog';
 
 export const categoriesApi = {
-  list: () => http.get<CategoryResponse[]>('/api/categories', { auth: false }),
+  list: () => http.get<CategoryResponse[]>('/api/categories', { auth: false, shared: true }),
 
-  tree: () => http.get<CategoryResponse[]>('/api/categories/tree', { auth: false }),
+  tree: () => http.get<CategoryResponse[]>('/api/categories/tree', { auth: false, shared: true }),
 
-  get: (id: number) => http.get<CategoryResponse>(`/api/categories/${id}`, { auth: false }),
+  get: (id: number) => http.get<CategoryResponse>(`/api/categories/${id}`, { auth: false, shared: true }),
 
   children: (id: number) =>
-    http.get<CategoryResponse[]>(`/api/categories/${id}/children`, { auth: false }),
+    http.get<CategoryResponse[]>(`/api/categories/${id}/children`, { auth: false, shared: true }),
 
   // ---- staff ----
   create: (body: CategoryRequest) => http.post<CategoryResponse>('/api/categories', body),

@@ -13,6 +13,11 @@ import {
   setAuthCookies,
 } from "@/lib/session/cookies";
 import { allowedGatewayPath, clientIp, rejectCrossSite } from "@/lib/server/guard";
+import { revalidateTag } from "next/cache";
+import { CATALOG_TAG } from "@/lib/api/http";
+
+/** Writes that change what the shared catalog reads return: products, variants, images, categories, discounts. */
+const CATALOG_WRITE = /^\/api\/(products|variants|images|categories|discounts)(\/|$)/;
 
 async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
   const { path } = await ctx.params;
@@ -67,6 +72,9 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
       upstream = await send(tokens.accessToken);
     }
   }
+
+  // A catalog write succeeded: drop the shared catalog reads (ADR-0016, third amendment) so the next page shows it.
+  if (hasBody && upstream.ok && CATALOG_WRITE.test(gatewayPath)) revalidateTag(CATALOG_TAG, { expire: 0 });
 
   // Return the upstream bytes verbatim (works for JSON and any binary response).
   const body = await upstream.arrayBuffer();

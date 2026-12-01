@@ -19,11 +19,20 @@ export interface RequestOptions {
   query?: QueryParams;
   /** Send the access token and enable 401-refresh-retry. Default true. */
   auth?: boolean;
+  /** A public catalog read: on the server, shared between visitors for a minute. Never for personal data. */
+  shared?: boolean;
   signal?: AbortSignal;
   headers?: Record<string, string>;
 }
 
 type BodylessOptions = Omit<RequestOptions, 'body'>;
+
+// Public catalog reads made on the server are shared between visitors for this long (ADR-0016, third
+// amendment). A product card needs its images and variants; without sharing, every visit asked the API
+// for each product again. Prices and stock on public pages may be up to a minute old; checkout reads live.
+const SHARED_READ_SECONDS = 60;
+/** Cleared by the BFF after a catalog write, so staff see their change at once. */
+export const CATALOG_TAG = 'catalog';
 
 // Single-flight refresh: concurrent 401s share one refresh round-trip.
 let refreshInFlight: Promise<string | null> | null = null;
@@ -89,9 +98,12 @@ async function toApiError(res: Response, url: string): Promise<ApiError> {
 }
 
 async function request<T>(method: Method, path: string, options: RequestOptions = {}): Promise<T> {
-  const { body, query, auth = true, signal, headers: extraHeaders } = options;
+  const { body, query, auth = true, shared: sharable = false, signal, headers: extraHeaders } = options;
   const url = API_BASE_URL + path + (query ? toQueryString(query) : '');
   const store = getTokenStore();
+
+  // only GETs marked as public catalog reads, without a token, on the server
+  const shared = sharable && method === 'GET' && !auth && typeof window === 'undefined';
 
   const send = async (token: string | null): Promise<Response> => {
     const headers: Record<string, string> = { ...STORE_HEADERS, Accept: 'application/json', ...extraHeaders };
@@ -104,6 +116,7 @@ async function request<T>(method: Method, path: string, options: RequestOptions 
       signal,
       // Allow the optional access_token cookie strategy; CORS allows credentials.
       credentials: 'include',
+      ...(shared ? { next: { revalidate: SHARED_READ_SECONDS, tags: [CATALOG_TAG] } } : {}),
     });
   };
 

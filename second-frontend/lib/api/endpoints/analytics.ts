@@ -8,6 +8,7 @@ import type {
   MostWishlistedResponse,
   RevenueTrendPoint,
   SalesAnalyticsResponse,
+  StateOrderCount,
   TopCustomerResponse,
   TopProductResponse,
   TopRatedProductResponse,
@@ -25,6 +26,9 @@ export const analyticsApi = {
 
   topCustomers: (limit = 10) =>
     http.get<TopCustomerResponse[]>('/api/analytics/sales/top-customers', { query: { limit } }),
+
+  ordersByState: () =>
+    http.get<StateOrderCount[]>('/api/analytics/sales/orders-by-state'),
 
   // ---- catalog (staff) ----
   catalog: () => http.get<CatalogAnalyticsResponse>('/api/analytics/catalog'),

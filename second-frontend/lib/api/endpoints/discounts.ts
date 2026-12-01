@@ -4,7 +4,7 @@ import type { DiscountRequest, DiscountResponse } from '@/lib/types/catalog';
 
 export const discountsApi = {
   forProduct: (productId: number) =>
-    http.get<DiscountResponse[]>(`/api/products/${productId}/discounts`, { auth: false }),
+    http.get<DiscountResponse[]>(`/api/products/${productId}/discounts`, { auth: false, shared: true }),
 
   get: (id: number) => http.get<DiscountResponse>(`/api/discounts/${id}`, { auth: false }),
 
