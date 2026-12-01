@@ -2,8 +2,7 @@
 # Differences from the server, and only these:
 #  - no tunnel; Caddy listens on 127.0.0.1:8088 and the checks send the header Cloudflare would add
 #  - an rclone S3 server stands in for R2 and Mailpit for the SMTP server (its inbox on 127.0.0.1:8025)
-#  - the second store uses the Matessa storefront image until Adventure has its own
-#  - the Matessa storefront is also on 127.0.0.1:3100, to look at it in a browser
+#  - the storefronts are also on 127.0.0.1:3100 (Matessa) and 127.0.0.1:3000 (Adventure), to look at them in a browser
 services:
   cloudflared:
     profiles: [tunnel]
@@ -16,9 +15,7 @@ services:
     ports: ["127.0.0.1:3100:3100"]
 
   adventure-web:
-    image: ${MATESSA_WEB_IMAGE:?}
-    environment:
-      PORT: "3000"
+    ports: ["127.0.0.1:3000:3000"]
 
   # an S3 server in place of R2; one folder per bucket
   s3:

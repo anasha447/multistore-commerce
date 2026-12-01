@@ -72,8 +72,11 @@ Port the live script from 17 November 2026: sign-up, sign-in, refresh, cart, reg
 with image upload, staff creation, forced password change, role refusals, cross-store refusals, security headers, account lock. Both storefronts, production images,
 through Caddy with a fake Cloudflare header. Include: product images load, and a page opened with an expired access cookie stays signed in.
 
-Built as `scripts/smoke/production.mjs` against `node scripts/stack.mjs up`; it fails unless all 59 run and pass. Until Adventure has its own
-storefront, the second store uses the Matessa image (fixed to its store in code), so its API checks go to its app directly. Nightly in CI.
+Built as `scripts/smoke/production.mjs` against `node scripts/stack.mjs up`; it fails unless all 60 run and pass. Each storefront is fixed to
+its store in code, so a call made for Matessa reaches Adventure's app only when sent to it directly. Nightly in CI.
+
+`scripts/smoke/adventure.mjs` on the same stack: Adventure's admin adds a product, a guest orders it on Adventure's storefront and stock
+drops; Matessa does not know the product, the variant or the order, refuses Adventure's admin and refuses its token.
 
 ## 5. Targets on the 4 GB server
 

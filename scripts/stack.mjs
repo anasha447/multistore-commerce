@@ -21,6 +21,7 @@ const images = {
   MATESSA_APP_IMAGE: "shop-backend:local",
   ADVENTURE_APP_IMAGE: "shop-backend:local",
   MATESSA_WEB_IMAGE: "matessa-web:local",
+  ADVENTURE_WEB_IMAGE: "adventure-web:local",
   CADDY_IMAGE: "caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0",
   POSTGRES_IMAGE: "postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73",
   REDIS_IMAGE: "redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
@@ -71,8 +72,6 @@ function setup() {
     TUNNEL_TOKEN: () => "none-on-this-computer",
     ENV_DIR: () => "./local",
     KEYS_DIR: () => "./local/keys",
-    // the second store borrows the Matessa storefront, which calls the API as Matessa: deploy.sh checks its page only
-    ADVENTURE_CHECK_PATHS: () => "/",
   });
   const s3 = settings("s3.env", { S3_ACCESS_KEY: () => "shop" + randomBytes(6).toString("hex"), S3_SECRET_KEY: secret });
   const passwords = settings("passwords.env", Object.fromEntries(stores.flatMap((s) =>
@@ -166,30 +165,31 @@ function buildApp() {
   }
 }
 
-// The storefront's Dockerfile is frozen and its npm ci downloads everything. Here its "deps" stage is replaced by an
+// A storefront's Dockerfile runs npm ci, which downloads everything. Here its "deps" stage is replaced by an
 // image installed from this computer's npm cache, made again only when the lock file changes.
-function buildWeb() {
-  const frontend = `${root}frontend`;
+function buildWeb(store, folder) {
+  const frontend = `${root}${folder}`;
   const lock = createHash("sha256").update(readFileSync(`${frontend}/package-lock.json`)).digest("hex").slice(0, 16);
-  const deps = `matessa-deps:${lock}`;
+  const deps = `${store}-deps:${lock}`;
   if (spawnSync("docker", ["image", "inspect", deps], { stdio: "ignore" }).status !== 0) {
     const cache = execFileSync("npm", ["config", "get", "cache"], { encoding: "utf8", shell: process.platform === "win32" }).trim();
     const node = readFileSync(`${frontend}/Dockerfile`, "utf8").match(/^FROM (node:\S+) AS deps/m)[1];
-    spawnSync("docker", ["rm", "-f", "matessa-deps"], { stdio: "ignore" });
-    docker("run", "--name", "matessa-deps", "-v", `${cache}:/cache`, "-v", `${frontend}/package.json:/src/package.json:ro`,
+    spawnSync("docker", ["rm", "-f", `${store}-deps`], { stdio: "ignore" });
+    docker("run", "--name", `${store}-deps`, "-v", `${cache}:/cache`, "-v", `${frontend}/package.json:/src/package.json:ro`,
       "-v", `${frontend}/package-lock.json:/src/package-lock.json:ro`, "-w", "/app", node, "sh", "-c",
       "apk add --no-cache libc6-compat >/dev/null && cp /src/package*.json . && npm ci --cache /cache --prefer-offline --fetch-retries 6 --no-audit --no-fund");
-    docker("commit", "matessa-deps", deps);
-    docker("rm", "matessa-deps");
+    docker("commit", `${store}-deps`, deps);
+    docker("rm", `${store}-deps`);
   }
-  docker("build", "-q", "--build-context", `deps=docker-image://${deps}`, "-t", images.MATESSA_WEB_IMAGE, frontend);
+  docker("build", "-q", "--build-context", `deps=docker-image://${deps}`, "-t", images[`${store.toUpperCase()}_WEB_IMAGE`], frontend);
 }
 
 const [command = "up", ...rest] = process.argv.slice(2);
 if (command === "up") {
   if (!rest.includes("--no-build")) {
     buildApp();
-    buildWeb();
+    buildWeb("matessa", "frontend");
+    buildWeb("adventure", "second-frontend");
   }
   docker("build", "-q", "-t", "shop-backup", `${root}deploy/backup`);
   setup();

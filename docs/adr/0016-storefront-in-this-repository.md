@@ -118,3 +118,17 @@ CONTRACT-DTOS).
   at a time as the API allows, without opening the order. Guest orders say "Guest" instead of an empty "Customer #".
 - `app/admin/admin.css`: the admin's reset (`.admin button`) outranked `.btn-outline`, so every outline button was drawn
   without its border; it now keeps it.
+
+## Tenth amendment, 1 December 2026
+
+The owner chose to launch Adventure before the production sprint, and added its storefront to this repository as
+`second-frontend/`. It is not frozen: its look is being rebuilt with its brand, so CI builds, type-checks, audits and lints it
+(`adventure-storefront`) but does not compare it with a baseline. Matessa's freeze is unchanged.
+
+- First commit: the storefront exactly as the owner gave it.
+- Then the same API fixes Matessa received (third amendment and later): shared catalog reads on the server, cleared after a
+  catalog write; a missing product is a 404 page, a busy shop is not; sign-in retries while the app starts; coupon check
+  without a token; order lookup by number; the order's customer fields.
+- `lib/server/catalog.ts` no longer falls back to the design's sample helmets when the shop is empty or unreachable: a
+  shopper could not buy them.
+- The local stack builds Adventure's own image (port 3000) instead of borrowing Matessa's, and the checks call its storefront.
