@@ -224,17 +224,17 @@ r = await staff("GET", "/api/bff/api/users/me");
 check("a disabled manager is out at once", r.status === 401, r.status);
 
 // ---------- two stores
-// The second store has no storefront of its own yet, and the Matessa one is fixed to its store in code; so the
-// second store's app is asked directly, from inside its own container.
+// Each storefront is fixed to its store in code; so to send the second store's app a call made for Matessa, it is
+// asked directly, from inside its own container.
 const there = (method, path, body, headers = {}) => {
   const args = ["compose", "--project-directory", `${local}..`, "-f", `${local}../compose.yml`, "-f", `${local}../compose.local.yml`,
     "--env-file", `${local}platform.env`, "--profile", "adventure", "exec", "-T", "adventure-app", "curl", "-s", "-o", "/dev/null",
-    "-w", "%{http_code}", "-X", method, "-H", "X-Tenant-ID: adventure", ...Object.entries(headers).flatMap(([k, v]) => ["-H", `${k}: ${v}`])];
+    "-w", "%{http_code}", "-X", method, ...Object.entries({ "X-Tenant-ID": "adventure", ...headers }).flatMap(([k, v]) => ["-H", `${k}: ${v}`])];
   if (body) args.push("-H", "Content-Type: application/json", "--data", JSON.stringify(body));
   return Number(execFileSync("docker", [...args, `http://localhost:8080${path}`], { encoding: "utf8" }).trim());
 };
-r = await browser("adventure")("GET", "/api/bff/api/products?size=1");
-check("the second store's app refuses calls made for Matessa", r.status === 400, r.status);
+r = there("GET", "/api/products?size=1", null, { "X-Tenant-ID": "matessa" });
+check("the second store's app refuses calls made for Matessa", r === 400, r);
 const foreign = there("GET", "/api/users/me", null, { Authorization: `Bearer ${shopper.jar.mt_access ?? "none"}` });
 check("a Matessa token is refused by the second store (403, as the contract says)", foreign === 403, `${foreign} ${shopper.jar.mt_access ? "token" : "no token"}`);
 r = await browser("adventure")("GET", image ?? "/media/none");
