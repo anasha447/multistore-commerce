@@ -153,3 +153,18 @@ sidebar's pattern and label to be fixed. What the check found, and the sidebar:
   is the brand's leaf lines in cream (`public/brand/leaf-lines-cream.webp`, cut from the brand pattern, 85 KB instead of
   265 KB) instead of a pale block, and "Console" sits under the name in Matessa orange, also in the phone menu.
 - `app/admin/layout.tsx`: the console has its own tab title and is not indexed.
+
+## Thirteenth amendment, 5 December 2026
+
+The owner asked that nothing of the page shows until it has loaded, behind an animated logo, with the full green screen only
+when entering the site.
+
+- `components/layout/SiteLoader.tsx`, `components/layout/site-loader.css`, `app/layout.tsx`: the first page of a visit opens
+  on the green field where the gourd fills with mate, until the page, the fonts and the home hero are ready (at least one
+  pour, 8 s at most), then lifts away. A later full load shows only the gourd on the page's cream. Server-rendered with a
+  small inline script (the CSP already allows inline scripts), so it is there in the first paint; hidden without JavaScript,
+  a CSS failsafe after 9 s, still under reduced motion.
+- `components/layout/RouteLoader.tsx`, `app/loading.tsx`, `app/admin/loading.tsx`: moving between pages shows the same gourd
+  while the next page waits for data; a page ready at once shows nothing.
+- `components/home/HeroFlavorCycler.tsx`: the hero holds the loader (`data-loader-hold`) until its 3D pouch is drawn or the
+  flat pouch is chosen.
