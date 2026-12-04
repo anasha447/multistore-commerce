@@ -139,3 +139,17 @@ The owner replaced the culture section's video with a lighter encode of the same
 faster on phones.
 
 - `public/wim/culture.mp4`: the lighter file. No code change.
+
+## Twelfth amendment, 5 December 2026
+
+The owner had every admin page checked with real data while the Adventure console was built from this one, and asked for the
+sidebar's pattern and label to be fixed. What the check found, and the sidebar:
+
+- `components/admin/RevealCharts.tsx`, `components/admin/AdminShell.tsx`, `app/admin/page.tsx`: charts drew only on the
+  dashboard, so the customers page's ring stayed hidden. The reveal now lives in the admin shell and also serves charts that
+  arrive later (another page, a tab, a filter).
+- `components/admin/Topbar.tsx`: the contacts page was titled "Dashboard"; it is "Contacts".
+- `app/admin/admin.css`: a wide table made the page wider than a phone; it now scrolls inside its card. The sidebar's pattern
+  is the brand's leaf lines in cream (`public/brand/leaf-lines-cream.webp`, cut from the brand pattern, 85 KB instead of
+  265 KB) instead of a pale block, and "Console" sits under the name in Matessa orange, also in the phone menu.
+- `app/admin/layout.tsx`: the console has its own tab title and is not indexed.
