@@ -1,0 +1,144 @@
+/* Start-up screen (SiteLoader). Brand colours only: darkgreen field, cream and gold mate, Asul wordmark. */
+
+/* nothing scrolls under the loader */
+html:has(#site-loader:not(.is-done)) { overflow: hidden; }
+
+.site-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 22px;
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 46%, rgba(122, 157, 62, 0.22), transparent 70%),
+    #2F3B28;
+  color: #EADBA2;
+  transition: opacity 0.6s ease 0.45s, visibility 0s linear 1.05s;
+  /* failsafe: if the script never runs, the page is not held hostage */
+  animation: sl-failsafe 0.6s ease 9s forwards;
+}
+.site-loader.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+.site-loader.is-gone { display: none; }
+
+/* --- the gourd ------------------------------------------------------------------------------------ */
+.sl-mark {
+  position: relative;
+  width: clamp(116px, 30vw, 156px);
+  aspect-ratio: 1;
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s;
+}
+.sl-ghost,
+.sl-fill,
+.sl-shine {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: url("/brand/logo-cream.webp") center / contain no-repeat;
+          mask: url("/brand/logo-cream.webp") center / contain no-repeat;
+}
+/* the empty gourd: its outline, faint */
+.sl-ghost { background: rgba(234, 219, 162, 0.18); }
+
+/* the mate rising inside it */
+.sl-fill { overflow: hidden; }
+.sl-liquid {
+  position: absolute;
+  inset: 0;
+  transform: translateY(100%);
+  animation: sl-pour 2.2s cubic-bezier(0.45, 0.05, 0.35, 1) infinite;
+}
+/* the mate is a big rounded square turning slowly: its top edge, just above the level, is the wave */
+.sl-liquid::before {
+  content: "";
+  position: absolute;
+  left: -50%;
+  top: -9%;
+  width: 200%;
+  height: 200%;
+  border-radius: 43%;
+  background: radial-gradient(circle at 50% 30%, #F3CB57 0%, #E6CF85 32%, #D5C06D 60%);
+  animation: sl-wave 2.6s linear infinite;
+}
+
+/* a glint that crosses the full gourd as it lifts away */
+.sl-shine {
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%) -150% 0 / 250% 100% no-repeat;
+  opacity: 0;
+}
+
+.sl-word {
+  font-family: var(--font-asul), serif;
+  font-size: clamp(15px, 3.6vw, 18px);
+  letter-spacing: 0.42em;
+  margin-right: -0.42em; /* the tracking after the last letter would push the word off centre */
+  text-transform: uppercase;
+  opacity: 0.85;
+  animation: sl-breathe 2.2s ease-in-out infinite;
+}
+
+.sl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- finishing: fill to the brim, glint, lift, fade ----------------------------------------------- */
+.site-loader.is-done .sl-liquid {
+  animation: none;
+  transform: translateY(-8%);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.site-loader.is-done .sl-shine { animation: sl-glint 0.8s ease 0.3s forwards; }
+.site-loader.is-done .sl-mark { transform: translateY(-6px) scale(1.06); }
+.site-loader.is-done .sl-word { animation: none; opacity: 0; transition: opacity 0.4s ease 0.2s; }
+
+/* --- a return (any full page load after the entry): the gourd alone, on the page's own cream ---------- */
+html[data-mtsa-visit="return"] .site-loader { background: #F9F7F3; color: #2F3B28; transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+html[data-mtsa-visit="return"] .sl-word { display: none; }
+html[data-mtsa-visit="return"] .sl-mark { width: clamp(72px, 18vw, 88px); }
+html[data-mtsa-visit="return"] .site-loader.is-done .sl-mark { transform: none; }
+html[data-mtsa-visit="return"] .site-loader.is-done .sl-shine { animation: none; }
+
+/* on light pages the empty gourd is a faint green outline (cream would vanish on cream) */
+html[data-mtsa-visit="return"] .sl-ghost,
+.route-loader .sl-ghost { background: rgba(47, 59, 40, 0.12); }
+
+/* --- between pages (app/loading.tsx): only the gourd, no screen of its own --------------------------- */
+.route-loader {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  background: transparent;
+  /* a page that is ready in a moment never shows it */
+  animation: sl-appear 0.3s ease 0.15s both;
+}
+.route-loader--inline { min-height: 60vh; }
+.route-loader .sl-mark { width: 72px; }
+
+@keyframes sl-appear { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes sl-pour {
+  0% { transform: translateY(100%); }
+  70% { transform: translateY(-4%); }
+  86% { transform: translateY(-4%); opacity: 1; }
+  100% { transform: translateY(-4%); opacity: 0; }
+}
+@keyframes sl-wave { to { transform: rotate(360deg); } }
+@keyframes sl-breathe { 50% { opacity: 0.5; } }
+@keyframes sl-glint {
+  0% { opacity: 1; background-position: -150% 0; }
+  100% { opacity: 1; background-position: 150% 0; }
+}
+@keyframes sl-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .site-loader { transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
+  .sl-liquid { animation: none; transform: none; }
+  .sl-liquid::before, .sl-word { animation: none; }
+  .site-loader.is-done .sl-mark { transform: none; }
+  .site-loader.is-done .sl-shine { animation: none; }
+}

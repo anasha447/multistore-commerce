@@ -8,6 +8,7 @@ import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/lib/session/cookies";
 import { CartProvider } from "@/components/cart/CartContext";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { NewsletterPopup } from "@/components/newsletter/NewsletterPopup";
+import { SiteLoader } from "@/components/layout/SiteLoader";
 
 // Google fonts → CSS variables consumed by the design tokens in adventure.css
 // (--font-body, --font-action, --font-mono). Sprintura/Magnetar (display) are
@@ -46,12 +47,15 @@ export default async function RootLayout({
     <html
       lang="en"
       data-theme="dark"
+      // SiteLoader marks the visit (data-ad-visit) before React hydrates
+      suppressHydrationWarning
       className={`${barlow.variable} ${barlowCondensed.variable} ${jetBrainsMono.variable}`}
     >
       {/* suppressHydrationWarning: browser extensions (e.g. ColorZilla's
           cz-shortcut-listen) inject attributes onto <body> before React hydrates,
           which is harmless but otherwise logs a hydration mismatch. */}
       <body suppressHydrationWarning>
+        <SiteLoader />
         <CartProvider authed={authed}>
           {children}
           <CartDrawer />

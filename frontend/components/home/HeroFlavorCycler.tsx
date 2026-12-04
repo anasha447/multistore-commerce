@@ -180,7 +180,14 @@ export function HeroFlavorCycler() {
   const flavorSprites = (i: number) => HERO_SPRITES.filter((s) => s.flavor === i);
 
   return (
-    <section id="top" aria-label="Hero" className="mtsa-hero">
+    <section
+      id="top"
+      aria-label="Hero"
+      className="mtsa-hero"
+      // holds the start-up screen (SiteLoader) until the pouch is really there: the 3D one drawn, or the
+      // flat one chosen. A failed 3D scene falls back to flat, which releases it too.
+      data-loader-hold={mode === "pending" || (mode === "3d" && !sceneReady) ? "" : undefined}
+    >
       {/* Desktop: full-bleed color-field circle anchored to the right edge, bleeding
           off-screen so only the left half (reaching centre) shows; the section's
           overflow-x clips the off-screen part. (Mobile circle lives inside the stage.) */}
