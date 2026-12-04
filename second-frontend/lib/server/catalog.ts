@@ -8,8 +8,8 @@ import type { CategoryResponse, ProductResponse } from "@/lib/api";
 import type { ProductCardData } from "@/components/product/ProductCard";
 import type { CategoryTile } from "@/lib/stubs/home";
 
-// Fallback image when a product has no images yet in the catalog.
-const PLACEHOLDER_IMAGE = "/design/helmetVenomFront.png";
+// Fallback image when a product has no images yet in the catalog: the winged-helmet mark.
+const PLACEHOLDER_IMAGE = "/logo/logo.webp";
 
 /** Top-level categories with a live product count, mapped to the nav tiles/tabs. */
 export async function getStorefrontCategories(): Promise<CategoryTile[]> {
@@ -106,4 +106,38 @@ async function toProductCard(
     alt,
     href: `/product/${product.slug}`,
   };
+}
+
+export interface GearShelf {
+  /** the backend category this shelf shows, if the catalog has one */
+  categoryId: number | null;
+  items: ProductCardData[];
+  total: number;
+}
+
+const SHELF_MATCH = {
+  apparel: /appar|cloth|wear|shirt|tee|hood/i,
+  accessories: /accessor|bag|cap|glove|patch|sticker/i,
+} as const;
+
+/**
+ * The home page's gear shelves: apparel and accessories, each from the catalog category whose name matches.
+ * Helmets have no shelf yet (coming soon). A shelf with no matching category, or an unreachable backend, is empty.
+ */
+export async function getGearShelves(perShelf = 12): Promise<Record<keyof typeof SHELF_MATCH, GearShelf>> {
+  const empty = (): GearShelf => ({ categoryId: null, items: [], total: 0 });
+  let cats: CategoryResponse[];
+  try {
+    cats = await api.categories.list();
+  } catch {
+    return { apparel: empty(), accessories: empty() };
+  }
+  const shelf = async (re: RegExp): Promise<GearShelf> => {
+    const cat = cats.find((c) => re.test(c.name));
+    if (!cat) return empty();
+    const { items, total } = await getProductsPage({ categoryId: cat.id, size: perShelf });
+    return { categoryId: cat.id, items, total };
+  };
+  const [apparel, accessories] = await Promise.all([shelf(SHELF_MATCH.apparel), shelf(SHELF_MATCH.accessories)]);
+  return { apparel, accessories };
 }

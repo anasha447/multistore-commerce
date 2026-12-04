@@ -1,0 +1,321 @@
+/* The gear shelves. Tokens only from docs/adventure-dose/brand-guidelines.md §2:
+   field #14171C, surface #1C2128, raised #242B33, text #EEF1F4 / #9AA7B5, border rgba(238,241,244,.14),
+   paper #EEF1F4, ink #14171C, orange #FF6B1A (hover on dark #FF7E33), radius 6px. */
+
+.gs {
+  background: #14171c;
+  color: #eef1f4;
+  padding: clamp(64px, 9vw, 128px) clamp(16px, 5vw, 64px) clamp(56px, 8vw, 112px);
+  border-top: 1px solid rgba(238, 241, 244, 0.14);
+}
+.gs-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ff6b1a;
+  margin: 0 0 14px;
+}
+.gs-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 0.98;
+  font-size: clamp(36px, 6.4vw, 96px);
+  margin: 0;
+}
+.gs-title em { font-style: normal; color: #ff6b1a; }
+
+/* ---------- the three categories ---------- */
+.gs-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: clamp(32px, 4vw, 56px) 0 clamp(24px, 3vw, 40px);
+  border-top: 1px solid rgba(238, 241, 244, 0.14);
+  border-bottom: 1px solid rgba(238, 241, 244, 0.14);
+}
+.gs-tab {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "no name" "no count";
+  column-gap: 14px;
+  align-items: baseline;
+  text-align: left;
+  min-height: 48px;
+  padding: 20px clamp(12px, 2vw, 24px) 18px;
+  background: none;
+  border: 0;
+  color: #9aa7b5;
+  cursor: pointer;
+  transition: color 0.15s ease-out, background-color 0.15s ease-out;
+}
+.gs-tab + .gs-tab { border-left: 1px solid rgba(238, 241, 244, 0.14); }
+.gs-tab:hover { color: #eef1f4; background: #1c2128; }
+.gs-tab:focus-visible { outline: none; box-shadow: inset 0 0 0 3px rgba(255, 107, 26, 0.25), inset 0 0 0 1px #ff6b1a; }
+.gs-tab-no { grid-area: no; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; }
+.gs-tab-name {
+  grid-area: name;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: clamp(18px, 2.4vw, 34px);
+  line-height: 1.1;
+}
+.gs-tab-count {
+  grid-area: count;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* the active line: orange, drawn in from the left */
+.gs-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: #ff6b1a;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease-out;
+}
+.gs-tab.is-active { color: #eef1f4; }
+.gs-tab.is-active .gs-tab-no,
+.gs-tab.is-active .gs-tab-count { color: #ff6b1a; }
+.gs-tab.is-active::after { transform: scaleX(1); }
+
+/* ---------- the cards ---------- */
+.gs-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 24px);
+}
+.gc-link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+  background: #1c2128;
+  border: 1px solid rgba(238, 241, 244, 0.14);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: transform 0.2s ease-out, border-color 0.15s ease-out;
+}
+.gc-link:hover { transform: translateY(-4px); border-color: rgba(255, 107, 26, 0.55); }
+.gc-link:active { transform: translateY(1px); }
+.gc-link:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.25); border-color: #ff6b1a; }
+
+/* the light world: the product on blueprint paper with the ridge lines */
+.gc-media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: #eef1f4;
+  overflow: hidden;
+  isolation: isolate;
+}
+.gc-ridges {
+  position: absolute;
+  inset: -10% -30%;
+  background: #14171c;
+  opacity: 0.1;
+  -webkit-mask: url("/flight/contour-pattern.webp") center / 160% auto repeat;
+  mask: url("/flight/contour-pattern.webp") center / 160% auto repeat;
+  transition: background-color 0.3s ease-out, opacity 0.3s ease-out, translate 1.2s ease-out;
+  z-index: -1;
+}
+.gc-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 10%;
+  filter: saturate(0.94) contrast(1.05);
+  mix-blend-mode: multiply; /* product shots on white melt into the paper, ridge lines and all */
+  transition: scale 0.25s ease-out;
+}
+.gc-code,
+.gc-badge {
+  position: absolute;
+  top: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gc-code { left: 12px; color: #5a6675; }
+.gc-badge { right: 12px; padding: 4px 8px; border-radius: 6px; background: #e0a92e; color: #3a2a00; }
+/* the scan line that passes down the product on hover */
+.gc-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: #ff6b1a;
+  box-shadow: 0 0 14px 2px rgba(255, 107, 26, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+.gc-link:hover .gc-scan { animation: gc-scan 0.9s ease-out both; }
+.gc-link:hover .gc-ridges { background: #ff6b1a; opacity: 0.22; translate: -4% 0; }
+.gc-link:hover .gc-media img { scale: 1.04; }
+@keyframes gc-scan {
+  0% { top: 0; opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* the dark world: name and price */
+.gc-body { display: grid; gap: 6px; padding: 14px 16px 16px; flex: 1; align-content: start; }
+.gc-cat { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #9aa7b5; }
+.gc-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: 15px;
+  line-height: 1.25;
+  margin: 0;
+}
+.gc-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.gc-price { font-family: var(--font-action); font-weight: 700; font-size: 20px; letter-spacing: 0.04em; color: #ff6b1a; }
+.gc-go {
+  font-family: var(--font-action);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #9aa7b5;
+  transition: color 0.15s ease-out;
+}
+.gc-go i { display: inline-block; font-style: normal; transition: translate 0.2s ease-out; }
+.gc-link:hover .gc-go { color: #eef1f4; }
+.gc-link:hover .gc-go i { translate: 3px -3px; }
+
+.gs-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 24px;
+  padding: 0 20px;
+  border: 1px solid rgba(238, 241, 244, 0.14);
+  border-radius: 6px;
+  font-family: var(--font-action);
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #eef1f4;
+  text-decoration: none;
+  transition: border-color 0.15s ease-out, color 0.15s ease-out;
+}
+.gs-all:hover { border-color: #ff6b1a; color: #ff7e33; }
+.gs-empty { color: #9aa7b5; font-size: 16px; margin: 0; padding: 40px 0; }
+.gs-empty span { color: #eef1f4; }
+
+/* ---------- helmets: coming soon ---------- */
+.gs-soon {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  background: #1c2128;
+  border: 1px solid rgba(238, 241, 244, 0.14);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.gs-soon-art {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  background: #eef1f4;
+  overflow: hidden;
+  isolation: isolate;
+}
+.gs-soon-art img {
+  position: absolute;
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+  filter: saturate(0.94) contrast(1.05);
+}
+/* one slow scan, always running: the helmet is still being worked on */
+.gs-soon-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: #ff6b1a;
+  box-shadow: 0 0 14px 2px rgba(255, 107, 26, 0.55);
+  animation: gs-soon-scan 8s ease-in-out infinite;
+}
+@keyframes gs-soon-scan {
+  0%, 100% { top: 6%; }
+  50% { top: 94%; }
+}
+.gs-soon-copy { padding: clamp(24px, 4vw, 48px) clamp(20px, 4vw, 48px) clamp(24px, 4vw, 48px) 0; }
+.gs-soon-meta { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #ff6b1a; }
+.gs-soon-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  font-size: clamp(34px, 4.6vw, 72px);
+  margin: 12px 0 16px;
+}
+.gs-soon-title em { font-style: normal; color: #ff6b1a; }
+.gs-soon-copy p { color: #9aa7b5; font-size: 16px; line-height: 1.6; max-width: 40ch; margin: 0; }
+
+/* ---------- entrances: the section rises once; a tab's cards come in one after another ---------- */
+.gs.is-armed .gs-head,
+.gs.is-armed .gs-tabs { opacity: 0; translate: 0 24px; transition: opacity 0.6s ease-out, translate 0.6s ease-out; }
+.gs.is-armed .gs-tabs { transition-delay: 0.12s; }
+.gs.is-armed.is-in .gs-head,
+.gs.is-armed.is-in .gs-tabs { opacity: 1; translate: 0 0; }
+.gs.is-in .gc,
+.gs.is-in .gs-soon { animation: gs-rise 0.5s ease-out both; animation-delay: calc(var(--gc-i, 0) * 60ms + 0.1s); }
+.gs.is-armed:not(.is-in) .gc,
+.gs.is-armed:not(.is-in) .gs-soon { opacity: 0; }
+@keyframes gs-rise {
+  from { opacity: 0; translate: 0 18px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (max-width: 1100px) {
+  .gs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .gs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gs-tab { grid-template-columns: 1fr; grid-template-areas: "no" "name" "count"; padding: 14px 10px 12px; }
+  .gs-tab { min-width: 0; }
+  /* the brand's tab type (Barlow Condensed 16 px, 600): narrow enough for ACCESSORIES in a third of a phone */
+  .gs-tab-name { font-family: var(--font-action); font-weight: 600; font-size: 16px; letter-spacing: 0.07em; }
+  .gs-tab-count { font-size: 10px; }
+  .gc-body { padding: 12px; }
+  .gc-name { font-size: 13px; }
+  .gc-price { font-size: 17px; }
+  .gc-go { display: none; }
+  .gs-soon { grid-template-columns: 1fr; }
+  .gs-soon-copy { padding: 4px 20px 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs-soon-scan { animation: none; top: 50%; opacity: 0.6; }
+  .gc-link:hover .gc-scan { animation: none; }
+  .gc-link,
+  .gc-ridges,
+  .gc-media img,
+  .gc-go i { transition: none; }
+}
