@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import "./admin.css";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { getCurrentUser } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Console — Matessa",
+  robots: { index: false, follow: false },
+};
 
 /** Admin console shell. Guards the whole /admin tree: signed-out → login,
  *  customers → storefront. MANAGER sees Operate + Sell; ADMIN also sees People.

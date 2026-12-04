@@ -3,6 +3,7 @@ import { getAccessToken, serverGet } from "@/lib/server/session";
 import { formatMoney } from "@/lib/utils/money";
 import { StatusBadge } from "@/components/admin/ui";
 import { OrderActions } from "@/components/admin/OrderActions";
+import { orderStatusLabel } from "@/lib/utils/orderStatus";
 import type { OrderResponse, OrderStatusHistoryResponse } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -52,9 +53,11 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
             <h2 style={{ fontFamily: "var(--font-mono)", fontSize: 19, textTransform: "none", letterSpacing: ".02em" }}>
               {order.orderNumber}
             </h2>
-            <StatusBadge value={order.status} />
+            <StatusBadge value={order.status} label={orderStatusLabel(order.status)} />
           </div>
-          <p>Customer #{order.userId} · placed {fmtDateTime(order.createdAt)}</p>
+          <p>
+            {order.customerName ?? (order.userId ? `Customer #${order.userId}` : "Guest")}, placed {fmtDateTime(order.createdAt)}
+          </p>
         </div>
         <OrderActions
           orderId={order.id}
@@ -126,6 +129,22 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
 
         {/* Meta column */}
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <div className="card">
+            <div className="card-head">
+              <h3>Customer</h3>
+              <span className="sub">{order.userId ? "Account" : "Guest checkout"}</span>
+            </div>
+            <div className="card-body">
+              <p style={{ fontSize: 15, fontWeight: 600 }}>{order.customerName ?? "No name given"}</p>
+              {order.customerEmail ? (
+                <a href={`mailto:${order.customerEmail}`} style={{ fontSize: 14, wordBreak: "break-all" }}>
+                  {order.customerEmail}
+                </a>
+              ) : (
+                <p style={{ fontSize: 13, color: "var(--text-secondary)" }}>No email on this order.</p>
+              )}
+            </div>
+          </div>
           <div className="card">
             <div className="card-head">
               <h3>Payment</h3>
@@ -202,7 +221,9 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                       <div className="tl-dot" />
                       <div className="tl-body">
                         <div className="tl-title">
-                          {h.fromStatus ? `${h.fromStatus} → ${h.toStatus}` : h.toStatus}
+                          {h.fromStatus
+                            ? `${orderStatusLabel(h.fromStatus)} → ${orderStatusLabel(h.toStatus)}`
+                            : orderStatusLabel(h.toStatus)}
                         </div>
                         <div className="tl-meta">
                           {fmtDateTime(h.changedAt)}

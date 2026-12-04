@@ -52,7 +52,6 @@ export function ContactsView({
     <div className="adm-content">
       <div className="page-head">
         <div className="ttl">
-          <h2>Contacts</h2>
           <p>Customer support queries and newsletter subscribers.</p>
         </div>
       </div>
@@ -77,7 +76,7 @@ export function ContactsView({
       </div>
 
       {error && (
-        <p role="alert" style={{ color: "#f87171", fontSize: 13, margin: "0 0 12px" }}>
+        <p role="alert" style={{ color: "var(--danger)", fontSize: 13, margin: "0 0 12px" }}>
           {error}
         </p>
       )}

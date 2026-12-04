@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Sidebar } from "./Sidebar";
 import { AdminTopbar } from "./Topbar";
+import { RevealCharts } from "./RevealCharts";
 
 const LS_COLLAPSED = "ad_admin_sb_collapsed";
 
@@ -84,6 +85,7 @@ export function AdminShell({
         />
         {children}
       </div>
+      <RevealCharts />
       <button
         type="button"
         className="adm-scrim"
