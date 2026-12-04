@@ -15,7 +15,6 @@ import {
 import { TrendChart } from "@/components/admin/TrendChart";
 import { OrdersOverTimeChart } from "@/components/admin/OrdersOverTimeChart";
 import { DashboardHero } from "@/components/admin/DashboardHero";
-import { RevealCharts } from "@/components/admin/RevealCharts";
 import { orderStatusLabel } from "@/lib/utils/orderStatus";
 import { icons } from "@/components/admin/icons";
 
@@ -328,7 +327,6 @@ export default async function AdminDashboardPage() {
         )}
       </div>
 
-      <RevealCharts />
     </div>
   );
 }
