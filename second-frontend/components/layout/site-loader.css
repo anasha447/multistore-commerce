@@ -1,0 +1,172 @@
+/* Start-up screen (SiteLoader) and the between-pages helmet (RouteLoader). Adventure Dose tokens only:
+   #14171C field, #242B33 raised, #EEF1F4 paper, #9AA7B5 / #5A6675 / #33414F greys, #FF6B1A orange, contour lines. */
+
+/* nothing scrolls under the loader */
+html:has(#site-loader:not(.is-done)) { overflow: hidden; }
+
+.ad-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 26px;
+  color: #EEF1F4;
+  /* the curtain: lifts away upward once the helmet has climbed out */
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.75s cubic-bezier(0.7, 0, 0.2, 1) 0.45s, visibility 0s linear 1.2s;
+  /* failsafe: if the script never runs, the page is not held hostage */
+  animation: adl-failsafe 0.6s ease 9s forwards;
+}
+.ad-loader.is-done { clip-path: inset(0 0 100% 0); visibility: hidden; pointer-events: none; }
+.ad-loader.is-gone { display: none; }
+
+/* the field: dark, a soft light behind the helmet, and the contour lines sliding down as we climb */
+.adl-field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 50% 40% at 50% 46%, rgba(36, 43, 51, 0.95), transparent 72%),
+    #14171C;
+}
+.adl-field::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.09;
+  background: url("/flight/contour-pattern.webp") center 0 / 720px auto repeat;
+  animation: adl-climb 9s linear infinite;
+}
+
+/* --- the craft: the winged helmet in three parts ---------------------------------------------------------- */
+.adl-flight { position: relative; }
+.adl-craft {
+  position: relative;
+  width: clamp(132px, 34vw, 176px);
+  aspect-ratio: 1;
+  animation: adl-bob 1.2s ease-in-out infinite;
+}
+.adl-part {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  -webkit-mask: url("/logo/logo.webp") center / contain no-repeat;
+          mask: url("/logo/logo.webp") center / contain no-repeat;
+}
+/* the logo's helmet spans 29.5–71.5 % of its width; the wings are either side and beat from their roots */
+.adl-helmet { clip-path: inset(0 28.5% 0 29.5%); }
+.adl-wing-l {
+  clip-path: inset(0 70.5% 0 0);
+  transform-origin: 30% 60%;
+  animation: adl-beat-l 0.6s ease-in-out infinite;
+}
+.adl-wing-r {
+  clip-path: inset(0 0 0 71.5%);
+  transform-origin: 71% 60%;
+  animation: adl-beat-r 0.6s ease-in-out infinite;
+}
+
+/* the orange scan line passing up through the helmet, telemetry style */
+.adl-scan {
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #FF6B1A 18%, #FF6B1A 82%, transparent);
+  box-shadow: 0 0 14px rgba(255, 107, 26, 0.75);
+  animation: adl-scan 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* --- telemetry ---------------------------------------------------------------------------------------------- */
+.adl-telemetry {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+  font-family: var(--font-jetbrains), monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #9AA7B5;
+}
+.adl-readout b { color: #EEF1F4; font-weight: 500; font-variant-numeric: tabular-nums; }
+.adl-bar {
+  width: 148px;
+  height: 2px;
+  background: #33414F;
+  overflow: hidden;
+}
+.adl-bar i {
+  display: block;
+  height: 100%;
+  background: #FF6B1A;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s linear;
+}
+.adl-status { color: #FF6B1A; animation: adl-blink 1.2s steps(2, jump-none) infinite; }
+
+.adl-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- takeoff: the wings beat hard, the helmet climbs out, the telemetry goes, the curtain lifts ------------ */
+.ad-loader.is-done .adl-flight {
+  transform: translateY(-62vh) scale(0.82);
+  transition: transform 0.9s cubic-bezier(0.55, 0, 0.75, 0.2);
+}
+.ad-loader.is-done .adl-wing-l,
+.ad-loader.is-done .adl-wing-r { animation-duration: 0.22s; }
+.ad-loader.is-done .adl-scan { opacity: 0; transition: opacity 0.2s ease; }
+.ad-loader.is-done .adl-telemetry { opacity: 0; transition: opacity 0.3s ease 0.15s; }
+
+/* --- a return (any full page load after the entry): just the helmet, on the page's own dark --------------- */
+html[data-ad-visit="return"] .ad-loader { transition: opacity 0.3s ease, visibility 0s linear 0.3s; clip-path: none; background: #14171C; }
+html[data-ad-visit="return"] .ad-loader.is-done { opacity: 0; }
+html[data-ad-visit="return"] .adl-field,
+html[data-ad-visit="return"] .adl-telemetry,
+html[data-ad-visit="return"] .adl-scan { display: none; }
+html[data-ad-visit="return"] .adl-craft { width: clamp(72px, 18vw, 96px); }
+html[data-ad-visit="return"] .ad-loader.is-done .adl-flight { transform: none; }
+
+/* --- between pages (app/loading.tsx): the helmet alone ----------------------------------------------------- */
+.ad-route-loader {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  color: #EEF1F4;
+  /* a page that is ready in a moment never shows it */
+  animation: adl-appear 0.3s ease 0.15s both;
+}
+.ad-route-loader--inline { min-height: 60vh; }
+.admin .ad-route-loader { color: #33414F; } /* the console's pages are light */
+.ad-route-loader .adl-craft { width: 76px; }
+
+@keyframes adl-beat-l { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(7deg); } }
+@keyframes adl-beat-r { 0%, 100% { transform: rotate(12deg); } 50% { transform: rotate(-7deg); } }
+@keyframes adl-bob { 0%, 100% { translate: 0 3px; } 50% { translate: 0 -5px; } }
+@keyframes adl-scan {
+  0% { transform: translateY(clamp(132px, 34vw, 176px)); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+@keyframes adl-climb { to { background-position: center 720px; } }
+@keyframes adl-blink { 50% { opacity: 0.35; } }
+@keyframes adl-appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes adl-failsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-loader { transition: opacity 0.2s ease, visibility 0s linear 0.2s; clip-path: none; }
+  .ad-loader.is-done { opacity: 0; }
+  .adl-field::before, .adl-craft, .adl-wing-l, .adl-wing-r, .adl-scan, .adl-status { animation: none; }
+  .adl-scan { display: none; }
+  .ad-loader.is-done .adl-flight { transform: none; }
+}
