@@ -75,8 +75,8 @@ export function TrendChart({ data, height = 220 }: { data: RevenueTrendPoint[]; 
             {monthLabel(d.month)}
           </text>
         ))}
-        <path d={area} fill="url(#adTrendFill)" />
-        <path d={line} fill="none" stroke="#FF6B1A" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        <path className="anim fade" d={area} fill="url(#adTrendFill)" />
+        <path className="anim draw" pathLength={1} d={line} fill="none" stroke="#FF6B1A" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
         {tip && (
           <g>
             <line x1={pts[tip.i][0]} x2={pts[tip.i][0]} y1={padT} y2={H - padB} stroke="currentColor" opacity=".2" strokeDasharray="3 3" />

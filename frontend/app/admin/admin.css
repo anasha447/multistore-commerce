@@ -89,7 +89,8 @@
 }
 .sb-brand-name { display: flex; flex-direction: column; line-height: 1.1; flex: 1; min-width: 0; }
 .sb-brand-name b { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: 15px; letter-spacing: .04em; }
-.sb-brand-name small { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
+/* "Console" under the name, in Matessa orange (#F26323, 5.1 : 1 on the rail) */
+.sb-brand-name small { margin-top: 3px; font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--color-orange, #F26323); }
 .sb-collapse, .sb-close {
   flex: 0 0 auto; width: 32px; height: 32px;
   display: grid; place-items: center; border-radius: var(--radius);
@@ -129,15 +130,16 @@
 .sb-signout:hover { background: rgba(210,75,62,.16); color: #ff7063; }
 .sb-signout:hover svg { color: #ff7063; opacity: 1; }
 
-/* Matessa pattern watermark — a backdrop at the bottom of the rail, fading upward.
-   Absolute so the footer (sign-out) renders in front of it. */
+/* Matessa's leaf lines — a backdrop at the bottom of the rail, fading upward. The lines are the brand
+   pattern's own, cut out as cream (#EADBA2) on transparent, so they read as fine linework on the dark rail
+   rather than a pale block. Absolute so the footer (sign-out) renders in front of it. */
 .sb-pattern {
-  position: absolute; left: 0; right: 0; bottom: 14px;   /* lifted up off the bottom edge */
-  height: 250px; pointer-events: none; z-index: 0;
-  background: url("/brand/matessa-pattern.webp") repeat top center / 158px auto;
-  opacity: .28;
-  -webkit-mask-image: linear-gradient(to top, #000 6%, transparent 100%);
-          mask-image: linear-gradient(to top, #000 6%, transparent 100%);
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 300px; pointer-events: none; z-index: 0;
+  background: url("/brand/leaf-lines-cream.webp") repeat top center / 340px auto;
+  opacity: .24;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 22%, transparent 100%);
+          mask-image: linear-gradient(to top, #000 0%, #000 22%, transparent 100%);
 }
 
 /* collapsed rail (desktop): icons only, labels hidden (native title tooltips) */
@@ -168,6 +170,7 @@
   .adm-shell[data-mobile-open="true"] .sidebar { transform: translateX(0); }
   /* on mobile always show full labels, even if the collapsed flag is set */
   .sidebar .sb-brand-name, .sidebar .sb-label, .sidebar .sb-section, .sidebar .sb-role-note { display: revert; }
+  .sidebar .sb-brand-name { display: flex; }   /* keeps "Console" under the name in the phone menu */
   .sidebar .sb-link { justify-content: flex-start; gap: 12px; padding: 0 10px; border-left-width: 2px; }
   .sidebar .sb-top { justify-content: space-between; padding: 16px 12px 14px 16px; }
   .sb-collapse { display: none; }
@@ -572,7 +575,9 @@ select.text-input { appearance: none; background-image: url("data:image/svg+xml;
 .dash-row.cols-2-3 { grid-template-columns: 2fr 3fr; }
 .dash-row.cols-1-1 { grid-template-columns: 1fr 1fr; }
 .dash-row.cols-1-1-1 { grid-template-columns: 1fr 1fr 1fr; }
-@media (max-width: 1100px) { .dash-row { grid-template-columns: 1fr !important; } }
+/* a wide table scrolls inside its card instead of widening the page */
+.dash-row > * { min-width: 0; }
+@media (max-width: 1100px) { .dash-row { grid-template-columns: minmax(0, 1fr) !important; } }
 
 /* ops queue */
 .ops-queue { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
