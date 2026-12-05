@@ -145,7 +145,7 @@
   }
   .cart-layout .cart-aside {
     position: sticky;
-    top: 88px;
+    top: 100px;
   }
   .cart-title-bar {
     padding-inline: 0;
@@ -354,7 +354,7 @@ aside.cart-drawer.is-open {
   }
   .co-aside {
     position: sticky;
-    top: 88px;
+    top: 100px;
   }
   .place-bar {
     position: static;
