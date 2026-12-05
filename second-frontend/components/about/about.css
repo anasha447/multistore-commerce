@@ -1,0 +1,214 @@
+/* The About page: the light world (blueprint paper, ink lines) in either theme, docs/adventure-dose/brand-guidelines.md
+   §1–2. Orange is only ever a line or a fill here, never text (2.5 : 1 on paper). */
+
+.ab-page {
+  --bg-page: #eef1f4;
+  --bg-surface: #ffffff;
+  --bg-raised: #f4f6f8;
+  --text-primary: #14171c;
+  --text-secondary: #5a6675;
+  --border: rgba(20, 23, 28, 0.12);
+  --ab-ink: #14171c;
+  --ab-muted: #5a6675;
+  --ab-line: rgba(20, 23, 28, 0.16);
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+
+.ab { position: relative; max-width: 1040px; margin: 0 auto; padding: 0 clamp(16px, 5vw, 48px); }
+/* the contour paper, faint, behind the first screen */
+.ab::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(720px, 90vh);
+  background: linear-gradient(var(--ab-ink) 40%, transparent);
+  opacity: 0.1;
+  pointer-events: none;
+  -webkit-mask: url("/flight/contour-pattern.webp") center top / 620px auto repeat;
+          mask: url("/flight/contour-pattern.webp") center top / 620px auto repeat;
+}
+
+.ab-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ab-muted);
+}
+.ab-hero { position: relative; padding: clamp(40px, 8vw, 104px) 0 clamp(24px, 4vw, 40px); }
+.ab-title {
+  margin: 14px 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 0.98;
+  font-size: clamp(36px, 6.4vw, 84px);
+  color: var(--ab-ink);
+}
+.ab-title span { display: block; }
+.ab-title em { font-style: normal; box-shadow: inset 0 -0.16em 0 #ff6b1a; }
+
+.ab-copy { position: relative; max-width: 62ch; padding-bottom: clamp(24px, 4vw, 48px); }
+.ab-copy p { margin: 0 0 14px; font-size: 17px; line-height: 1.65; color: var(--ab-muted); }
+.ab-copy p:first-child { color: var(--ab-ink); font-size: clamp(18px, 1.8vw, 21px); line-height: 1.5; }
+
+/* ---------- the route ---------- */
+.ab-stops { position: relative; padding: clamp(24px, 4vw, 48px) 0 clamp(40px, 6vw, 80px); }
+.ab-list { position: relative; list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(56px, 9vw, 120px); }
+.ab-route { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.ab-route-line { fill: none; stroke: #ff6b1a; stroke-width: 2; stroke-linecap: round; }
+.ab-stop { position: relative; }
+.ab-stop figure {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 7vw, 96px);
+}
+.ab-stop:nth-child(odd) .ab-frame { order: 2; }
+.ab-stop:nth-child(odd) .ab-cap { order: 1; text-align: right; justify-self: end; }
+.ab-frame {
+  position: relative;
+  width: min(100%, 360px);
+  justify-self: center;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--ab-line);
+  box-shadow: 0 12px 32px rgba(20, 23, 28, 0.12);
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.6s ease-out;
+}
+.ab-frame img { display: block; width: 100%; height: auto; filter: saturate(0.94) contrast(1.05); transition: filter 0.6s ease-out; }
+.ab-cap { display: grid; gap: 6px; max-width: 34ch; }
+.ab-cap-meta { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; color: var(--ab-muted); }
+.ab-cap strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: clamp(22px, 2.6vw, 34px);
+  line-height: 1.05;
+  color: var(--ab-ink);
+}
+.ab-cap span:last-child { font-size: 16px; line-height: 1.6; color: var(--ab-muted); }
+.ab-stamp {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  padding: 6px 10px;
+  border: 2px solid #ff6b1a;
+  border-radius: 4px;
+  background: rgba(20, 23, 28, 0.78);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ff6b1a;
+  rotate: -6deg;
+}
+
+/* in motion: waiting in black and white, the reached one grows and shows its colours */
+.ab-stops.is-live .ab-frame img { filter: grayscale(1) contrast(1.05); }
+.ab-stops.is-live .ab-stop.is-seen .ab-frame img { filter: grayscale(1) brightness(0.92) contrast(1.05); }
+.ab-stops.is-live .ab-stop.is-active .ab-frame { transform: scale(1.06); box-shadow: 0 18px 40px rgba(20, 23, 28, 0.18); }
+.ab-stops.is-live .ab-stop.is-active .ab-frame img { filter: saturate(0.94) contrast(1.05); }
+.ab-stops.is-live .ab-cap { opacity: 0.45; transition: opacity 0.5s ease-out; }
+.ab-stops.is-live .ab-stop.is-active .ab-cap { opacity: 1; }
+.ab-stops.is-live .ab-stamp { opacity: 0; scale: 1.5; transition: opacity 0.3s ease-out, scale 0.35s cubic-bezier(0.3, 1.4, 0.5, 1); }
+.ab-stops.is-live .ab-stop.is-active .ab-stamp { opacity: 1; scale: 1; transition-delay: 0.4s; }
+
+/* ---------- the shelves, from the store's own categories ---------- */
+.ab-shelves { padding: clamp(32px, 5vw, 64px) 0; border-top: 1px solid var(--ab-line); }
+.ab-h2 {
+  margin: 10px 0 clamp(16px, 2.4vw, 28px);
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: clamp(26px, 3.4vw, 44px);
+  line-height: 1;
+  color: var(--ab-ink);
+}
+.ab-shelf-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ab-shelf {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  min-height: 112px;
+  padding: 18px 20px;
+  border: 1px solid var(--ab-line);
+  border-radius: 6px;
+  background: var(--bg-surface);
+  color: var(--ab-ink);
+  text-decoration: none;
+  transition: border-color 0.2s ease-out, transform 0.2s ease-out;
+}
+.ab-shelf::after {
+  content: "";
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: -1px;
+  height: 2px;
+  background: #ff6b1a;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease-out;
+}
+.ab-shelf:hover { border-color: rgba(20, 23, 28, 0.3); }
+.ab-shelf:hover::after { transform: none; }
+.ab-shelf:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.25); border-color: #ff6b1a; }
+.ab-shelf-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ab-shelf-name { font-family: var(--font-display); font-size: clamp(18px, 1.8vw, 22px); text-transform: uppercase; letter-spacing: 0.02em; }
+.ab-shelf-count { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; color: var(--ab-muted); white-space: nowrap; }
+.ab-shelf-desc { font-size: 15px; line-height: 1.55; color: var(--ab-muted); }
+
+/* ---------- the joke and the sign-off ---------- */
+.ab-aside {
+  margin: 0;
+  padding: clamp(24px, 4vw, 40px) 0;
+  border-top: 1px solid var(--ab-line);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ab-muted);
+}
+.ab-aside em { font-style: normal; font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.06em; }
+.ab-signoff { display: grid; justify-items: center; gap: 18px; padding: clamp(32px, 6vw, 72px) 0 clamp(48px, 8vw, 104px); text-align: center; }
+.ab-wing {
+  width: 64px;
+  height: 40px;
+  background: var(--ab-ink);
+  -webkit-mask: url("/logo/logo.webp") no-repeat center / contain;
+          mask: url("/logo/logo.webp") no-repeat center / contain;
+}
+.ab-signoff p {
+  margin: 0;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: clamp(22px, 2.8vw, 36px);
+  line-height: 1.1;
+  color: var(--ab-ink);
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 760px) {
+  .ab-stop figure { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .ab-stop:nth-child(odd) .ab-frame,
+  .ab-stop:nth-child(odd) .ab-cap { order: 0; }
+  .ab-frame { width: 74%; justify-self: start; }
+  .ab-stop:nth-child(odd) .ab-frame { justify-self: end; }
+  .ab-stop:nth-child(odd) .ab-cap { text-align: right; justify-self: end; }
+  .ab-cap { max-width: 80%; }
+  .ab-shelf-list { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ab-frame,
+  .ab-frame img,
+  .ab-shelf,
+  .ab-shelf::after { transition: none; }
+}
