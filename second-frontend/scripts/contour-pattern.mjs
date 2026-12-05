@@ -118,10 +118,6 @@ function blur(f, rows, cols, rx, ry) {
 /** How much a side still counts at a level `h` past its outermost line at `edge` (in lines): fades out over 2 lines. */
 const beyond = (h, edge) => 1 - smooth((Math.abs(h - edge) - 0.45) / 2);
 
-/** Spacing of the lines next to one end of a column. */
-const endSpacing = (cs, atEnd) =>
-  cs.length > 1 ? (atEnd ? cs[cs.length - 1] - cs[cs.length - 2] : cs[1] - cs[0]) : SPACING;
-
 /** Draws the lines of a level field (rows x cols, as angles) with the drawing's stroke: solid to 1.1px, soft to 2.1px. */
 function draw(re0, im0, rows, cols) {
   // soften the field a little, mostly across columns, where neighbouring columns may count their lines differently
