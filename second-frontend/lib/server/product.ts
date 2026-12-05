@@ -11,7 +11,12 @@ export interface ProductVariantView {
   sku: string;
   stock: number;
   available: boolean;
+  /** what the shopper pays now (after the best discount) */
   price: number;
+  /** before discount; null when no discount lowers the price */
+  listPrice: number | null;
+  /** the hidden variant of a product sold without sizes */
+  defaultVariant: boolean;
 }
 
 export interface ProductImageView {
@@ -23,6 +28,7 @@ export interface ProductDetail {
   id: number;
   slug: string;
   name: string;
+  categoryId: number;
   categoryName: string;
   brand: string;
   description: string | null;
@@ -31,12 +37,15 @@ export interface ProductDetail {
   /** display SKU (variant SKU with the size suffix stripped) */
   sku: string;
   images: ProductImageView[];
+  /** no photo yet: images holds the brand mark */
+  placeholder: boolean;
   variants: ProductVariantView[];
   rating: number | null;
   reviewCount: number;
 }
 
-const FALLBACK_IMAGE = "/design/helmetVenomFront.png";
+// No photo yet: the winged mark stands in (styled light and quiet on the dark frame).
+const FALLBACK_IMAGE = "/logo/logo.webp";
 
 export async function getProductDetail(id: number): Promise<ProductDetail | null> {
   try {
@@ -72,15 +81,19 @@ async function assemble(product: ProductResponse): Promise<ProductDetail> {
 
   const categoryName = cats.find((c) => c.id === product.categoryId)?.name ?? "Gear";
 
-  const variantViews: ProductVariantView[] = variants.map((v) => ({
-    id: v.id,
-    size: v.size,
-    color: v.color,
-    sku: v.sku,
-    stock: v.stockQuantity,
-    available: v.active && v.stockQuantity > 0,
-    price: v.effectivePrice,
-  }));
+  const variantViews: ProductVariantView[] = variants
+    .filter((v) => v.active)
+    .map((v) => ({
+      id: v.id,
+      size: v.size,
+      color: v.color,
+      sku: v.sku,
+      stock: v.stockQuantity,
+      available: v.stockQuantity > 0,
+      price: v.effectivePrice,
+      listPrice: v.listPrice > v.effectivePrice ? v.listPrice : null,
+      defaultVariant: v.defaultVariant,
+    }));
 
   const prices = variantViews.map((v) => v.price).filter((p): p is number => typeof p === "number");
   const price = prices.length ? Math.min(...prices) : product.basePrice;
@@ -88,7 +101,8 @@ async function assemble(product: ProductResponse): Promise<ProductDetail> {
   const imageViews: ProductImageView[] = [...images]
     .sort((a, b) => Number(b.primary) - Number(a.primary) || a.displayOrder - b.displayOrder)
     .map((i) => ({ url: i.url, alt: i.altText || product.name }));
-  if (imageViews.length === 0) imageViews.push({ url: FALLBACK_IMAGE, alt: product.name });
+  const placeholder = imageViews.length === 0;
+  if (placeholder) imageViews.push({ url: FALLBACK_IMAGE, alt: product.name });
 
   const sku = (variantViews[0]?.sku ?? "").replace(/-(XS|S|M|L|XL|XXL|OS)$/i, "");
 
@@ -96,12 +110,14 @@ async function assemble(product: ProductResponse): Promise<ProductDetail> {
     id: product.id,
     slug: product.slug,
     name: product.name,
+    categoryId: product.categoryId,
     categoryName,
     brand: product.brand,
     description: product.description,
     price,
     sku,
     images: imageViews,
+    placeholder,
     variants: variantViews,
     rating: summary?.averageRating ?? null,
     reviewCount: summary?.reviewCount ?? 0,

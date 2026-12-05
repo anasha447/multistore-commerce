@@ -1,71 +1,79 @@
+import Link from "next/link";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { TopBar } from "@/components/layout/TopBar";
 import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { DesktopFooter } from "@/components/layout/DesktopFooter";
-import { Reveal } from "@/components/Reveal";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductInfo } from "@/components/product/ProductInfo";
 import { ProductBuyPanel } from "@/components/product/ProductBuyPanel";
+import { GearTile } from "@/components/gear/GearTile";
 import { getProductDetailBySlug, type ProductDetail } from "@/lib/server/product";
+import { getGearPage, type GearTileData } from "@/lib/server/catalog";
+import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/lib/session/cookies";
+import "@/components/gear/gear.css";
+import "@/components/product/pdp.css";
 
+// The product page, in the dark world: the framed gallery, then who it is, its price and sizes, the buttons, the
+// story from the catalog, and more from the same category. Nothing about the product is written here.
 export const dynamic = "force-dynamic";
 
-const ChevronDown = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m6 9 6 6 6-6" />
-  </svg>
-);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const product = await getProductDetailBySlug(slug).catch(() => null);
+  return { title: product ? `${product.name} — Adventure Dose` : "Adventure Dose" };
+}
 
-/** Shared, brand-generic detail sections (backend has no spec fields; these apply
- *  across products). Product description is shown when present. */
-function DetailSections({ product }: { product: ProductDetail }) {
+function Assurance() {
   return (
-    <>
-      {product.description && (
-        <section className="pdp-section">
-          <div className="pdp-section-head">
-            <h2>The story</h2>
-          </div>
-          <p style={{ fontSize: "14.5px", color: "var(--text-secondary)", lineHeight: 1.6 }}>
-            {product.description}
-          </p>
-        </section>
-      )}
+    <ul className="pdp-assure">
+      <li>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" />
+          <circle cx="7" cy="17.5" r="1.6" />
+          <circle cx="17.5" cy="17.5" r="1.6" />
+        </svg>
+        Free shipping
+      </li>
+      <li>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        30-day returns
+      </li>
+    </ul>
+  );
+}
 
-      <section className="pdp-section">
-        <div className="return-note">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-            <path d="M3 3v5h5" />
-          </svg>
-          Eligible for return or exchange within 30 days of delivery. No questions asked.
-        </div>
-      </section>
+function Story({ product }: { product: ProductDetail }) {
+  if (!product.description) return null;
+  return (
+    <section className="pdp-story">
+      <h2 className="pdp-label">The story</h2>
+      <p>{product.description}</p>
+    </section>
+  );
+}
 
-      <details className="pdp-acc">
-        <summary>
-          Care &amp; maintenance
-          <ChevronDown />
-        </summary>
-        <div className="acc-body">
-          <strong>Shell:</strong> wipe with a damp microfiber cloth — no solvents on painted art.
-          <br />
-          <strong>Liner:</strong> remove and hand-wash cold, air dry.
-          <br />
-          <strong>Visor:</strong> rinse before wiping to avoid micro-scratches.
-        </div>
-      </details>
-      <details className="pdp-acc">
-        <summary>
-          Shipping &amp; returns
-          <ChevronDown />
-        </summary>
-        <div className="acc-body">
-          Free shipping over $99 · dispatched in 1–2 business days · 30-day returns, no questions
-          asked.
-        </div>
-      </details>
-    </>
+function MoreFrom({ product, tiles }: { product: ProductDetail; tiles: GearTileData[] }) {
+  if (tiles.length === 0) return null;
+  return (
+    <section className="pdp-more" aria-labelledby="pdp-more-title">
+      <div className="pdp-more-head">
+        <h2 id="pdp-more-title" className="pdp-more-title">
+          More from <em>{product.categoryName}</em>
+        </h2>
+        <Link className="cg-all" href={`/shop?category=${product.categoryId}`}>
+          See all <span aria-hidden="true">→</span>
+        </Link>
+      </div>
+      <ul className="gt-grid">
+        {tiles.map((t, i) => (
+          <GearTile key={t.id} tile={t} index={i} showPrice />
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -74,38 +82,47 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const product = await getProductDetailBySlug(slug);
   if (!product) notFound();
 
+  const jar = await cookies();
+  const authed = jar.has(ACCESS_COOKIE) || jar.has(REFRESH_COOKIE);
+  const related = await getGearPage({ categoryId: product.categoryId, size: 5 });
+  const more = related.items.filter((t) => t.id !== product.id).slice(0, 4);
+  const returnTo = `/product/${product.slug}`;
+  const basePrice = product.price;
+
   return (
     <>
-      {/* Mobile (< lg): full-width gallery, stacked info, fixed add-to-cart bar */}
+      {/* Mobile (< lg): the gallery full width, the details below, Add to cart fixed at the bottom */}
       <div className="lg:hidden">
-        <div className="shell" data-quickadd="off">
+        <div className="shell pdp-page" data-quickadd="off">
           <TopBar />
-          <ProductGallery images={product.images} />
-          <ProductInfo product={product} />
-          <ProductBuyPanel variants={product.variants} />
-          <DetailSections product={product} />
+          <ProductGallery images={product.images} placeholder={product.placeholder} />
+          <div className="pdp-body">
+            <ProductInfo product={product} />
+            <ProductBuyPanel variants={product.variants} basePrice={basePrice} authed={authed} returnTo={returnTo} />
+            <Assurance />
+            <Story product={product} />
+          </div>
+          <MoreFrom product={product} tiles={more} />
         </div>
       </div>
 
-      {/* Desktop (≥ lg): 2-column — sticky gallery left, details right */}
-      <div className="dk hidden lg:block">
+      {/* Desktop (≥ lg): the gallery on the left, the details beside it staying in view */}
+      <div className="dk hidden lg:block pdp-page">
         <DesktopHeader />
-        <div className="dk-wrap">
-          <div className="pdp-dk">
-            <div className="pdp-dk-gallery">
-              <ProductGallery images={product.images} />
-            </div>
-            <div className="pdp-dk-details">
-              <ProductInfo product={product} />
-              <ProductBuyPanel variants={product.variants} sticky={false} />
-              <DetailSections product={product} />
-            </div>
+        <div className="pdp-dk">
+          <div className="pdp-dk-gallery">
+            <ProductGallery images={product.images} placeholder={product.placeholder} />
+          </div>
+          <div className="pdp-dk-details">
+            <ProductInfo product={product} />
+            <ProductBuyPanel variants={product.variants} basePrice={basePrice} authed={authed} returnTo={returnTo} sticky={false} />
+            <Assurance />
+            <Story product={product} />
           </div>
         </div>
+        <MoreFrom product={product} tiles={more} />
         <DesktopFooter />
       </div>
-
-      <Reveal />
     </>
   );
 }
