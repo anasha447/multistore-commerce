@@ -12,8 +12,7 @@ export function DesktopFooter() {
         <div className="dk-foot-brand">
           <div className="logo-mark" role="img" aria-label="Adventure Dose logo" />
           <p>
-            Gear that&apos;s been there. Helmets, apparel, and wearable art — each piece tied to a
-            story and built to ride.
+            Gear that&apos;s been there. Each piece tied to a story and built to ride.
           </p>
         </div>
         {footerColumns.map((col) => (
