@@ -6,7 +6,8 @@
 // in the Adventure Dose helmet, facing each other. The back of each head stays past the edge (the photos are cut
 // there, about three quarters of the head shows). Once the panel is in place the words arrive letter by letter,
 // each letter flipping up out of its line; a short orange rule opens between the two pairs, and STORY, drawn in
-// outline, fills with orange from left to right.
+// outline, fills with orange from left to right. Before the panel lets go, the heads draw back and the words lift
+// away, so the field alone hands over to the flight log below, which draws the same contour lines.
 // Without JavaScript, or with reduced motion, it is the finished frame: heads in, words shown.
 
 import { useEffect, useRef } from "react";
@@ -86,6 +87,16 @@ export function NoRiskNoStory() {
             onLeaveBack: () => words.reverse(),
           },
         });
+
+        // the hand-off: before the panel lets go, the heads draw back past the edges and the words lift away, so
+        // only the contour field is left; it runs straight on into the flight log's map below
+        gsap
+          .timeline({
+            scrollTrigger: { trigger: root, start: () => `top -${window.innerHeight * 0.45}`, end: "bottom bottom", scrub: 0.8 },
+          })
+          .to(q(".nr-face-left .nr-face-in"), { xPercent: -45, opacity: 0, ease: "power1.in" }, 0)
+          .to(q(".nr-face-right .nr-face-in"), { xPercent: 45, opacity: 0, ease: "power1.in" }, 0)
+          .to(q(".nr-title"), { yPercent: -35, opacity: 0, ease: "power1.in" }, 0.1);
       }, root);
 
       teardown = () => {
@@ -106,10 +117,14 @@ export function NoRiskNoStory() {
       <div className="nr-pin">
         <div className="nr-pattern" aria-hidden="true" />
         <div className="nr-face nr-face-left" aria-hidden="true">
-          <img src={FACES.left.src} width={FACES.left.width} height={FACES.left.height} alt="" decoding="async" />
+          <div className="nr-face-in">
+            <img src={FACES.left.src} width={FACES.left.width} height={FACES.left.height} alt="" decoding="async" />
+          </div>
         </div>
         <div className="nr-face nr-face-right" aria-hidden="true">
-          <img src={FACES.right.src} width={FACES.right.width} height={FACES.right.height} alt="" decoding="async" />
+          <div className="nr-face-in">
+            <img src={FACES.right.src} width={FACES.right.width} height={FACES.right.height} alt="" decoding="async" />
+          </div>
         </div>
         <h2 id="nr-title" className="nr-title" aria-label="No risk, no story">
           <span className="nr-pair nr-pair-1">

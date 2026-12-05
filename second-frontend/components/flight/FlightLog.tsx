@@ -246,7 +246,10 @@ export function FlightLog() {
       const b = ghost.getPointAtLength(Math.min(total, at + 3));
       const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
       const bank = clamp(((b.x - a.x) / len) * 24, -20, 20);
-      glider.style.transform = `translate(${tip.x}px, ${tip.y}px) translate(-${PILOT.x * 100}%, -${PILOT.y * 100}%) rotate(${bank.toFixed(2)}deg)`;
+      // it takes off out of the field: faint and a little small at first, full and flying within the first stretch
+      const takeOff = smooth(0, 0.06, p);
+      glider.style.opacity = String(0.15 + 0.85 * takeOff);
+      glider.style.transform = `translate(${tip.x}px, ${tip.y}px) translate(-${PILOT.x * 100}%, -${PILOT.y * 100}%) rotate(${bank.toFixed(2)}deg) scale(${(0.8 + 0.2 * takeOff).toFixed(3)})`;
 
       // the camera comes down with the glider, then pulls back to the whole route
       const camY = clamp(tip.y - l.hold * H, 0, Math.max(0, l.worldH - H));
@@ -274,7 +277,7 @@ export function FlightLog() {
       }
 
       // the landing: the instruments fade, the route dims, the quote arrives, then the pen signs
-      hud.style.opacity = String(1 - over);
+      hud.style.opacity = String(Math.min(1 - over, takeOff));
       capsBox.style.opacity = String(1 - over);
       const land = smooth(OVERVIEW_END + 0.005, LANDING_IN, p);
       landing.style.opacity = String(land);
