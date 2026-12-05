@@ -87,7 +87,7 @@
   justify-content: space-between;
   gap: 12px;
   margin: 0 0 clamp(14px, 2vw, 22px);
-  scroll-margin-top: 96px;
+  scroll-margin-top: 108px;
 }
 .shop-count { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #9aa7b5; }
 .shop-foot { display: flex; justify-content: center; margin-top: clamp(28px, 3.4vw, 44px); }
