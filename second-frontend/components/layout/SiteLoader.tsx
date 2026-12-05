@@ -1,6 +1,5 @@
-// The start-up screen: a takeoff. The winged helmet beats its wings over the dark field while an orange scan line
-// passes through it and the telemetry climbs ("ALT 0000 M"); when the page is ready the helmet climbs out of frame
-// and the field lifts away like a curtain.
+// The start-up screen: a takeoff. The winged helmet beats its wings over the dark field while the telemetry climbs
+// ("ALT 0000 M"); when the page is ready the helmet climbs out of frame and the field lifts away like a curtain.
 //
 // It is plain server-rendered markup with a small inline script, so it is on screen in the first paint, before
 // React or any bundle arrives, and covers the page until all of these are true:
@@ -67,7 +66,6 @@ export function SiteLoader() {
         <div className="adl-field" aria-hidden="true" />
         <div className="adl-flight">
           <Craft />
-          <span className="adl-scan" aria-hidden="true" />
         </div>
         <div className="adl-telemetry" aria-hidden="true">
           {/* suppressHydrationWarning: the script climbs these before React hydrates; a mismatch here would
