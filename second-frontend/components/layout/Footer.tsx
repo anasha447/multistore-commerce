@@ -4,6 +4,7 @@ const links = [
   { label: "About us", href: "/about" },
   { label: "Contact", href: "/contact" },
   { label: "My orders", href: "/orders" },
+  { label: "Privacy", href: "/privacy" },
 ];
 
 export function Footer() {
