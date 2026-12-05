@@ -121,7 +121,7 @@ export function DiscountModal({
             <option value="FIXED_AMOUNT">Fixed amount</option>
           </select>
         </Field>
-        <Field label={form.type === "PERCENTAGE" ? "Value (%)" : "Value (USD)"} error={errors.value}>
+        <Field label={form.type === "PERCENTAGE" ? "Value (%)" : "Value (₹)"} error={errors.value}>
           <input className="text-input" type="number" step="0.01" min="0" value={form.value} onChange={set("value")} />
         </Field>
       </div>

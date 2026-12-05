@@ -5,6 +5,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import type { WishlistEntry } from "@/lib/server/wishlist";
+import { formatMoney } from "@/lib/utils/money";
 
 /** Wishlist grid with optimistic remove; brand empty-state when nothing is saved. */
 export function WishlistView({ initial }: { initial: WishlistEntry[] }) {
@@ -58,7 +59,7 @@ export function WishlistView({ initial }: { initial: WishlistEntry[] }) {
               <span className="pc-cat">{product.category}</span>
               <h3 className="pc-name">{product.name}</h3>
               <div className="pc-row">
-                <span className="pc-price">${product.price}</span>
+                <span className="pc-price">{formatMoney(product.price)}</span>
               </div>
             </div>
           </article>

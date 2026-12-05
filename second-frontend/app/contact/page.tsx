@@ -18,7 +18,7 @@ const faqs = [
     open: true,
     items: [
       ["Where is my order?", "Open My orders and tap any order — you'll see its live status timeline and tracking number the moment it ships."],
-      ["How long does shipping take?", "Standard is 3–5 business days and free over $99. Express is 1–2 business days for a flat $15."],
+      ["How long does shipping take?", "Shipping is free. Standard delivery takes 3–5 business days."],
       ["Can I cancel an order?", "Yes — any time before it ships, from the order's detail page. Once it's shipped, use return instead."],
     ],
   },
@@ -36,7 +36,6 @@ const faqs = [
     open: false,
     items: [
       ["How do I find my helmet size?", "Measure around your head just above the eyebrows and check the size chart on any helmet page. Between sizes? Go smaller — liners break in."],
-      ["Are the painted helmets street-legal?", "Yes. Every shell is DOT & ECE 22.06 certified first; the art goes on after. Safety before story — always."],
     ],
   },
 ];
