@@ -43,7 +43,9 @@
 .ad-drop.is-live .ad-hero-canvas { opacity: 1; }
 .ad-drop.is-live .ad-hero-still { opacity: 0; }
 
-/* the winged helmet in the brand's light ink (--text-primary on dark): a quiet mark above the face */
+/* the winged helmet in the brand's light ink (--text-primary on dark): a quiet mark above the face. Phones only:
+   they have no header over the hero, while on a computer the header brings the logo when the hero ends. */
+.dk .ad-hero-mark { display: none; }
 .ad-hero-mark {
   position: absolute;
   top: 22px;
@@ -99,30 +101,7 @@
   visibility: hidden;
 }
 
-.ad-hero-chip {
-  position: absolute;
-  right: 40px;
-  bottom: 40px;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: 999px;
-  background: #ff6b1a;
-  color: #3a1500;
-  font-family: var(--font-action);
-  font-weight: 600;
-  font-size: 17px;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: background-color 0.15s ease-out;
-}
 /* on dark, hover goes lighter (brand guidelines, section 2) */
-.ad-hero-chip:hover { background: #ff7e33; }
-.ad-hero-chip:active { translate: 0 1px; }
-.ad-hero-chip:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.25), 0 0 0 1px #ff6b1a; }
 
 /* reduced motion or no WebGL: no pin, two still frames (the face, then the landing) */
 .ad-drop-landed { display: none; }
@@ -148,8 +127,7 @@
 @media (max-width: 760px) {
   .ad-drop { --ad-hero-offset: 69px; }
   .ad-hero-mark { width: 44px; height: 44px; top: 16px; }
-  .ad-hero-chip { right: 16px; bottom: 16px; }
-  .ad-drop-lockup { left: 16px; right: 16px; top: 20px; align-items: center; text-align: center; font-size: 34px; }
+    .ad-drop-lockup { left: 16px; right: 16px; top: 20px; align-items: center; text-align: center; font-size: 34px; }
   .ad-glider-near { left: 5%; top: 31%; width: 30px; }
   .ad-glider-far { left: 15%; top: 22%; width: 20px; }
   /* the first frame matches the scene's phone framing: the portrait larger, wider than the screen (see buildPath) */
