@@ -19,9 +19,8 @@ function PerkSet({ items, ariaHidden = false }: { items: string[]; ariaHidden?: 
   );
 }
 
-/** Drifting ticker (CSS-animated; duplicated set for a seamless loop).
- *  Defaults to the store perks; pass `items` for the desktop news ticker. */
-export function Marquee({ items = perks, label = "Store perks" }: MarqueeProps = {}) {
+/** Drifting ticker (CSS-animated; duplicated set for a seamless loop). Defaults to the brand's creed. */
+export function Marquee({ items = perks, label = "Adventure Dose creed" }: MarqueeProps = {}) {
   return (
     <div className="marquee" aria-label={label}>
       <div className="marquee-track">

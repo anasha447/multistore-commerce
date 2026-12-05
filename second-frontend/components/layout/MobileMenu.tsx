@@ -1,14 +1,14 @@
 "use client";
 
 // The phone's menu: the ☰ button and the drawer it opens from the left. Phones have no bottom tab bar, so the
-// drawer carries everything that bar did (search, wishlist, account) besides the shop's own pages. The drawer is
+// drawer carries everything that bar did (account, orders) besides the shop's own pages. The drawer is
 // rendered into <body> so no sticky or blurred bar around the button can trap its fixed position.
 // Closes on a link, the close button, the dimmed page, Escape, or a change of page.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { createPortal } from "react-dom";
-import { BagIcon, CloseIcon, HeartIcon, HomeIcon, MenuIcon, SearchIcon, UserIcon } from "@/components/ui/icons";
+import { BagIcon, CloseIcon, HomeIcon, MenuIcon, UserIcon } from "@/components/ui/icons";
 
 interface Item {
   label: string;
@@ -19,14 +19,12 @@ interface Item {
 const SHOP: Item[] = [
   { label: "Home", href: "/", Icon: HomeIcon },
   { label: "Shop", href: "/shop", Icon: BagIcon },
-  { label: "Search", href: "/search", Icon: SearchIcon },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
 
 const YOU: Item[] = [
   { label: "Account", href: "/account", Icon: UserIcon },
-  { label: "Wishlist", href: "/wishlist", Icon: HeartIcon },
   { label: "My orders", href: "/orders" },
   { label: "Track an order", href: "/track" },
 ];

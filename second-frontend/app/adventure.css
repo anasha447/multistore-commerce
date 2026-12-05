@@ -384,60 +384,13 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .empty-state h2 { font-family: var(--font-display); text-transform: uppercase; font-size: 22px; font-weight: 400; letter-spacing: .02em; }
 .empty-state p { color: var(--text-secondary); max-width: 30ch; margin: 8px 0 20px; font-size: 15px; }
 
-/* ============ STORY BAND — animated creed ============ */
-.story {
-  position: relative; overflow: hidden;
-  margin: 32px 0 0;
-  background: #14171C; color: #EEF1F4;
-  padding: 46px 20px 50px;
-}
-.story::before {
-  content: ""; position: absolute; right: -40px; top: 50%;
-  width: 300px; height: 300px; transform: translateY(-50%);
-  background: radial-gradient(closest-side, rgba(255,107,26,.20), transparent 70%);
-  pointer-events: none;
-}
-.story .wing {
-  position: absolute; right: 6px; top: 50%;
-  width: 170px; height: calc(100% - 32px);
-  background-color: #EEF1F4; opacity: calc(var(--wing-opacity) * 2.2);
-  -webkit-mask: url("/design/asset-a3230b17.png") no-repeat center / contain;
-          mask: url("/design/asset-a3230b17.png") no-repeat center / contain;
-  transform: translateY(-50%) scaleX(-1);
-  pointer-events: none;
-}
-.story-kicker {
-  position: relative; display: block;
-  font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em;
-  text-transform: uppercase; color: rgba(238,241,244,.55);
-  margin-bottom: 10px;
-}
-.story .hl { position: relative; display: inline-block; }
+/* the wing's float, used by the About hero */
 @media (prefers-reduced-motion: no-preference) {
-  .story::before { animation: story-glow 6s ease-in-out infinite; }
-  .story .wing { animation: wing-float 5.5s ease-in-out infinite; }
-  .story.is-in .hl::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px;
-    background: var(--accent); transform-origin: left;
-    animation: hl-sweep .6s .5s ease-out both;
-  }
   @keyframes wing-float {
     0%, 100% { transform: translateY(-50%) scaleX(-1) rotate(0deg); }
     50%      { transform: translateY(-53%) scaleX(-1) rotate(-4deg); }
   }
-  @keyframes story-glow {
-    0%, 100% { opacity: .45; }
-    50%      { opacity: 1; }
-  }
-  @keyframes hl-sweep {
-    from { transform: scaleX(0); }
-    to   { transform: scaleX(1); }
-  }
 }
-.story h2 { font-family: var(--font-display); text-transform: uppercase; font-size: 25px; font-weight: 400; line-height: 1.18; letter-spacing: .02em; max-width: 14ch; position: relative; }
-.story h2 .hl { color: var(--accent); }
-.story p { position: relative; margin: 10px 0 16px; color: rgba(238,241,244,.78); max-width: 34ch; font-size: 15px; }
-.story a { position: relative; font-weight: 600; font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; }
 
 /* ============ ASSURANCE STRIP ============ */
 .assure { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 16px; background: var(--bg-surface); border-bottom: 1px solid var(--border); }
@@ -621,12 +574,6 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   background: var(--bg-surface); border-top: 1px solid var(--border);
 }
 .sticky-cta .btn-primary { flex: 1; }
-.sticky-cta .save-btn {
-  width: 48px; height: 48px; flex: 0 0 48px;
-  display: grid; place-items: center;
-  border: 1px solid var(--border); border-radius: var(--radius); color: var(--text-primary);
-}
-.sticky-cta .save-btn:active { border-color: var(--accent); color: var(--accent); }
 
 /* ============ SAD MARK (empty cart — wings drooping) ============ */
 .sad-mark { position: relative; width: 230px; height: 150px; margin: 0 auto 10px; }
@@ -1302,41 +1249,6 @@ body { background: var(--bg-page); }
 .dk-grid[data-quickadd="off"] .quick-add { display: none; }
 @media (max-width: 1024px) { .dk-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 680px)  { .dk-grid { grid-template-columns: repeat(2, 1fr); } }
-
-/* ---- Story band (cinematic, full-bleed photo + scrim) ---- */
-.dk-story { position: relative; margin: clamp(56px, 9vh, 110px) 0 0; padding: clamp(76px, 13vh, 150px) 0; overflow: hidden; }
-.dk-story::before { display: none; }
-.dk-story-media {
-  position: absolute; inset: 0; z-index: 0;
-  background: url("/design/hero-face-wide.jpg") center 28% / cover no-repeat;
-  filter: saturate(.92) contrast(1.06) brightness(.6);
-}
-.dk-story-scrim {
-  position: absolute; inset: 0; z-index: 1;
-  background:
-    radial-gradient(120% 100% at 88% 0%, rgba(255,107,26,.16) 0%, rgba(255,107,26,0) 46%),
-    linear-gradient(90deg, rgba(14,17,22,.94) 0%, rgba(14,17,22,.74) 44%, rgba(14,17,22,.28) 100%);
-}
-.dk-story-inner { position: relative; z-index: 2; }
-.dk-story .story-kicker { color: rgba(238,241,244,.6); margin-bottom: 12px; }
-.dk-story h2 {
-  font-family: var(--font-display); text-transform: uppercase; font-weight: 400;
-  font-size: clamp(34px, 5.2vw, 72px); line-height: 1.02; letter-spacing: .015em;
-  max-width: 16ch; color: #EEF1F4;
-}
-.dk-story h2 .hl { color: var(--accent); position: relative; }
-.dk-story.is-in h2 .hl::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 3px;
-  background: var(--accent); transform-origin: left;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .dk-story.is-in h2 .hl::after { animation: hl-sweep .6s .45s ease-out both; }
-}
-.dk-story p {
-  margin: 16px 0 26px; max-width: 48ch;
-  font-size: clamp(16px, 1.4vw, 19px); line-height: 1.6; color: rgba(238,241,244,.86);
-}
-.dk-story .btn { min-width: 200px; }
 
 /* ---- Footer (multi-column, desktop) ---- */
 .dk-footer { background: var(--bg-surface); border-top: 1px solid var(--border); }

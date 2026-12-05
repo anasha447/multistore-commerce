@@ -6,7 +6,6 @@
 // On a phone the buttons are a bar fixed at the bottom (sticky); on a computer they sit in the column.
 import { useId, useState } from "react";
 import { AddToCart } from "./AddToCart";
-import { SaveButton } from "./SaveButton";
 import type { ProductVariantView } from "@/lib/server/product";
 import { formatMoney } from "@/lib/utils/money";
 
@@ -15,15 +14,11 @@ const LOW_STOCK = 5;
 export function ProductBuyPanel({
   variants,
   basePrice,
-  authed,
-  returnTo,
   sticky = true,
 }: {
   variants: ProductVariantView[];
   /** shown when the product has no variant at all */
   basePrice: number;
-  authed: boolean;
-  returnTo: string;
   sticky?: boolean;
 }) {
   const sizeTitle = useId();
@@ -83,7 +78,6 @@ export function ProductBuyPanel({
       </p>
 
       <div className={sticky ? "sticky-cta pdp-cta" : "pdp-cta"}>
-        <SaveButton variantId={selected} authed={authed} returnTo={returnTo} />
         <AddToCart variantId={soldOut ? null : selected} disabled={soldOut || choosable.length === 0} soldOut={soldOut} />
       </div>
     </>

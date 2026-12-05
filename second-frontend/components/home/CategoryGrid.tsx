@@ -69,11 +69,9 @@ export function CategoryGrid({ categories, initial }: { categories: GearCategory
   return (
     <section ref={rootRef} className="cg" aria-labelledby="cg-title" id="gear">
       <header className="cg-head">
-        <p className="cg-kicker">{"// The gear"}</p>
         <h2 id="cg-title" className="cg-title">
-          Field-tested. <em>Then for sale.</em>
+          Our products
         </h2>
-        <p className="cg-line">We wear it before we sell it.</p>
       </header>
 
       <GearTabs
