@@ -8,7 +8,6 @@
 // First paint is the still portrait, so there is never an empty frame. Reduced motion or no WebGL: two still frames,
 // the face and the landing, without the pin.
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { acquireMotion } from "@/components/motion/smoothScroll";
 import type { HeroScene } from "./heroScene";
@@ -186,9 +185,6 @@ export function HeroExperience() {
           <span>the drop</span>
         </p>
         <div className="ad-drop-fade" aria-hidden="true" />
-        <Link href="/shop" className="ad-hero-chip">
-          View gear ↗
-        </Link>
       </div>
       {/* reduced motion or no WebGL: the landing as a second still frame */}
       <div className="ad-drop-landed" aria-hidden="true">

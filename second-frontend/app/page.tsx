@@ -23,9 +23,9 @@ export default async function Home() {
 
   return (
     <>
-      {/* Mobile composition (< lg): 430px shell, the hero from the very top (only a floating menu button), no tab bar */}
+      {/* Mobile composition (< lg): 430px shell, the hero from the very top (only a floating menu button) */}
       <div className="lg:hidden">
-        <Shell tabBar={false} heroTop>
+        <Shell heroTop>
           <HeroExperience />
           <FlightLog />
           <CategoryGrid categories={categories} initial={initial} />
