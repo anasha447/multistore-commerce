@@ -393,9 +393,6 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 }
 
 /* ============ ASSURANCE STRIP ============ */
-.assure { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 16px; background: var(--bg-surface); border-bottom: 1px solid var(--border); }
-.assure div { text-align: center; font-size: 12.5px; line-height: 1.4; color: var(--text-secondary); }
-.assure strong { display: block; color: var(--text-primary); font-weight: 600; font-size: 13px; }
 
 /* ============ FOOTER ============ */
 .footer { padding: 28px 16px 24px; text-align: center; color: var(--text-secondary); font-size: 13px; }
@@ -480,7 +477,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 }
 .marquee-track {
   display: flex; width: max-content;
-  animation: ad-marquee 22s linear infinite;
+  animation: ad-marquee 40s linear infinite;
 }
 .marquee-set { display: flex; align-items: center; gap: 12px; padding-right: 12px; }
 .marquee-set span {
@@ -488,6 +485,14 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   font-size: 13.5px; font-weight: 600; letter-spacing: .1em; white-space: nowrap;
 }
 .marquee-set i { font-style: normal; color: var(--accent); font-family: var(--font-mono); font-size: 11px; }
+/* the coupon: the code as a ticket stub in orange, the offer beside it */
+.marquee-set .marquee-deal { display: inline-flex; align-items: center; gap: 10px; }
+.marquee-set .marquee-deal b {
+  font: inherit; color: #14171c; background: var(--accent);
+  padding: 2px 10px; border-radius: 3px; letter-spacing: .14em;
+  outline: 1px dashed rgba(20, 23, 28, .45); outline-offset: -4px;
+}
+.marquee-set .marquee-deal em { font-style: normal; color: var(--accent); }
 @keyframes ad-marquee {
   from { transform: translateX(-50%); }
   to   { transform: translateX(0); }

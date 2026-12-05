@@ -2,7 +2,7 @@ import { Shell } from "@/components/layout/Shell";
 import { Marquee } from "@/components/layout/Marquee";
 import { HeroExperience } from "@/components/hero/HeroExperience";
 import { FlightLog } from "@/components/flight/FlightLog";
-import { AssuranceStrip } from "@/components/home/AssuranceStrip";
+import { NoRiskNoStory } from "@/components/home/NoRiskNoStory";
 import { Reveal } from "@/components/Reveal";
 import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { DesktopFooter } from "@/components/layout/DesktopFooter";
@@ -24,10 +24,11 @@ export default async function Home() {
       <div className="lg:hidden">
         <Shell heroTop>
           <HeroExperience />
+        <NoRiskNoStory />
+          <NoRiskNoStory />
           <FlightLog />
           <CategoryGrid categories={categories} initial={initial} />
           <Marquee />
-          <AssuranceStrip />
         </Shell>
       </div>
 
@@ -35,6 +36,7 @@ export default async function Home() {
       <div className="dk hidden lg:block">
         <DesktopHeader afterHero />
         <HeroExperience />
+        <NoRiskNoStory />
         <FlightLog />
         <CategoryGrid categories={categories} initial={initial} />
         <Marquee />
