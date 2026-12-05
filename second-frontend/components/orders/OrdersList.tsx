@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { OrderStatus, OrderSummaryResponse } from "@/lib/api";
+import { formatMoney } from "@/lib/utils/money";
 
-const fmt = (n: number) => `$${n.toFixed(2)}`;
+const fmt = formatMoney;
 const pad = (n: number) => `${n < 10 ? "0" : ""}${n}`;
 
 const BADGE: Record<OrderStatus, { cls: string; label: string }> = {

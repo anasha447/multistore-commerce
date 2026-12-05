@@ -8,8 +8,9 @@ import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { DesktopFooter } from "@/components/layout/DesktopFooter";
 import { api, ApiError } from "@/lib/api";
 import type { OrderResponse, OrderStatus } from "@/lib/api";
+import { formatMoneyOrDash } from "@/lib/utils/money";
 
-const fmt = (n: number | null | undefined) => (typeof n === "number" ? `$${n.toFixed(2)}` : "—");
+const fmt = formatMoneyOrDash;
 
 const BADGE: Record<OrderStatus, { cls: string; label: string }> = {
   PENDING: { cls: "st-paid", label: "Pending" },

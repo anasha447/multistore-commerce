@@ -7,10 +7,11 @@ import { api } from "@/lib/api";
 import { MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { useCart, CART_PLACEHOLDER } from "@/components/cart/CartContext";
 import type { CartViewData } from "@/lib/server/cart";
+import { formatMoneyOrDash } from "@/lib/utils/money";
 
 // Null-tolerant: an unavailable line (catalog briefly down, API.md §4.9) comes back
 // with a null price — render a dash rather than crashing on n.toFixed.
-const fmt = (n: number | null | undefined) => (typeof n === "number" ? `$${n.toFixed(2)}` : "—");
+const fmt = formatMoneyOrDash;
 const pad = (n: number) => `${n < 10 ? "0" : ""}${n}`;
 
 function variantLabel(sku: string | null | undefined): string | null {
