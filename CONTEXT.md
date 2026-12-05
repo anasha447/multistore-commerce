@@ -12,6 +12,9 @@ The Next.js app a shopper sees. It belongs to exactly one store. Its server side
 **Product**
 The thing as presented: name, slug, description, base price, category. Holds no stock.
 
+**Category**
+A shelf of the shop that a product belongs to, such as Helmets or Apparel. Staff create, order and hide categories; a storefront shows the store's own categories in staff's order and never invents its own. A category may hold others.
+
 **Variant**
 The thing actually sold and stocked: a size or colour of a product. A product without sizes has exactly one hidden **default variant**. Cart, checkout and stock always use variants.
 
@@ -77,3 +80,7 @@ A permanent record of a staff change: who, when, what, before, after.
 
 **Access policy**
 The one table that says who may call each endpoint.
+
+**Flight log**
+Adventure Dose's record of real flights and rides, in photos, dates and a line each, in the order they happened. Only what really happened: no invented places, heights or stories.
+_Avoid_: expedition log, journal, blog.

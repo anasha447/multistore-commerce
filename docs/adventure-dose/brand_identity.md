@@ -59,6 +59,8 @@ The website must accomplish **five core objectives** simultaneously:
    - **The Gear Locker:** A transparent, non-commercial breakdown of the founder's actual personal setup (motorcycle, paragliding wing, FPV drone build, cameras).
 5. **Build Hype & Demand for Flagship Drops:** Position upcoming helmets and limited releases as high-anticipation events with waitlists and behind-the-scenes development stories.
 
+> **Not planned for now** (owner's decision, 5 December 2026): a separate Expedition Log page, the Gear Locker and a drops page with a waitlist. The home page's **Flight log** carries the stories, and the About page carries who we are. Everything sold is shown from the store's own categories and products, never written into the page.
+
 ---
 
 ## 5. Brand Voice & Tone
@@ -66,7 +68,7 @@ The website must accomplish **five core objectives** simultaneously:
 - **Tone:** Bold, raw, confident, and grounded.
 - **Style:** Concise, punchy, and human. Avoid generic e-commerce clichés (*"Elevate your style," "Shop our curated collection," "Premium quality"*).
 - **Vocabulary:** Lean into real-world sensory and technical language—altitude, asphalt, wind, telemetry, mountain passes, field-tested, launch, chase, drop.
-- **Perspective:** First-person founder voice ("I" / "We") speaking directly to fellow riders, pilots, and adventure seekers.
+- **Perspective:** "We", on every page, speaking directly to fellow riders, pilots, and adventure seekers. Never "I", and never "the founder" in the third person (owner's decision, 5 December 2026).
 
 ---
 
