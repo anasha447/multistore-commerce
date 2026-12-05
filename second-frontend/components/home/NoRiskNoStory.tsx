@@ -53,10 +53,19 @@ export function NoRiskNoStory() {
       const q = gsap.utils.selector(root);
       root.classList.add("is-live");
 
+      // the order differs by layout. Desktop: the heads come in as the panel arrives and the words land between them.
+      // Phone (words above, heads below): the words come first and set the scene, then the heads come in while the
+      // panel holds still. Each layout has its own copy of this section, so the copy knows which one it is in.
+      const phone = !root.closest(".dk");
+      const vh = () => window.innerHeight;
+      const at = phone
+        ? { words: "top 45%", headsFrom: "top top", headsTo: () => `top -${vh() * 0.5}`, outFrom: () => `top -${vh() * 0.7}` }
+        : { words: "top 30%", headsFrom: "top bottom", headsTo: "top top", outFrom: () => `top -${vh() * 0.45}` };
+
       const ctx = gsap.context(() => {
-        // the heads: from beyond the edges to their places while the panel scrolls up and settles, with a little lag
+        // the heads: from beyond the edges to their places, with a little lag
         gsap
-          .timeline({ scrollTrigger: { trigger: root, start: "top bottom", end: "top top", scrub: 1.2 } })
+          .timeline({ scrollTrigger: { trigger: root, start: at.headsFrom, end: at.headsTo, scrub: 1.2 } })
           .fromTo(q(".nr-face-left"), { xPercent: -62 }, { xPercent: 0, ease: "power2.out" }, 0)
           .fromTo(q(".nr-face-right"), { xPercent: 62 }, { xPercent: 0, ease: "power2.out" }, 0);
 
@@ -82,7 +91,7 @@ export function NoRiskNoStory() {
         gsap.timeline({
           scrollTrigger: {
             trigger: root,
-            start: "top 30%",
+            start: at.words,
             onEnter: () => words.play(),
             onLeaveBack: () => words.reverse(),
           },
@@ -92,7 +101,7 @@ export function NoRiskNoStory() {
         // only the contour field is left; it runs straight on into the flight log's map below
         gsap
           .timeline({
-            scrollTrigger: { trigger: root, start: () => `top -${window.innerHeight * 0.45}`, end: "bottom bottom", scrub: 0.8 },
+            scrollTrigger: { trigger: root, start: at.outFrom, end: "bottom bottom", scrub: 0.8 },
           })
           .to(q(".nr-face-left .nr-face-in"), { xPercent: -45, opacity: 0, ease: "power1.in" }, 0)
           .to(q(".nr-face-right .nr-face-in"), { xPercent: 45, opacity: 0, ease: "power1.in" }, 0)
