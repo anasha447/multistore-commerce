@@ -2,6 +2,7 @@
    The track is two screens tall; the panel holds still for the second. */
 .nr {
   position: relative;
+  z-index: 2; /* over the flight log, which slides in underneath it (below) */
   height: 200svh;
   background: #14171c;
   color: #eef1f4;
@@ -91,6 +92,14 @@
   color: #ff6b1a;
   text-shadow: 0 6px 30px rgba(20, 23, 28, 0.7);
 }
+
+/* one background for both: when both are animated, the flight log lies under this whole section (its stage, with
+   the contour field, is the only background) and this panel is see-through, carrying just the heads and the words.
+   The flight log is made one screen taller for it, so its flight still has its full length after the hold. */
+.nr.is-live + .fl.is-live { margin-top: -200svh; height: calc(760svh + 100svh); }
+.nr.is-live:has(+ .fl.is-live),
+.nr.is-live:has(+ .fl.is-live) .nr-pin { background: none; }
+.nr.is-live:has(+ .fl.is-live) .nr-pattern { display: none; }
 
 /* a phone: the faces smaller and lower, the words above them */
 @media (max-width: 1023px) {
