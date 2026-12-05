@@ -24,6 +24,8 @@ export default async function AccountPage() {
     getCurrentUser(),
     serverGet<Page<AddressResponse>>("/api/users/me/addresses"),
   ]);
+  // staff have no customer page here: their profile is in the console (/admin/account)
+  if (user && (user.roles.includes("ADMIN") || user.roles.includes("MANAGER"))) redirect("/admin");
   const name = user ? `${user.firstName} ${user.lastName}`.trim() : "Rider";
   const addrCount = addresses?.page.totalElements ?? 0;
 
