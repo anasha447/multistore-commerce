@@ -1,4 +1,3 @@
-/* eslint-disable @next/next/no-img-element */
 "use client";
 
 // The gear on the home page, right after the flight log: the store's own categories as tabs and their products as
@@ -12,22 +11,10 @@ import { loadHomeGearPage } from "@/lib/server/gearActions";
 import { GearTile } from "@/components/gear/GearTile";
 import { GearTabs } from "@/components/gear/GearTabs";
 import { GearPager } from "@/components/gear/GearPager";
+import { ComingSoon } from "@/components/gear/ComingSoon";
 import "@/components/gear/gear.css";
 
 const pageKey = (categoryId: number, page: number) => `${categoryId}:${page}`;
-
-function ComingSoon({ category }: { category: GearCategory }) {
-  return (
-    <div className="gsoon">
-      <img className="gsoon-mark" src="/logo/logo.webp" alt="" aria-hidden="true" />
-      <p className="gsoon-meta">{category.name}</p>
-      <h3 className="gsoon-title">
-        Coming <em>soon.</em>
-      </h3>
-      <p className="gsoon-line">We&apos;re still testing these. They land here first.</p>
-    </div>
-  );
-}
 
 export function CategoryGrid({ categories, initial }: { categories: GearCategory[]; initial: GearPage | null }) {
   const first = categories[0];
@@ -103,7 +90,7 @@ export function CategoryGrid({ categories, initial }: { categories: GearCategory
 
       <div id="cg-panel" role="tabpanel" className={`cg-panel${pending ? " is-busy" : ""}`} aria-busy={pending}>
         {empty ? (
-          <ComingSoon category={active} />
+          <ComingSoon name={active.name} />
         ) : (
           <ul className="gt-grid" key={pageKey(active.id, page.page)}>
             {page.items.map((t, i) => (

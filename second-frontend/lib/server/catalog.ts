@@ -6,62 +6,9 @@
 import { api } from "@/lib/api";
 import type { CategoryResponse, ProductResponse } from "@/lib/api";
 import type { ProductCardData } from "@/components/product/ProductCard";
-import type { CategoryTile } from "@/lib/stubs/home";
 
 // Fallback image when a product has no images yet in the catalog: the winged-helmet mark.
 const PLACEHOLDER_IMAGE = "/logo/logo.webp";
-
-/** Top-level categories with a live product count, mapped to the nav tiles/tabs. */
-export async function getStorefrontCategories(): Promise<CategoryTile[]> {
-  try {
-    const cats = await api.categories.list();
-    const tiles = await Promise.all(
-      cats.map(async (c): Promise<CategoryTile> => {
-        let count = 0;
-        try {
-          count = (await api.products.list({ categoryId: c.id, size: 1 })).page.totalElements;
-        } catch {
-          // count is best-effort; leave 0 if the products call fails
-        }
-        return { name: c.name, count, href: `/shop?category=${c.id}` };
-      }),
-    );
-    return tiles;
-  } catch {
-    return [];
-  }
-}
-
-/** Newest products assembled into product cards (name, price, primary image, category). */
-export async function getFeaturedProducts(limit = 8): Promise<ProductCardData[]> {
-  try {
-    const [page, cats] = await Promise.all([
-      api.products.list({ size: limit }),
-      api.categories.list().catch(() => [] as CategoryResponse[]),
-    ]);
-    const nameById = new Map(cats.map((c) => [c.id, c.name]));
-    return await Promise.all(
-      page.content.map((p) => toProductCard(p, nameById.get(p.categoryId))),
-    );
-  } catch {
-    return [];
-  }
-}
-
-export interface CategoryNavItem {
-  id: number;
-  name: string;
-}
-
-/** Lightweight category nav (id + name) for the shop tabs. */
-export async function getCategoryNav(): Promise<CategoryNavItem[]> {
-  try {
-    const cats = await api.categories.list();
-    return cats.map((c) => ({ id: c.id, name: c.name }));
-  } catch {
-    return [];
-  }
-}
 
 /** A page of products as cards, optionally filtered by category. */
 export async function getProductsPage(
