@@ -7,7 +7,8 @@
 // there, about three quarters of the head shows). Once the panel is in place the words arrive letter by letter,
 // each letter flipping up out of its line; a short orange rule opens between the two pairs, and STORY, drawn in
 // outline, fills with orange from left to right. Before the panel lets go, the heads draw back and the words lift
-// away, so the field alone hands over to the flight log below, which draws the same contour lines.
+// away. The flight log lies under this whole section, so its contour field is the one background of both; as the
+// heads and words clear, its glider appears waiting in the middle of the screen and the next scroll starts the flight.
 // Without JavaScript, or with reduced motion, it is the finished frame: heads in, words shown.
 
 import { useEffect, useRef } from "react";
@@ -49,7 +50,7 @@ export function NoRiskNoStory() {
         release();
         return;
       }
-      const { gsap } = motion;
+      const { gsap, ScrollTrigger } = motion;
       const q = gsap.utils.selector(root);
       root.classList.add("is-live");
 
@@ -61,6 +62,13 @@ export function NoRiskNoStory() {
       const at = phone
         ? { words: "top 45%", headsFrom: "top top", headsTo: () => `top -${vh() * 0.5}`, outFrom: () => `top -${vh() * 0.7}` }
         : { words: "top 30%", headsFrom: "top bottom", headsTo: "top top", outFrom: () => `top -${vh() * 0.45}` };
+
+      // the flight log lies under this section (no-risk.css) and starts flying as the hold ends; its map (route,
+      // photos, glider) stays hidden while the heads and words are here, and fades in as they clear
+      const fl = root.nextElementSibling;
+      const flStage = fl?.querySelector<HTMLElement>(".fl-stage");
+      const flWorld = fl?.querySelector<HTMLElement>(".fl-world");
+      const flightAt = () => (flStage ? parseFloat(getComputedStyle(flStage).top) || 0 : 0);
 
       const ctx = gsap.context(() => {
         // the heads: from beyond the edges to their places, with a little lag
@@ -99,14 +107,18 @@ export function NoRiskNoStory() {
 
         // the hand-off: before the panel lets go, the heads draw back past the edges and the words lift away, so
         // only the contour field is left; it runs straight on into the flight log's map below
-        gsap
-          .timeline({
-            scrollTrigger: { trigger: root, start: at.outFrom, end: "bottom bottom", scrub: 0.8 },
-          })
+        const exit = gsap.timeline({
+          scrollTrigger: { trigger: root, start: at.outFrom, end: () => `bottom bottom+=${flightAt()}`, scrub: 0.6, invalidateOnRefresh: true },
+        });
+        exit
           .to(q(".nr-face-left .nr-face-in"), { xPercent: -45, opacity: 0, ease: "power1.in" }, 0)
           .to(q(".nr-face-right .nr-face-in"), { xPercent: 45, opacity: 0, ease: "power1.in" }, 0)
           .to(q(".nr-title"), { yPercent: -35, opacity: 0, ease: "power1.in" }, 0.1);
+        // then the glider (and the first photo below it) appear on the same field, waiting in the middle
+        if (flWorld) exit.fromTo(flWorld, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "power1.out" }, 0.5);
       }, root);
+      // going live lays the flight log under this section (no-risk.css): every scroll position after it moves
+      ScrollTrigger.refresh();
 
       teardown = () => {
         ctx.revert();
