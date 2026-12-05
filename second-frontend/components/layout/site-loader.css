@@ -36,7 +36,7 @@ html:has(#site-loader:not(.is-done)) { overflow: hidden; }
   position: absolute;
   inset: 0;
   opacity: 0.09;
-  background: url("/flight/contour-pattern.webp") center 0 / 720px auto repeat;
+  background: url("/flight/contour-pattern.webp") center 0 / 2880px auto repeat;
   animation: adl-climb 9s linear infinite;
 }
 
