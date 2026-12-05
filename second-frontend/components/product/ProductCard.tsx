@@ -3,6 +3,7 @@
 // working verbatim against pre-optimized static assets.
 import Link from "next/link";
 import { PlusIcon } from "@/components/ui/icons";
+import { formatMoney } from "@/lib/utils/money";
 
 export interface ProductCardData {
   name: string;
@@ -33,7 +34,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         <span className="pc-cat">{category}</span>
         <h3 className="pc-name">{name}</h3>
         <div className="pc-row">
-          <span className="pc-price">${price}</span>
+          <span className="pc-price">{formatMoney(price)}</span>
           <button className="quick-add" type="button" aria-label={`Add ${name} to cart`}>
             <PlusIcon />
           </button>

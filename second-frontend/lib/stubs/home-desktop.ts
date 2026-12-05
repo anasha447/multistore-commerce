@@ -2,11 +2,9 @@
 // they come from the catalog (lib/server/catalog.ts).
 
 export const newsTicker = [
-  "New drop — Venom Atlas now shipping",
-  "Free shipping over $99",
-  "Winged Classic — 1 of 1, back in stock",
+  "Free shipping",
   "30-day returns",
-  "DOT & ECE certified shells",
+  "We wear it before we sell it",
   "Every piece has a story",
 ];
 
