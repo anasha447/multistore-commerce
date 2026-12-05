@@ -1,117 +1,60 @@
 "use client";
 
-import { Suspense, useState } from "react";
+// Track an order without an account: the order number and the email it was placed with. The answer shows where the
+// order is, its lines and its total, the same way the order page shows them (no address: that stays in the account).
+import { Suspense, useId, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { TopBar } from "@/components/layout/TopBar";
+import { Shell } from "@/components/layout/Shell";
 import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { DesktopFooter } from "@/components/layout/DesktopFooter";
+import { OrderLines, OrderTotals, ServiceHead, StatusBadge, StatusSteps, formatOrderDate } from "@/components/service/OrderParts";
 import { api, ApiError } from "@/lib/api";
-import type { OrderResponse, OrderStatus } from "@/lib/api";
-import { formatMoneyOrDash } from "@/lib/utils/money";
+import type { OrderResponse } from "@/lib/api";
+import "@/components/service/service.css";
 
-const fmt = formatMoneyOrDash;
-
-const BADGE: Record<OrderStatus, { cls: string; label: string }> = {
-  PENDING: { cls: "st-paid", label: "Pending" },
-  PAID: { cls: "st-paid", label: "Paid" },
-  SHIPPED: { cls: "st-shipped", label: "Shipped" },
-  DELIVERED: { cls: "st-delivered", label: "Delivered" },
-  CANCELLED: { cls: "st-cancelled", label: "Cancelled" },
-};
-const RANK: Record<OrderStatus, number> = { PENDING: 0, PAID: 1, SHIPPED: 2, DELIVERED: 3, CANCELLED: -1 };
-
-const Check = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M20 6 9 17l-5-5" />
-  </svg>
-);
-
-function Timeline({ status }: { status: OrderStatus }) {
-  if (status === "CANCELLED") {
-    return (
-      <div>
-        <div className="tl-step is-done"><span className="tl-dot"><Check /></span><div className="tl-body"><span className="tl-label">Order placed</span></div></div>
-        <div className="tl-step is-now is-fail"><span className="tl-dot" /><div className="tl-body"><span className="tl-label">Order cancelled</span></div></div>
-      </div>
-    );
-  }
-  const r = RANK[status];
-  const steps = [
-    { label: "Order placed", rank: 0 },
-    { label: "Payment confirmed", rank: 1 },
-    { label: "Shipped", rank: 2 },
-    { label: "Delivered", rank: 3 },
-  ];
+function Result({ order }: { order: OrderResponse }) {
   return (
-    <div>
-      {steps.map((s) => {
-        const done = r >= s.rank;
-        const now = r === s.rank;
-        return (
-          <div key={s.label} className={`tl-step${done ? " is-done" : ""}${now ? " is-now" : ""}`}>
-            <span className="tl-dot">{done ? <Check /> : null}</span>
-            <div className="tl-body"><span className="tl-label">{s.label}</span></div>
+    <div className="sv-grid" style={{ marginTop: 24 }} aria-live="polite">
+      <div>
+        <section className="sv-card" aria-label="Where it is">
+          <div className="sv-order-top" style={{ marginTop: 0, marginBottom: 20 }}>
+            <span className="sv-order-no">{order.orderNumber}</span>
+            <StatusBadge status={order.status} />
+            <span className="sv-order-no">Placed {formatOrderDate(order.createdAt, true)}</span>
           </div>
-        );
-      })}
+          <StatusSteps status={order.status} />
+          {order.trackingNumber ? (
+            <div className="sv-track-no">
+              <div>
+                <small>Carrier tracking number</small>
+                <b>{order.trackingNumber}</b>
+              </div>
+            </div>
+          ) : (
+            order.status !== "CANCELLED" && <p className="sv-note">{"// The tracking number appears here once it ships"}</p>
+          )}
+        </section>
+        <section className="sv-card" aria-label="Items">
+          <h2 className="sv-h2">Items</h2>
+          <OrderLines items={order.items} />
+        </section>
+      </div>
+      <div className="sv-aside">
+        <section className="sv-card" aria-label="Total">
+          <h2 className="sv-h2">Total</h2>
+          <OrderTotals order={order} />
+        </section>
+        <p className="sv-help">
+          Something not right? <Link href="/contact">Message us</Link> with this order number.
+        </p>
+      </div>
     </div>
   );
 }
 
-function OrderResult({ order }: { order: OrderResponse }) {
-  const badge = BADGE[order.status];
-  return (
-    <>
-      <div className="od-head">
-        <div className="top">
-          <span className="od-no">{order.orderNumber}</span>
-          <span className={`st-badge ${badge.cls}`}>{badge.label}</span>
-        </div>
-      </div>
-
-      <section className="od-section" aria-label="Order status">
-        <h2>Status</h2>
-        <Timeline status={order.status} />
-        {order.trackingNumber ? (
-          <div className="od-tracking">
-            <div>
-              <small>Carrier tracking number</small>
-              <br />
-              <span className="trk">{order.trackingNumber}</span>
-            </div>
-          </div>
-        ) : (
-          <p className="snapshot-note">{"// A carrier tracking number appears here once your order ships."}</p>
-        )}
-      </section>
-
-      <section className="od-section" aria-label="Items">
-        <h2>Items</h2>
-        {order.items.map((item) => (
-          <div className="od-item" key={item.id}>
-            <div className="info">
-              <span className="nm">{item.productName}</span>
-              <span className="vr">Qty {item.quantity}</span>
-              <span className="sk">{item.sku}</span>
-            </div>
-            <span className="pr">{fmt(item.lineTotal)}</span>
-          </div>
-        ))}
-      </section>
-
-      <section className="od-section" aria-label="Order total">
-        <h2>Total</h2>
-        <div className="summary-row total">
-          <span>Total</span>
-          <span className="amount">{fmt(order.total)}</span>
-        </div>
-      </section>
-    </>
-  );
-}
-
-function TrackInner() {
+function Track() {
+  const id = useId();
   const params = useSearchParams();
   const [number, setNumber] = useState(params.get("number") ?? "");
   const [email, setEmail] = useState("");
@@ -123,18 +66,15 @@ function TrackInner() {
     e.preventDefault();
     setError(null);
     setOrder(null);
-    if (!number.trim() || !email.trim()) {
-      setError("Enter both your order number and the email you used.");
-      return;
-    }
+    if (!number.trim() || !email.trim()) return setError("Enter both your order number and the email you ordered with.");
     setLoading(true);
     try {
       setOrder(await api.orders.track(number.trim(), email.trim()));
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 404
-          ? "No order matches that number and email. Double-check both and try again."
-          : "Couldn't look that up right now — please try again.",
+          ? "No order matches that number and email. Check both and try again."
+          : "Couldn't look that up right now. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -142,51 +82,65 @@ function TrackInner() {
   };
 
   return (
-    <>
-      <div className="od-head">
-        <h1 style={{ fontFamily: "var(--font-display)", textTransform: "uppercase", letterSpacing: ".02em" }}>
-          Track your order
-        </h1>
-        <span className="od-date">Enter your order number and email — no account needed.</span>
-      </div>
+    <div className="sv">
+      <ServiceHead kicker="Track an order" title="Where's my gear?" lede="Your order number is in the confirmation email. No account needed." />
 
-      <form className="auth-form" onSubmit={submit} style={{ marginBottom: 24 }}>
-        <input className="text-input mono-input" placeholder="Order number (e.g. AD-…)" value={number} onChange={(e) => setNumber(e.target.value)} autoComplete="off" />
-        <input className="text-input" type="email" placeholder="Email used at checkout" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-        {error && <p className="auth-error" role="alert">{error}</p>}
-        <button className="btn btn-primary btn-block" type="submit" disabled={loading}>
-          {loading ? "Looking…" : "Track order"}
-        </button>
-      </form>
+      <section className="sv-card" aria-label="Find your order">
+        <form className="sv-form" onSubmit={submit} noValidate>
+          <div className="sv-form-row">
+            <label className="sv-field" htmlFor={`${id}-number`}>
+              <span>Order number</span>
+              <input
+                id={`${id}-number`}
+                className="mono"
+                value={number}
+                onChange={(e) => setNumber(e.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={40}
+              />
+            </label>
+            <label className="sv-field" htmlFor={`${id}-email`}>
+              <span>Email you ordered with</span>
+              <input id={`${id}-email`} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={254} />
+            </label>
+          </div>
+          {error && (
+            <p className="sv-error" role="alert">
+              {error}
+            </p>
+          )}
+          <div>
+            <button className="btn btn-primary" type="submit" disabled={loading} style={{ minWidth: 180 }}>
+              {loading ? "Looking…" : "Track order"}
+            </button>
+          </div>
+        </form>
+      </section>
 
-      {order && <OrderResult order={order} />}
+      {order && <Result order={order} />}
 
-      <p className="od-help">
-        Have an account? <Link href="/orders">See all your orders</Link>
+      <p className="sv-help">
+        Have an account? <Link href="/orders">See all your orders</Link>.
       </p>
-    </>
+    </div>
   );
 }
 
 export default function TrackPage() {
   const inner = (
-    <Suspense fallback={<p style={{ padding: 40, color: "var(--text-secondary)" }}>Loading…</p>}>
-      <TrackInner />
+    <Suspense fallback={<div className="sv" aria-busy="true" />}>
+      <Track />
     </Suspense>
   );
   return (
     <>
       <div className="lg:hidden">
-        <div className="shell" data-quickadd="off">
-          <TopBar />
-          {inner}
-        </div>
+        <Shell>{inner}</Shell>
       </div>
       <div className="dk hidden lg:block">
         <DesktopHeader />
-        <div className="dk-wrap" style={{ maxWidth: 720 }}>
-          {inner}
-        </div>
+        {inner}
         <DesktopFooter />
       </div>
     </>

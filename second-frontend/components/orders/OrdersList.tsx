@@ -1,31 +1,15 @@
 "use client";
 
+// My orders: every order the account placed, newest first, filtered by where it stands.
 import { useState } from "react";
 import Link from "next/link";
 import type { OrderStatus, OrderSummaryResponse } from "@/lib/api";
 import { formatMoney } from "@/lib/utils/money";
-
-const fmt = formatMoney;
-const pad = (n: number) => `${n < 10 ? "0" : ""}${n}`;
-
-const BADGE: Record<OrderStatus, { cls: string; label: string }> = {
-  PENDING: { cls: "st-paid", label: "Pending" },
-  PAID: { cls: "st-paid", label: "Paid" },
-  SHIPPED: { cls: "st-shipped", label: "Shipped" },
-  DELIVERED: { cls: "st-delivered", label: "Delivered" },
-  CANCELLED: { cls: "st-cancelled", label: "Cancelled" },
-};
-
-function formatDate(iso: string): string {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime())
-    ? ""
-    : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-}
+import { ServiceHead, StatusBadge, formatOrderDate } from "@/components/service/OrderParts";
 
 const FILTERS = [
   { key: "all", label: "All" },
-  { key: "active", label: "Active" },
+  { key: "active", label: "On the way" },
   { key: "DELIVERED", label: "Delivered" },
   { key: "CANCELLED", label: "Cancelled" },
 ] as const;
@@ -34,72 +18,74 @@ type FilterKey = (typeof FILTERS)[number]["key"];
 
 const ACTIVE: OrderStatus[] = ["PENDING", "PAID", "SHIPPED"];
 
+const matches = (o: OrderSummaryResponse, f: FilterKey) =>
+  f === "all" ? true : f === "active" ? ACTIVE.includes(o.status) : o.status === f;
+
 export function OrdersList({ orders }: { orders: OrderSummaryResponse[] }) {
   const [filter, setFilter] = useState<FilterKey>("all");
-
-  const visible = orders.filter((o) => {
-    if (filter === "all") return true;
-    if (filter === "active") return ACTIVE.includes(o.status);
-    return o.status === filter;
-  });
+  const visible = orders.filter((o) => matches(o, filter));
 
   return (
-    <>
-      <div className="orders-title">
-        <h1>My orders</h1>
-        <span className="meta">
-          {"// "}
-          {pad(visible.length)} order{visible.length === 1 ? "" : "s"}
-        </span>
-      </div>
+    <div className="sv sv-narrow">
+      <ServiceHead
+        kicker="Your account"
+        title="My orders"
+        lede={orders.length > 0 ? `${orders.length} order${orders.length === 1 ? "" : "s"}, newest first.` : undefined}
+      />
 
-      <div className="filter-chips" role="group" aria-label="Filter orders by status">
-        {FILTERS.map((f) => (
-          <button
-            key={f.key}
-            type="button"
-            className={`f-chip${filter === f.key ? " is-active" : ""}`}
-            aria-pressed={filter === f.key}
-            onClick={() => setFilter(f.key)}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
+      {orders.length === 0 ? (
+        <div className="sv-empty">
+          <span className="sv-empty-mark" aria-hidden="true" />
+          <h2>No orders yet</h2>
+          <p>When you order something, it shows up here with where it is.</p>
+          <Link className="btn btn-primary" href="/shop">
+            Shop the gear
+          </Link>
+        </div>
+      ) : (
+        <>
+          <div className="sv-tabs" role="group" aria-label="Filter orders">
+            {FILTERS.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                className={`sv-tab${filter === f.key ? " is-active" : ""}`}
+                aria-pressed={filter === f.key}
+                onClick={() => setFilter(f.key)}
+              >
+                {f.label}
+                <b>{orders.filter((o) => matches(o, f.key)).length}</b>
+              </button>
+            ))}
+          </div>
 
-      <section aria-label="Orders">
-        {visible.length === 0 ? (
-          <p className="empty-note">
-            {orders.length === 0 ? "No orders yet." : "No orders match this filter."}
-          </p>
-        ) : (
-          visible.map((o) => {
-            const badge = BADGE[o.status];
-            return (
-              <Link className="order-card" href={`/orders/${o.orderNumber}`} key={o.id}>
-                <div className="oc-head">
-                  <span className="oc-no">{o.orderNumber}</span>
-                  <span className={`st-badge ${badge.cls}`}>{badge.label}</span>
-                </div>
-                <div className="oc-body">
-                  <div className="oc-info">
-                    <span className="oc-title">Placed {formatDate(o.createdAt)}</span>
-                    <span className="oc-sub">
-                      Payment {o.paymentStatus.toLowerCase()} · Shipping {o.shippingStatus.toLowerCase()}
-                    </span>
-                    <span className="oc-total">{fmt(o.total)}</span>
-                  </div>
-                  <svg className="oc-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="m9 6 6 6-6 6" />
-                  </svg>
-                </div>
-              </Link>
-            );
-          })
-        )}
-      </section>
+          {visible.length === 0 ? (
+            <div className="sv-empty">
+              <p>No orders here.</p>
+            </div>
+          ) : (
+            <ul className="sv-orders" aria-label="Orders">
+              {visible.map((o) => (
+                <li key={o.id}>
+                  <Link className="sv-order" href={`/orders/${o.orderNumber}`} aria-label={`Order ${o.orderNumber}`}>
+                    <span className="sv-order-id">{o.orderNumber}</span>
+                    <span className="sv-order-date">Placed {formatOrderDate(o.createdAt)}</span>
+                    <StatusBadge status={o.status} />
+                    <span className="sv-order-total">{formatMoney(o.total)}</span>
+                    <svg className="sv-order-go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m9 6 6 6-6 6" />
+                    </svg>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
 
-      {orders.length > 0 && <p className="orders-foot">{"// End of order history"}</p>}
-    </>
+      <p className="sv-help">
+        Ordered as a guest? <Link href="/track">Track an order</Link> with its number and email.
+      </p>
+    </div>
   );
 }

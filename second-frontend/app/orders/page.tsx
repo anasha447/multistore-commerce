@@ -5,8 +5,10 @@ import { DesktopFooter } from "@/components/layout/DesktopFooter";
 import { OrdersList } from "@/components/orders/OrdersList";
 import { getAccessToken, serverGet } from "@/lib/server/session";
 import type { OrderSummaryResponse, Page } from "@/lib/api";
+import "@/components/service/service.css";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "My orders — Adventure Dose" };
 
 export default async function OrdersPage() {
   const token = await getAccessToken();
@@ -18,15 +20,13 @@ export default async function OrdersPage() {
   return (
     <>
       <div className="lg:hidden">
-        <Shell footer={false}>
+        <Shell>
           <OrdersList orders={orders} />
         </Shell>
       </div>
       <div className="dk hidden lg:block">
         <DesktopHeader />
-        <div className="dk-wrap" style={{ maxWidth: 760 }}>
-          <OrdersList orders={orders} />
-        </div>
+        <OrdersList orders={orders} />
         <DesktopFooter />
       </div>
     </>
