@@ -11,7 +11,7 @@
   color: var(--fl-light);
   padding: 72px 20px 88px;
 }
-.dk .fl { --fl-top: 73px; padding-inline: clamp(20px, 5vw, 64px); }
+.dk .fl { --fl-top: 83px; padding-inline: clamp(20px, 5vw, 64px); }
 
 /* ---------- shared type ---------- */
 .fl-hud,
@@ -104,9 +104,10 @@
   position: absolute;
   inset: 0;
   opacity: 0.07;
-  background: url("/flight/contour-pattern.webp") center 0 / 400% auto repeat-y;
+  background: url("/flight/contour-pattern.webp") center 0 / 2880px auto repeat;
   pointer-events: none;
 }
+.fl.is-live :is(.fl-route, .fl-stops) { opacity: var(--fl-reveal, 1); }
 .fl-route { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .fl-route path { fill: none; stroke-linecap: round; }
 .fl-route-ghost { stroke: rgba(238, 241, 244, 0.22); stroke-width: 1.5; stroke-dasharray: 2 9; }
@@ -153,7 +154,11 @@
   white-space: nowrap;
 }
 
+/* --fl-arrive and --fl-reveal (0..1) let the section before bring the glider down from above the screen and then
+   show the photos and route; on their own they stay at 1 (everything there) */
 .fl-glider {
+  translate: 0 calc((1 - var(--fl-arrive, 1)) * -70vh);
+  opacity: var(--fl-arrive, 1);
   position: absolute;
   left: 0;
   top: 0;
