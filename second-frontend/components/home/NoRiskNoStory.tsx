@@ -2,16 +2,36 @@
 "use client";
 
 // Chapter between the hero and the flight log: "NO RISK / NO STORY". The panel holds still for a screen while two
-// faces come in from the sides of the screen, the back of each head staying past the edge (about three quarters of
-// the head shows). The faces follow the scroll with a little lag; the two lines rise out of a mask once the panel
-// is in place, and an orange stroke is drawn under STORY.
-// Without JavaScript, or with reduced motion, it is the finished frame: faces in, words shown.
+// heads come in from the sides of the screen as the page scrolls: on the left the founder bare-headed, on the right
+// in the Adventure Dose helmet, facing each other. The back of each head stays past the edge (the photos are cut
+// there, about three quarters of the head shows). Once the panel is in place the words arrive letter by letter,
+// each letter flipping up out of its line; a short orange rule opens between the two pairs, and STORY, drawn in
+// outline, fills with orange from left to right.
+// Without JavaScript, or with reduced motion, it is the finished frame: heads in, words shown.
 
 import { useEffect, useRef } from "react";
 import { acquireMotion } from "@/components/motion/smoothScroll";
 import "./no-risk.css";
 
-const FACES = { left: "/home/face-left.webp", right: "/home/face-right.webp" };
+// cut out of public/assets/lef-side.webp and right-side.webp, each cut through the head a quarter of the way in from
+// its back, so the picture's outer edge (set on the screen's edge) hides the back of the head
+const FACES = {
+  left: { src: "/home/face-left.webp", width: 559, height: 1259 },
+  right: { src: "/home/face-right.webp", width: 671, height: 1259 },
+};
+
+/** One word, a span per letter so the letters can move on their own. */
+function Word({ text }: { text: string }) {
+  return (
+    <span className="nr-word" aria-hidden="true">
+      {[...text].map((ch, i) => (
+        <span key={i} className="nr-ch">
+          {ch}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 export function NoRiskNoStory() {
   const rootRef = useRef<HTMLElement>(null);
@@ -33,17 +53,31 @@ export function NoRiskNoStory() {
       root.classList.add("is-live");
 
       const ctx = gsap.context(() => {
-        // the faces: from beyond the edges to their places while the panel scrolls up and settles
+        // the heads: from beyond the edges to their places while the panel scrolls up and settles, with a little lag
         gsap
           .timeline({ scrollTrigger: { trigger: root, start: "top bottom", end: "top top", scrub: 1.2 } })
-          .fromTo(q(".nr-face-left"), { xPercent: -72 }, { xPercent: 0, ease: "power2.out" }, 0)
-          .fromTo(q(".nr-face-right"), { xPercent: 72 }, { xPercent: 0, ease: "power2.out" }, 0);
+          .fromTo(q(".nr-face-left"), { xPercent: -62 }, { xPercent: 0, ease: "power2.out" }, 0)
+          .fromTo(q(".nr-face-right"), { xPercent: 62 }, { xPercent: 0, ease: "power2.out" }, 0);
 
-        // the words: each line rises out of its mask, then the stroke under STORY is drawn
+        // the words: the letters flip up, pair by pair; the rule opens between them; STORY fills with orange
+        const flip = (sel: string) => ({
+          targets: q(sel),
+          from: { yPercent: 70, rotateX: -95, opacity: 0 },
+          to: { yPercent: 0, rotateX: 0, opacity: 1, duration: 0.7, ease: "back.out(1.6)", stagger: 0.045 },
+        });
+        const one = flip(".nr-pair-1 .nr-ch");
+        const two = flip(".nr-pair-2 .nr-ch");
         const words = gsap
           .timeline({ paused: true })
-          .fromTo(q(".nr-line > span"), { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: "power4.out", stagger: 0.14 })
-          .fromTo(q(".nr-stroke path"), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: "power2.inOut" }, "-=0.35");
+          .fromTo(one.targets, one.from, one.to)
+          .fromTo(q(".nr-rule"), { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power3.inOut" }, "-=0.25")
+          .fromTo(two.targets, two.from, two.to, "-=0.2")
+          .fromTo(
+            q(".nr-fill"),
+            { clipPath: "inset(0 100% 0 0)" },
+            { clipPath: "inset(0 0% 0 0)", duration: 0.8, ease: "power2.inOut" },
+            "-=0.1",
+          );
         gsap.timeline({
           scrollTrigger: {
             trigger: root,
@@ -72,24 +106,24 @@ export function NoRiskNoStory() {
       <div className="nr-pin">
         <div className="nr-pattern" aria-hidden="true" />
         <div className="nr-face nr-face-left" aria-hidden="true">
-          <img src={FACES.left} alt="" decoding="async" />
+          <img src={FACES.left.src} width={FACES.left.width} height={FACES.left.height} alt="" decoding="async" />
         </div>
         <div className="nr-face nr-face-right" aria-hidden="true">
-          <img src={FACES.right} alt="" decoding="async" />
+          <img src={FACES.right.src} width={FACES.right.width} height={FACES.right.height} alt="" decoding="async" />
         </div>
-        <h2 id="nr-title" className="nr-title">
-          <span className="nr-line">
-            <span>No risk</span>
+        <h2 id="nr-title" className="nr-title" aria-label="No risk, no story">
+          <span className="nr-pair nr-pair-1">
+            <Word text="No" />
+            <Word text="Risk" />
           </span>
-          <span className="nr-line">
-            <span>
-              No{" "}
-              <em className="nr-story">
-                story
-                <svg className="nr-stroke" viewBox="0 0 200 24" preserveAspectRatio="none" aria-hidden="true">
-                  <path d="M4 15 C 52 6, 120 4, 196 9 C 150 12, 96 15, 40 20" pathLength={1} />
-                </svg>
-              </em>
+          <span className="nr-rule" aria-hidden="true" />
+          <span className="nr-pair nr-pair-2">
+            <Word text="No" />
+            <span className="nr-story" aria-hidden="true">
+              <span className="nr-outline">
+                <Word text="Story" />
+              </span>
+              <span className="nr-fill">Story</span>
             </span>
           </span>
         </h2>
