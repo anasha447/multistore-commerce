@@ -3,113 +3,141 @@ import { Shell } from "@/components/layout/Shell";
 import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { DesktopFooter } from "@/components/layout/DesktopFooter";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { ServiceHead } from "@/components/service/OrderParts";
+import "@/components/service/service.css";
 
 export const metadata = { title: "Contact — Adventure Dose" };
 
-const Chevron = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="m6 9 6 6 6-6" />
-  </svg>
-);
+const EMAIL = "ride@adventuredose.com";
 
-const faqs = [
+// Answers we can stand behind: nothing here promises what the shop does not do.
+const faqs: { group: string; items: [string, string][] }[] = [
   {
     group: "Orders & shipping",
-    open: true,
     items: [
-      ["Where is my order?", "Open My orders and tap any order — you'll see its live status timeline and tracking number the moment it ships."],
+      ["Where is my order?", "Open My orders and choose the order: you'll see where it is, and its tracking number as soon as it ships. Ordered as a guest? Use Track an order with your order number and email."],
       ["How long does shipping take?", "Shipping is free. Standard delivery takes 3–5 business days."],
-      ["Can I cancel an order?", "Yes — any time before it ships, from the order's detail page. Once it's shipped, use return instead."],
+      ["Can I cancel an order?", "Yes, any time before it ships, from the order's page. Once it has shipped, send us a message and we'll set up a return."],
     ],
   },
   {
-    group: "Returns, exchange & refund",
-    open: false,
+    group: "Returns & refunds",
     items: [
-      ["What's the return window?", "30 days from delivery, no questions asked. Start it from the order's detail page."],
-      ["When do I get my refund?", "Within 5–7 business days of the return passing inspection, to the original payment method."],
-      ["Can I exchange one-of-one artwork?", "Returns yes, exchanges no — there's literally only one. When it's gone, it's gone."],
+      ["What's the return window?", "30 days from delivery, no questions asked. Send us a message with your order number and we'll set it up."],
+      ["When do I get my refund?", "Within 5–7 business days of the return reaching us, to the way you paid."],
     ],
   },
   {
-    group: "Helmets & sizing",
-    open: false,
+    group: "Sizing",
     items: [
-      ["How do I find my helmet size?", "Measure around your head just above the eyebrows and check the size chart on any helmet page. Between sizes? Go smaller — liners break in."],
+      ["How do I find my helmet size?", "Measure around your head just above the eyebrows. Between two sizes? Go for the smaller one: liners break in. Still unsure? Send us your measurement and we'll help."],
     ],
   },
 ];
 
-export default function ContactPage() {
-  const content = (
-    <>
-      <section className="orders-banner">
-        <h1>Manage your orders easily</h1>
-        <p>Track, return, exchange or cancel your orders — hassle-free.</p>
-        <Link className="btn btn-primary" href="/orders">
-          My orders
-        </Link>
-      </section>
+const Arrow = () => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="m9 6 6 6-6 6" />
+  </svg>
+);
 
-      <section className="query-band">
-        <div className="wing" />
-        <h2>
-          What can we help <span className="hl">you with?</span>
+function Contact({ at }: { at: "m" | "d" }) {
+  return (
+    <div className="sv">
+      <ServiceHead kicker="Contact" title="Talk to us." lede="Real riders read every message. We reply within 24 hours." />
+
+      <div className="sv-grid">
+        <section className="sv-card" aria-labelledby={`contact-form-title-${at}`}>
+          <h2 id={`contact-form-title-${at}`} className="sv-h2">
+            Send a message
+          </h2>
+          <ContactForm />
+        </section>
+
+        <div className="sv-aside">
+          <section className="sv-card" aria-labelledby={`contact-orders-title-${at}`}>
+            <h2 id={`contact-orders-title-${at}`} className="sv-h2">
+              Already ordered?
+            </h2>
+            <ul className="sv-links">
+              <li>
+                <Link href="/orders">
+                  <span className="sv-link-text">
+                    <span className="sv-link-title">My orders</span>
+                    <span className="sv-link-sub">Status, tracking and cancelling</span>
+                  </span>
+                  <Arrow />
+                </Link>
+              </li>
+              <li>
+                <Link href="/track">
+                  <span className="sv-link-text">
+                    <span className="sv-link-title">Track an order</span>
+                    <span className="sv-link-sub">With your order number, no account needed</span>
+                  </span>
+                  <Arrow />
+                </Link>
+              </li>
+            </ul>
+          </section>
+          <section className="sv-card" aria-labelledby={`contact-email-title-${at}`}>
+            <h2 id={`contact-email-title-${at}`} className="sv-h2">
+              Or email us
+            </h2>
+            <ul className="sv-links">
+              <li>
+                <a href={`mailto:${EMAIL}`}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 5h18v14H3z" />
+                    <path d="m3 7 9 6 9-6" />
+                  </svg>
+                  <span className="sv-link-text">
+                    <span className="sv-link-title">{EMAIL}</span>
+                    <span className="sv-link-sub">Reply within 24 hours</span>
+                  </span>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
+
+      <section className="sv-faq" aria-labelledby={`faq-title-${at}`}>
+        <span className="sv-kicker">FAQ</span>
+        <h2 id={`faq-title-${at}`} className="sv-title" style={{ fontSize: "clamp(26px, 3.4vw, 40px)", marginBottom: 24 }}>
+          Quick answers
         </h2>
-        <ContactForm />
-      </section>
-
-      <div className="section-heading">
-        <h2>FAQs</h2>
-      </div>
-      {faqs.map((g) => (
-        <details className="faq-group" key={g.group} open={g.open}>
-          <summary>
-            {g.group}
-            <Chevron />
-          </summary>
-          {g.items.map(([q, a]) => (
-            <details className="faq-q" key={q}>
-              <summary>{q}</summary>
-              <p className="a">{a}</p>
-            </details>
+        <div className="sv-faq-groups">
+          {faqs.map((g) => (
+            <div className="sv-faq-group" key={g.group}>
+              <h3>{g.group}</h3>
+              <div className="sv-faq-list">
+                {g.items.map(([q, a]) => (
+                  <details key={q}>
+                    <summary>{q}</summary>
+                    <p>{a}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
           ))}
-        </details>
-      ))}
-
-      <div className="section-heading channels-head">
-        <h2>Reach us</h2>
-      </div>
-      <div className="row-group channels">
-        <a className="row-item" href="mailto:ride@adventuredose.com">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 5h18v14H3z" />
-            <path d="m3 7 9 6 9-6" />
-          </svg>
-          <span className="grow">ride@adventuredose.com</span>
-          <span className="meta">24h reply</span>
-        </a>
-        <a className="row-item" href="#">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.7-.8L3 20l1-5a8.4 8.4 0 1 1 17-3.5Z" />
-          </svg>
-          <span className="grow">Live chat</span>
-          <span className="meta">9am – 6pm MT</span>
-        </a>
-      </div>
-    </>
+        </div>
+      </section>
+    </div>
   );
+}
 
+export default function ContactPage() {
   return (
     <>
       <div className="lg:hidden">
-        <Shell>{content}</Shell>
+        <Shell>
+          <Contact at="m" />
+        </Shell>
       </div>
       <div className="dk hidden lg:block">
         <DesktopHeader />
-        <div className="dk-wrap" style={{ maxWidth: 760 }}>
-          {content}
-        </div>
+        <Contact at="d" />
         <DesktopFooter />
       </div>
     </>
