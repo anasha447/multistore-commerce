@@ -19,7 +19,7 @@ import "./no-risk.css";
 // cut out of public/assets/lef-side.webp and right-side.webp, each cut through the head a quarter of the way in from
 // its back, so the picture's outer edge (set on the screen's edge) hides the back of the head
 const FACES = {
-  left: { src: "/home/face-left.webp", width: 559, height: 1259 },
+  left: { src: "/home/face-left.webp", width: 570, height: 1259 },
   right: { src: "/home/face-right.webp", width: 671, height: 1259 },
 };
 
