@@ -35,9 +35,22 @@
   pointer-events: none;
   will-change: transform;
 }
-.nr-face img { display: block; height: 100%; width: auto; max-width: none; }
+/* --nr-out: how far each head is pushed past its edge on top of the cut, so less of it shows; the bottom of each
+   photo fades into the field, so no edge shows there */
+.nr-face { --nr-out: 16%; }
+.nr-face img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 96%);
+          mask-image: linear-gradient(to bottom, #000 58%, transparent 96%);
+}
+.nr-face-in { height: 100%; }
 .nr-face-left { left: 0; }
+.nr-face-left img { transform: translateX(calc(-1 * var(--nr-out))); }
 .nr-face-right { right: 0; }
+.nr-face-right img { transform: translateX(var(--nr-out)); }
 
 /* the words: NO / RISK, a short orange rule, NO / STORY, stacked in the middle */
 .nr-title {
@@ -82,7 +95,7 @@
 /* a phone: the faces smaller and lower, the words above them */
 @media (max-width: 1023px) {
   .nr-pin { place-items: start center; padding-top: 22svh; }
-  .nr-face { height: min(50svh, 94vw); } /* the two together stay narrower than the screen */
+  .nr-face { --nr-out: 24%; height: min(54svh, 104vw); } /* pushed further out: the two never meet */
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -11,7 +11,7 @@
   color: var(--fl-light);
   padding: 72px 20px 88px;
 }
-.dk .fl { --fl-top: 73px; padding-inline: clamp(20px, 5vw, 64px); }
+.dk .fl { --fl-top: 83px; padding-inline: clamp(20px, 5vw, 64px); }
 
 /* ---------- shared type ---------- */
 .fl-hud,
