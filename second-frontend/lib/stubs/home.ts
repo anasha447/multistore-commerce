@@ -1,8 +1,6 @@
-// Fixed brand lines for the mobile home page's marquee. Products and categories never live here: they come from
+// The home page's marquee line, said a few times over so one set is wider than a wide screen. Products and categories never live here: they come from
 // the catalog (lib/server/catalog.ts).
 
-export const perks = [
-  "Free shipping",
-  "30-day returns",
-  "Every piece has a story",
-];
+const CREED = "Every piece has a story. Go write yours.";
+
+export const perks = [CREED, CREED, CREED, CREED];

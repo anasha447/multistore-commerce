@@ -67,13 +67,6 @@ export default async function AccountPage() {
           </span>
           {chev}
         </Link>
-        <Link className="row-item" href="/wishlist">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M19.8 5.6a5 5 0 0 0-7.1 0L12 6.3l-.7-.7a5 5 0 1 0-7.1 7.1l7.8 7.8 7.8-7.8a5 5 0 0 0 0-7.1Z" />
-          </svg>
-          <span className="grow">Wishlist</span>
-          {chev}
-        </Link>
       </div>
 
       <div className="group-label">Preferences</div>

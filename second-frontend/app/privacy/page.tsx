@@ -52,7 +52,7 @@ function Privacy() {
         <p>
           We use two cookies to keep you signed in, and nothing that follows you around the web: no ad trackers,
           no third-party analytics. Your browser also remembers your cart before you sign in, your light or dark
-          choice, your recent searches and whether you closed the newsletter box. That stays on your device.
+          choice and whether you closed the newsletter box. That stays on your device.
         </p>
 
         <h2>How long we keep it</h2>

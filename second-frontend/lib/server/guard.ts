@@ -21,7 +21,6 @@ const ALLOWED_BASES = [
   "/api/subscribers",
   "/api/users",
   "/api/variants",
-  "/api/wishlist",
 ];
 
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;

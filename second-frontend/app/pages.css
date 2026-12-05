@@ -98,12 +98,6 @@
 .od-help { text-align: center; padding: 0 16px 24px; font-size: 14px; color: var(--text-secondary); }
 
 
-/* ==== Search (Mobile).html ==== */
-.search-head { padding: 12px 16px; background: var(--bg-surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }.recent-head { display: flex; align-items: baseline; justify-content: space-between; padding: 20px 16px 8px; }
-.recent-head h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); font-family: var(--font-body); }
-.recent-head button { font-size: 13px; font-weight: 600; color: var(--cool); min-height: 44px; }
-
-
 /* ==== About Us (Mobile).html ==== */
 /* Hero — dark band, full wing */
 .about-hero {

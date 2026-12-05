@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { TopBar } from "@/components/layout/TopBar";
 import { DesktopHeader } from "@/components/layout/DesktopHeader";
@@ -10,7 +9,6 @@ import { ProductBuyPanel } from "@/components/product/ProductBuyPanel";
 import { GearTile } from "@/components/gear/GearTile";
 import { getProductDetailBySlug, type ProductDetail } from "@/lib/server/product";
 import { getGearPage, type GearTileData } from "@/lib/server/catalog";
-import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/lib/session/cookies";
 import "@/components/gear/gear.css";
 import "@/components/product/pdp.css";
 
@@ -82,11 +80,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const product = await getProductDetailBySlug(slug);
   if (!product) notFound();
 
-  const jar = await cookies();
-  const authed = jar.has(ACCESS_COOKIE) || jar.has(REFRESH_COOKIE);
   const related = await getGearPage({ categoryId: product.categoryId, size: 5 });
   const more = related.items.filter((t) => t.id !== product.id).slice(0, 4);
-  const returnTo = `/product/${product.slug}`;
   const basePrice = product.price;
 
   return (
@@ -98,7 +93,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <ProductGallery images={product.images} placeholder={product.placeholder} />
           <div className="pdp-body">
             <ProductInfo product={product} />
-            <ProductBuyPanel variants={product.variants} basePrice={basePrice} authed={authed} returnTo={returnTo} />
+            <ProductBuyPanel variants={product.variants} basePrice={basePrice} />
             <Assurance />
             <Story product={product} />
           </div>
@@ -115,7 +110,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
           <div className="pdp-dk-details">
             <ProductInfo product={product} />
-            <ProductBuyPanel variants={product.variants} basePrice={basePrice} authed={authed} returnTo={returnTo} sticky={false} />
+            <ProductBuyPanel variants={product.variants} basePrice={basePrice} sticky={false} />
             <Assurance />
             <Story product={product} />
           </div>
