@@ -25,8 +25,8 @@
   background: linear-gradient(var(--ab-ink) 40%, transparent);
   opacity: 0.1;
   pointer-events: none;
-  -webkit-mask: url("/flight/contour-pattern.webp") center top / 620px auto repeat;
-          mask: url("/flight/contour-pattern.webp") center top / 620px auto repeat;
+  -webkit-mask: url("/flight/contour-pattern.webp") center top / 2480px auto repeat;
+          mask: url("/flight/contour-pattern.webp") center top / 2480px auto repeat;
 }
 
 .ab-kicker {
