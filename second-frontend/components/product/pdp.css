@@ -40,13 +40,13 @@
   inset: -20%;
   background: #9aa7b5;
   opacity: 0.1;
-  -webkit-mask: url("/flight/contour-pattern.webp") 0 0 / 520px auto repeat;
-          mask: url("/flight/contour-pattern.webp") 0 0 / 520px auto repeat;
+  -webkit-mask: url("/flight/contour-pattern.webp") 0 0 / 2080px auto repeat;
+          mask: url("/flight/contour-pattern.webp") 0 0 / 2080px auto repeat;
   animation: pg-drift 16s linear infinite paused;
   transition: background-color 0.35s ease-out, opacity 0.35s ease-out;
 }
 @keyframes pg-drift {
-  to { -webkit-mask-position: 520px -260px; mask-position: 520px -260px; }
+  to { -webkit-mask-position: 520px -216.667px; mask-position: 520px -216.667px; }
 }
 .pg-track { position: absolute; inset: 0; }
 .pg-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.45s ease-out; }

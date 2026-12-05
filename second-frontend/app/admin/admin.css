@@ -144,7 +144,7 @@
 .sb-pattern {
   position: absolute; left: 0; right: 0; bottom: 14px;   /* lifted up off the bottom edge */
   height: 250px; pointer-events: none; z-index: 0;
-  background: url("/flight/contour-pattern.webp") repeat-y top center / 520px auto;
+  background: url("/flight/contour-pattern.webp") repeat-y top center / 2080px auto;
   opacity: .14;
   -webkit-mask-image: linear-gradient(to top, #000 6%, transparent 100%);
           mask-image: linear-gradient(to top, #000 6%, transparent 100%);
@@ -840,7 +840,7 @@ select.text-input { appearance: none; background-image: url("data:image/svg+xml;
   inset: 0;
   z-index: -1;
   opacity: 0.07;
-  background: url("/flight/contour-pattern.webp") center / 140% auto repeat-y;
+  background: url("/flight/contour-pattern.webp") center / 560% auto repeat-y;
   pointer-events: none;
 }
 .admin .dash-hero-figures { display: flex; flex-direction: column; justify-content: center; padding: 34px 8px 34px 34px; }
