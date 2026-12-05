@@ -2,7 +2,6 @@ import { Shell } from "@/components/layout/Shell";
 import { Marquee } from "@/components/layout/Marquee";
 import { HeroExperience } from "@/components/hero/HeroExperience";
 import { FlightLog } from "@/components/flight/FlightLog";
-import { HelmetDrop } from "@/components/home/HelmetDrop";
 import { StoryBand } from "@/components/home/StoryBand";
 import { AssuranceStrip } from "@/components/home/AssuranceStrip";
 import { Reveal } from "@/components/Reveal";
@@ -10,15 +9,17 @@ import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { DesktopFooter } from "@/components/layout/DesktopFooter";
 import { DesktopStory } from "@/components/home/DesktopStory";
 import { newsTicker } from "@/lib/stubs/home-desktop";
-import { getGearShelves } from "@/lib/server/catalog";
-import { GearShelves } from "@/components/shop/GearShelves";
+import { getGearCategories, getGearPage } from "@/lib/server/catalog";
+import { CategoryGrid } from "@/components/home/CategoryGrid";
 
 // Storefront data is fetched per request from the backend (falls back to design
 // stubs when the API is unavailable), so render this route dynamically.
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const shelves = await getGearShelves();
+  // the gear grid opens on the first category in staff's order, eight tiles a page
+  const categories = await getGearCategories();
+  const initial = categories[0] ? await getGearPage({ categoryId: categories[0].id, size: 8 }) : null;
 
   return (
     <>
@@ -27,9 +28,8 @@ export default async function Home() {
         <Shell tabBar={false} heroTop>
           <HeroExperience />
           <FlightLog />
-          <GearShelves {...shelves} />
+          <CategoryGrid categories={categories} initial={initial} />
           <Marquee />
-          <HelmetDrop />
           <StoryBand />
           <AssuranceStrip />
         </Shell>
@@ -40,7 +40,7 @@ export default async function Home() {
         <DesktopHeader afterHero />
         <HeroExperience />
         <FlightLog />
-        <GearShelves {...shelves} />
+        <CategoryGrid categories={categories} initial={initial} />
         <Marquee items={newsTicker} label="Store news" />
         <DesktopStory />
         <DesktopFooter />

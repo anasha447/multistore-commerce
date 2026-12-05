@@ -13,10 +13,10 @@ export function DesktopStory() {
           Every piece has a story. <span className="hl">Go write yours.</span>
         </h2>
         <p>
-          Gear that&apos;s been there — helmets, adventure apparel, and wearable art, tested on real
-          roads and painted by real hands. Pick your kit and go do something.
+          Gear that&apos;s been there, tested on real roads and in real wind. Pick your kit and go do
+          something.
         </p>
-        <Link className="btn btn-primary" href="#">
+        <Link className="btn btn-primary" href="/shop">
           Shop the collection
         </Link>
       </div>
