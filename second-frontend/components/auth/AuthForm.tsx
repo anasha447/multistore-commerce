@@ -58,7 +58,13 @@ export function AuthForm() {
       }
       await refreshCart();
       const roles: string[] = Array.isArray(data.roles) ? data.roles : [];
-      const dest = nextParam || (isStaffRole(roles) ? "/admin" : "/account");
+      // Staff go to the console unless ?next already points into it: the account icon sends everyone signed out to
+      // /login?next=/account, and an admin must not land on the customer page.
+      const dest = isStaffRole(roles)
+        ? nextParam?.startsWith("/admin")
+          ? nextParam
+          : "/admin"
+        : nextParam || "/account";
       // First-login temp password → force a change before landing on the dashboard.
       if (mode === "login" && data.mustChangePassword) {
         setForceChange({ current: form.password, dest });
