@@ -1,0 +1,100 @@
+/* "NO RISK / NO STORY": the dark field with the contour lines, a face at each edge, the words between them.
+   The track is two screens tall; the panel holds still for the second. */
+.nr {
+  position: relative;
+  height: 200svh;
+  background: #14171c;
+  color: #eef1f4;
+}
+.nr-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse 60% 55% at 50% 48%, #1f252d, #14171c 72%);
+}
+.nr-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  background: url("/flight/contour-pattern.webp") center 0 / 2880px auto repeat;
+  pointer-events: none;
+}
+
+/* the faces: standing on the bottom edge; the back of each head (--nr-hide of the photo's width) stays past the edge */
+.nr-face {
+  --nr-hide: 25%;
+  position: absolute;
+  bottom: 0;
+  height: min(86svh, 118vw);
+  width: min(44vw, 640px);
+  pointer-events: none;
+  will-change: transform;
+}
+.nr-face img {
+  position: absolute;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  max-width: min(46vw, 760px); /* a wide photo is fitted inside this, so it never covers the words */
+  object-fit: contain;
+  filter: grayscale(0.15) contrast(1.05);
+}
+.nr-face-left { left: 0; }
+.nr-face-left img { left: 0; object-position: left bottom; transform: translateX(calc(-1 * var(--nr-hide))); }
+.nr-face-right { right: 0; }
+.nr-face-right img { right: 0; object-position: right bottom; transform: translateX(var(--nr-hide)); }
+
+/* the words */
+.nr-title {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 0.92;
+  letter-spacing: 0.02em;
+  font-size: clamp(52px, 10vw, 168px);
+  text-shadow: 0 6px 40px rgba(20, 23, 28, 0.65);
+}
+.nr-line { display: block; overflow: hidden; padding: 0 0.06em 0.1em; }
+.nr-line > span { display: inline-block; }
+.nr-story { position: relative; font-style: normal; color: #ff6b1a; }
+.nr-stroke {
+  position: absolute;
+  left: -4%;
+  bottom: -0.16em;
+  width: 108%;
+  height: 0.22em;
+  overflow: visible;
+}
+.nr-stroke path {
+  fill: none;
+  stroke: #ff6b1a;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  vector-effect: non-scaling-stroke;
+}
+/* the stroke is inside the line's mask: let it hang below without being cut */
+.nr-line:last-child { padding-bottom: 0.3em; }
+
+/* a phone: the faces smaller and lower, the words above them */
+@media (max-width: 1023px) {
+  .nr-pin { place-items: start center; padding-top: 22svh; }
+  .nr-face { height: min(58svh, 120vw); width: 50vw; }
+  .nr-face img { max-width: 62vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nr { height: auto; }
+  .nr-pin { position: relative; }
+}

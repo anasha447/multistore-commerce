@@ -3,7 +3,7 @@
 // The Adventure Dose campaign: a pinned stage the visitor scrolls through (heroScene.ts draws it). It opens on the
 // founder's face on the dark field (helmet on and off every 7 s, the cursor trading face and helmet), then the camera
 // pulls back to the full figure, the field turns into the dawn mountains around him, and he stands on the slab under
-// "BUILT FOR THE DROP", one paraglider on each side.
+// "ADVENTURE / DOSE", one paraglider on each side.
 // GSAP ScrollTrigger turns the scroll into one 0..1 progress (smoothed by `scrub`), Lenis smooths the scroll itself.
 // First paint is the still portrait, so there is never an empty frame. Reduced motion or no WebGL: two still frames,
 // the face and the landing, without the pin.
@@ -181,8 +181,8 @@ export function HeroExperience() {
         </div>
         <span className="ad-hero-mark" role="img" aria-label="Adventure Dose" />
         <p className="ad-drop-lockup">
-          <span>Built for</span>
-          <span>the drop</span>
+          <span>Adventure</span>
+          <span className="ad-drop-dose">Dose</span>
         </p>
         <div className="ad-drop-fade" aria-hidden="true" />
       </div>
@@ -191,8 +191,8 @@ export function HeroExperience() {
         {/* eslint-disable-next-line @next/next/no-img-element -- a decorative still frame */}
         <img src="/assets/scene-founder-dawn.webp" alt="" loading="lazy" />
         <p className="ad-drop-lockup is-static">
-          <span>Built for</span>
-          <span>the drop</span>
+          <span>Adventure</span>
+          <span className="ad-drop-dose">Dose</span>
         </p>
       </div>
     </section>

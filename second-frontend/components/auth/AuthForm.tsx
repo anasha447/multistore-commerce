@@ -121,16 +121,6 @@ export function AuthForm() {
         </button>
       </form>
 
-      <p className="auth-alt">
-        {mode === "login" ? "New to Adventure Dose? " : "Already have an account? "}
-        <button
-          type="button"
-          className="auth-link"
-          onClick={() => setMode(mode === "login" ? "register" : "login")}
-        >
-          {mode === "login" ? "Create an account" : "Sign in"}
-        </button>
-      </p>
     </div>
     {forceChange && (
       <ForcePasswordChange email={form.email} current={forceChange.current} onDone={() => go(forceChange.dest)} />
