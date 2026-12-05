@@ -24,7 +24,6 @@ export default async function Home() {
       <div className="lg:hidden">
         <Shell heroTop>
           <HeroExperience />
-        <NoRiskNoStory />
           <NoRiskNoStory />
           <FlightLog />
           <CategoryGrid categories={categories} initial={initial} />
