@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 
 const QUERIES = [
@@ -14,9 +14,10 @@ const QUERIES = [
   "Something else",
 ];
 
-/** Support query form. Submits to the commercial-service contact endpoint so staff can read
- *  and resolve it from the admin Contacts page. The email lets staff reply. */
+/** The support form. It goes to the store's contact endpoint, where staff read and answer it from the admin's
+ *  Contacts page; the email is how they reply. */
 export function ContactForm() {
+  const id = useId();
   const [email, setEmail] = useState("");
   const [queryType, setQueryType] = useState("");
   const [message, setMessage] = useState("");
@@ -24,86 +25,72 @@ export function ContactForm() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const submit = async () => {
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
     setError(null);
-    if (!/^\S+@\S+\.\S+$/.test(email)) {
-      setError("Please enter a valid email so we can reply.");
-      return;
-    }
-    if (!queryType) {
-      setError("Please select what your query is about.");
-      return;
-    }
-    if (!message.trim()) {
-      setError("Please tell us a bit more so we can help.");
-      return;
-    }
+    if (!/^\S+@\S+\.\S+$/.test(email)) return setError("Please enter a valid email so we can reply.");
+    if (!queryType) return setError("Please choose what your message is about.");
+    if (!message.trim()) return setError("Please tell us a bit more so we can help.");
     setSubmitting(true);
     try {
       await api.contact.submit({ email: email.trim(), queryType, message: message.trim() });
       setSent(true);
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Couldn't send your message. Please try again.");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Couldn't send your message. Please try again.");
     } finally {
       setSubmitting(false);
     }
   };
 
+  if (sent) {
+    return (
+      <p className="sv-ok" role="status">
+        <b>{"// Message received"}</b>
+        Thanks. We&apos;ll reply to {email.trim()} within 24 hours.
+      </p>
+    );
+  }
+
   return (
-    <div className="query-card">
-      <input
-        className="text-input"
-        type="email"
-        placeholder="Your email"
-        aria-label="Your email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        autoComplete="email"
-        disabled={sent}
-        style={{ width: "100%", marginBottom: 10 }}
-      />
-      <div className="select-wrap">
-        <select
-          aria-label="Select your query"
-          value={queryType}
-          onChange={(e) => setQueryType(e.target.value)}
-          disabled={sent}
-        >
-          <option value="" disabled>
-            Please select your query
-          </option>
-          {QUERIES.map((q) => (
-            <option key={q}>{q}</option>
-          ))}
-        </select>
+    <form className="sv-form" onSubmit={submit} noValidate>
+      <div className="sv-form-row">
+        <label className="sv-field" htmlFor={`${id}-email`}>
+          <span>Your email</span>
+          <input id={`${id}-email`} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={254} required />
+        </label>
+        <label className="sv-field" htmlFor={`${id}-topic`}>
+          <span>About</span>
+          <select id={`${id}-topic`} value={queryType} onChange={(e) => setQueryType(e.target.value)} required>
+            <option value="" disabled>
+              Choose a topic
+            </option>
+            {QUERIES.map((q) => (
+              <option key={q}>{q}</option>
+            ))}
+          </select>
+        </label>
       </div>
-      <textarea
-        placeholder="Tell us a bit more (order number helps)…"
-        aria-label="Message"
-        value={message}
-        onChange={(e) => setMessage(e.target.value)}
-        disabled={sent}
-      />
+      <label className="sv-field" htmlFor={`${id}-message`}>
+        <span>Message</span>
+        <textarea
+          id={`${id}-message`}
+          placeholder="Your order number helps us find it fast."
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          maxLength={2000}
+          required
+        />
+      </label>
       {error && (
-        <p role="alert" style={{ color: "#dc2626", fontSize: 13, margin: "0 0 4px" }}>
+        <p className="sv-error" role="alert">
           {error}
         </p>
       )}
-      <button
-        className="btn btn-primary btn-block"
-        type="button"
-        onClick={submit}
-        disabled={sent || submitting}
-      >
-        {sent ? "Sent ✓" : submitting ? "Sending…" : "Send"}
-      </button>
-      {sent && (
-        <p className="ticket-ok">
-          {"// Ticket opened — status: OPEN"}
-          <br />
-          We&apos;ll get back to you within 24h.
-        </p>
-      )}
-    </div>
+      <div>
+        <button className="btn btn-primary" type="submit" disabled={submitting} style={{ minWidth: 180 }}>
+          {submitting ? "Sending…" : "Send message"}
+        </button>
+      </div>
+    </form>
   );
 }

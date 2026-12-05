@@ -1,59 +1,30 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import { TopBar } from "@/components/layout/TopBar";
+import { Shell } from "@/components/layout/Shell";
 import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { DesktopFooter } from "@/components/layout/DesktopFooter";
 import { CancelOrderButton } from "@/components/orders/CancelOrderButton";
+import {
+  OrderLines,
+  OrderTotals,
+  ServiceHead,
+  StatusBadge,
+  StatusSteps,
+  formatOrderDate,
+} from "@/components/service/OrderParts";
 import { getAccessToken, serverGet } from "@/lib/server/session";
-import type { OrderResponse, OrderStatus } from "@/lib/api";
-import { formatMoney } from "@/lib/utils/money";
+import type { OrderResponse } from "@/lib/api";
+import "@/components/service/service.css";
 
 export const dynamic = "force-dynamic";
 
-const fmt = formatMoney;
+const PAYMENT: Record<string, string> = { PENDING: "Waiting", PAID: "Paid", FAILED: "Failed", REFUNDED: "Refunded" };
+const titleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
 
-const BADGE: Record<OrderStatus, { cls: string; label: string }> = {
-  PENDING: { cls: "st-paid", label: "Pending" },
-  PAID: { cls: "st-paid", label: "Paid" },
-  SHIPPED: { cls: "st-shipped", label: "Shipped" },
-  DELIVERED: { cls: "st-delivered", label: "Delivered" },
-  CANCELLED: { cls: "st-cancelled", label: "Cancelled" },
-};
-
-const RANK: Record<OrderStatus, number> = {
-  PENDING: 0,
-  PAID: 1,
-  SHIPPED: 2,
-  DELIVERED: 3,
-  CANCELLED: -1,
-};
-
-function variantLabel(sku: string | null | undefined): string | null {
-  if (!sku) return null;
-  const m = sku.match(/-(XS|S|M|L|XL|XXL)$/i);
-  if (m) return `Size ${m[1].toUpperCase()}`;
-  if (/-OS$/i.test(sku)) return "One size";
-  return null;
-}
-
-function formatDate(iso: string): string {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime())
-    ? ""
-    : d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-}
-
-function parseAddress(json: string): string {
+function address(json: string): string {
   try {
     const a = JSON.parse(json);
-    return [
-      a.recipientName,
-      a.line1,
-      a.line2,
-      [a.city, a.state, a.postalCode].filter(Boolean).join(", "),
-      a.country,
-      a.phone,
-    ]
+    return [a.recipientName, a.line1, a.line2, [a.city, a.state, a.postalCode].filter(Boolean).join(", "), a.country, a.phone]
       .filter(Boolean)
       .join("\n");
   } catch {
@@ -61,41 +32,83 @@ function parseAddress(json: string): string {
   }
 }
 
-const Check = () => (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M20 6 9 17l-5-5" />
-  </svg>
-);
+export async function generateMetadata({ params }: { params: Promise<{ orderNumber: string }> }) {
+  const { orderNumber } = await params;
+  return { title: `Order ${orderNumber} — Adventure Dose` };
+}
 
-function Timeline({ order }: { order: OrderResponse }) {
-  let steps: { label: string; done: boolean; now?: boolean; fail?: boolean }[];
-  if (order.status === "CANCELLED") {
-    steps = [
-      { label: "Order placed", done: true },
-      { label: "Order cancelled", done: true, fail: true, now: true },
-    ];
-  } else {
-    const r = RANK[order.status];
-    steps = [
-      { label: "Order placed", rank: 0 },
-      { label: "Payment confirmed", rank: 1 },
-      { label: "Shipped", rank: 2 },
-      { label: "Delivered", rank: 3 },
-    ].map((s) => ({ label: s.label, done: r >= s.rank, now: r === s.rank }));
-  }
+function Order({ order }: { order: OrderResponse }) {
+  const cancellable = order.status === "PENDING" || order.status === "PAID";
   return (
-    <div>
-      {steps.map((s, i) => (
-        <div
-          key={i}
-          className={`tl-step${s.done ? " is-done" : ""}${s.now ? " is-now" : ""}${s.fail ? " is-fail" : ""}`}
-        >
-          <span className="tl-dot">{s.done && !s.fail ? <Check /> : null}</span>
-          <div className="tl-body">
-            <span className="tl-label">{s.label}</span>
-          </div>
+    <div className="sv">
+      <ServiceHead kicker="My orders" title={`Order ${order.orderNumber}`}>
+        <div className="sv-order-top">
+          <StatusBadge status={order.status} />
+          <span className="sv-order-no">Placed {formatOrderDate(order.createdAt, true)}</span>
         </div>
-      ))}
+      </ServiceHead>
+
+      <div className="sv-grid">
+        <div>
+          <section className="sv-card" aria-label="Where it is">
+            <h2 className="sv-h2">Where it is</h2>
+            <StatusSteps status={order.status} />
+            {order.trackingNumber ? (
+              <div className="sv-track-no">
+                <div>
+                  <small>Carrier tracking number</small>
+                  <b>{order.trackingNumber}</b>
+                </div>
+              </div>
+            ) : (
+              order.status !== "CANCELLED" && <p className="sv-note">{"// The tracking number appears here once it ships"}</p>
+            )}
+          </section>
+          <section className="sv-card" aria-label="Items">
+            <h2 className="sv-h2">Items</h2>
+            <OrderLines items={order.items} />
+            <p className="sv-note">{"// Names and prices as they were when you ordered"}</p>
+          </section>
+        </div>
+
+        <div className="sv-aside">
+          <section className="sv-card" aria-label="Total">
+            <h2 className="sv-h2">Total</h2>
+            <OrderTotals order={order} />
+          </section>
+          <section className="sv-card" aria-label="Delivery and payment">
+            <h2 className="sv-h2">Delivery</h2>
+            <p className="sv-addr">{address(order.shippingAddress)}</p>
+            <h2 className="sv-h2" style={{ marginTop: 22 }}>
+              Payment
+            </h2>
+            <dl className="sv-kv">
+              <div>
+                <dt>Method</dt>
+                <dd>{titleCase(order.paymentMethod)}</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>{PAYMENT[order.paymentStatus] ?? titleCase(order.paymentStatus)}</dd>
+              </div>
+              {order.transactionId && (
+                <div>
+                  <dt>Reference</dt>
+                  <dd className="mono">{order.transactionId}</dd>
+                </div>
+              )}
+            </dl>
+          </section>
+          {cancellable && (
+            <div className="sv-actions">
+              <CancelOrderButton orderId={order.id} />
+            </div>
+          )}
+          <p className="sv-help">
+            Something not right? <Link href="/contact">Message us</Link> with this order number.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
@@ -108,129 +121,16 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ or
   const order = await serverGet<OrderResponse>(`/api/orders/by-number/${encodeURIComponent(orderNumber)}`);
   if (!order) notFound();
 
-  const badge = BADGE[order.status];
-  const cancellable = order.status === "PENDING" || order.status === "PAID";
-
-  const content = (
-    <>
-      <div className="od-head">
-        <div className="top">
-          <span className="od-no">{order.orderNumber}</span>
-          <span className={`st-badge ${badge.cls}`}>{badge.label}</span>
-        </div>
-        <span className="od-date">Placed {formatDate(order.createdAt)}</span>
-      </div>
-
-      <section className="od-section" aria-label="Order status">
-        <h2>Status</h2>
-        <Timeline order={order} />
-        {order.trackingNumber && (
-          <div className="od-tracking">
-            <div>
-              <small>Tracking number</small>
-              <br />
-              <span className="trk">{order.trackingNumber}</span>
-            </div>
-          </div>
-        )}
-      </section>
-
-      <section className="od-section" aria-label="Items">
-        <h2>Items</h2>
-        {order.items.map((item) => (
-          <div className="od-item" key={item.id}>
-            <div className="info">
-              <span className="nm">{item.productName}</span>
-              <span className="vr">
-                {[variantLabel(item.sku), `Qty ${item.quantity}`].filter(Boolean).join(" · ")}
-              </span>
-              <span className="sk">{item.sku}</span>
-            </div>
-            <span className="pr">{fmt(item.lineTotal)}</span>
-          </div>
-        ))}
-        <p className="snapshot-note">{"// Prices & names frozen at purchase time"}</p>
-      </section>
-
-      <section className="od-section" aria-label="Payment">
-        <h2>Payment</h2>
-        <div className="kv">
-          <span className="k">Method</span>
-          <span className="v">{order.paymentMethod}</span>
-        </div>
-        <div className="kv">
-          <span className="k">Status</span>
-          <span className="v">{order.paymentStatus}</span>
-        </div>
-        {order.transactionId && (
-          <div className="kv">
-            <span className="k">Transaction</span>
-            <span className="v mono">{order.transactionId}</span>
-          </div>
-        )}
-        {order.couponCode && (
-          <div className="kv">
-            <span className="k">Coupon</span>
-            <span className="v mono">{order.couponCode}</span>
-          </div>
-        )}
-      </section>
-
-      <section className="od-section" aria-label="Shipping">
-        <h2>Shipping</h2>
-        <div className="kv">
-          <span className="k">Method</span>
-          <span className="v">{order.shippingMethod}</span>
-        </div>
-        <p className="addr">{parseAddress(order.shippingAddress)}</p>
-      </section>
-
-      <section className="od-section" aria-label="Order total">
-        <h2>Total</h2>
-        <div className="summary-row">
-          <span>Subtotal</span>
-          <strong>{fmt(order.subtotal)}</strong>
-        </div>
-        {order.discountAmount > 0 && (
-          <div className="summary-row">
-            <span>Discount</span>
-            <strong>-{fmt(order.discountAmount)}</strong>
-          </div>
-        )}
-        <div className="summary-row">
-          <span>Shipping</span>
-          <strong>Free</strong>
-        </div>
-        <div className="summary-row total">
-          <span>Total</span>
-          <span className="amount">{fmt(order.total)}</span>
-        </div>
-      </section>
-
-      {cancellable && (
-        <div className="od-actions">
-          <CancelOrderButton orderId={order.id} />
-        </div>
-      )}
-      <p className="od-help">
-        Need help with this order? <Link href="/contact">Contact us</Link>
-      </p>
-    </>
-  );
-
   return (
     <>
       <div className="lg:hidden">
-        <div className="shell" data-quickadd="off">
-          <TopBar />
-          {content}
-        </div>
+        <Shell>
+          <Order order={order} />
+        </Shell>
       </div>
       <div className="dk hidden lg:block">
         <DesktopHeader />
-        <div className="dk-wrap" style={{ maxWidth: 720 }}>
-          {content}
-        </div>
+        <Order order={order} />
         <DesktopFooter />
       </div>
     </>
