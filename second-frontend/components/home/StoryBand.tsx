@@ -1,4 +1,3 @@
-import Link from "next/link";
 
 export function StoryBand() {
   return (
@@ -8,8 +7,7 @@ export function StoryBand() {
       <h2>
         Every piece has a story. <span className="hl">Go write yours.</span>
       </h2>
-      <p>Gear that&apos;s been there — tested on real roads, painted by real hands.</p>
-      <Link href="#">Read the stories →</Link>
+      <p>Gear that&apos;s been there, tested on real roads and in real wind.</p>
     </section>
   );
 }
