@@ -148,10 +148,8 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   margin: 0 auto;
   background: var(--bg-page);
   position: relative;
-  padding-bottom: 76px;
   transition: background .2s ease-out;
 }
-.shell.shell-no-tabbar { padding-bottom: 0; }
 /* home on a phone: no top bar over the hero, only the menu, floating at the top left of the 430px column */
 .topbar-float {
   position: fixed; z-index: 40;
@@ -198,8 +196,8 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .logo-mark {
   width: 42px; height: 26px;
   background-color: var(--text-primary);
-  -webkit-mask: url("/design/asset-eb90ed04.png") no-repeat center / contain;
-          mask: url("/design/asset-eb90ed04.png") no-repeat center / contain;
+  -webkit-mask: url("/logo/logo.webp") no-repeat center / contain;
+          mask: url("/logo/logo.webp") no-repeat center / contain;
 }
 .brand-name { font-family: var(--font-display); font-size: 16px; letter-spacing: .04em; text-transform: uppercase; }
 .page-title { font-family: var(--font-display); font-size: 20px; letter-spacing: .03em; text-transform: uppercase; }
@@ -452,31 +450,6 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .footer nav { display: flex; justify-content: center; gap: 20px; margin-bottom: 10px; }
 .footer nav a { color: var(--text-secondary); font-weight: 500; min-height: 44px; display: inline-flex; align-items: center; }
 
-/* ============ BOTTOM TAB BAR ============ */
-.tabbar {
-  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-  width: 100%; max-width: 430px; z-index: 50;
-  display: grid; grid-template-columns: repeat(5, 1fr);
-  background: var(--bg-surface);
-  border-top: 1px solid var(--border);
-  padding-bottom: env(safe-area-inset-bottom, 0);
-}
-.tab {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  min-height: 60px; color: var(--text-secondary);
-  font-size: 11px; font-weight: 600; letter-spacing: .02em;
-  position: relative;
-}
-.tab.is-active { color: var(--accent); }
-.tab svg { width: 24px; height: 24px; }
-.tab .count {
-  position: absolute; top: 8px; left: calc(50% + 4px);
-  min-width: 16px; height: 16px; padding: 0 4px;
-  background: var(--accent); color: var(--on-accent);
-  font-size: 10px; font-weight: 700; line-height: 16px; text-align: center;
-  border-radius: var(--radius);
-}
-
 /* ============ CENTERED TOP BAR (menu left · logo center · actions right) ============ */
 .topbar-centered { position: relative; min-height: 60px; }
 .logo-center {
@@ -513,6 +486,9 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 }
 .drawer.is-open { transform: translateX(0); }
 @media (prefers-reduced-motion: reduce) { .drawer, .drawer-scrim { transition: none; } }
+/* the phone menu: off screen and unreachable while closed, and not there at all on a computer (the header has the nav) */
+.drawer.site-menu:not(.is-open) { visibility: hidden; transition: transform .25s ease-out, visibility 0s linear .25s; }
+@media (min-width: 1024px) { .site-menu { display: none; } }
 .drawer-head {
   display: flex; align-items: center; gap: 12px;
   padding: 16px; border-bottom: 1px solid var(--border);
@@ -538,6 +514,9 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .drawer-nav a.is-active { color: var(--accent); }
 .drawer-nav a svg { color: var(--text-secondary); flex: 0 0 auto; }
 .drawer-nav a.is-active svg { color: var(--accent); }
+.drawer-dot { width: 22px; height: 22px; flex: 0 0 auto; display: grid; place-items: center; }
+.drawer-dot::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--text-secondary); }
+.drawer-nav a.is-active .drawer-dot::before { background: var(--accent); }
 .drawer-foot { margin-top: auto; padding: 16px; border-top: 1px solid var(--border); display: flex; gap: 20px; }
 .drawer-foot a { color: var(--text-secondary); font-size: 13.5px; font-weight: 500; min-height: 44px; display: inline-flex; align-items: center; }
 
