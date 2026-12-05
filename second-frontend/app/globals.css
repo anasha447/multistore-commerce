@@ -170,28 +170,6 @@ aside.cart-drawer.is-open {
   }
 }
 
-/* Wishlist card remove button (top-right of the media). */
-.pc-media .wish-remove {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 2;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg-surface) 80%, transparent);
-  color: var(--text-primary);
-  backdrop-filter: blur(4px);
-}
-.pc-media .wish-remove:active {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: #fff;
-}
-
 /* Size/variant on the same row as the quantity stepper (drawer + cart page). */
 .cd-meta,
 .ci-qtygroup {

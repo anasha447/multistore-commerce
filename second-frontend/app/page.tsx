@@ -2,13 +2,10 @@ import { Shell } from "@/components/layout/Shell";
 import { Marquee } from "@/components/layout/Marquee";
 import { HeroExperience } from "@/components/hero/HeroExperience";
 import { FlightLog } from "@/components/flight/FlightLog";
-import { StoryBand } from "@/components/home/StoryBand";
 import { AssuranceStrip } from "@/components/home/AssuranceStrip";
 import { Reveal } from "@/components/Reveal";
 import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { DesktopFooter } from "@/components/layout/DesktopFooter";
-import { DesktopStory } from "@/components/home/DesktopStory";
-import { newsTicker } from "@/lib/stubs/home-desktop";
 import { getGearCategories, getGearPage } from "@/lib/server/catalog";
 import { CategoryGrid } from "@/components/home/CategoryGrid";
 
@@ -30,7 +27,6 @@ export default async function Home() {
           <FlightLog />
           <CategoryGrid categories={categories} initial={initial} />
           <Marquee />
-          <StoryBand />
           <AssuranceStrip />
         </Shell>
       </div>
@@ -41,8 +37,7 @@ export default async function Home() {
         <HeroExperience />
         <FlightLog />
         <CategoryGrid categories={categories} initial={initial} />
-        <Marquee items={newsTicker} label="Store news" />
-        <DesktopStory />
+        <Marquee />
         <DesktopFooter />
       </div>
 

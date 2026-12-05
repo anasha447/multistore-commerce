@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HeartIcon, SearchIcon, UserIcon } from "@/components/ui/icons";
+import { UserIcon } from "@/components/ui/icons";
 import { CartButton } from "@/components/cart/CartButton";
 import { desktopNav } from "@/lib/stubs/home-desktop";
 
@@ -19,14 +19,8 @@ export function DesktopHeader({ afterHero = false }: { afterHero?: boolean }) {
         <span className="logo-mark" role="img" aria-label="Adventure Dose logo" />
       </Link>
       <div className="dk-actions">
-        <Link className="topbar-action" href="#" aria-label="Search">
-          <SearchIcon size={22} />
-        </Link>
         <Link className="topbar-action" href="/account" aria-label="Account">
           <UserIcon size={22} />
-        </Link>
-        <Link className="topbar-action" href="/wishlist" aria-label="Wishlist">
-          <HeartIcon size={22} />
         </Link>
         <CartButton />
       </div>

@@ -178,10 +178,8 @@ export function FlightLog() {
     const caps = qa<HTMLElement>(".fl-cap");
     const glider = q<HTMLImageElement>(".fl-glider");
     const terrain = q<HTMLElement>(".fl-terrain");
-    const intro = q<HTMLElement>(".fl-intro");
     const hud = q<HTMLElement>(".fl-hud");
     const hudWp = q<HTMLElement>(".fl-hud-wp");
-    const hudDate = q<HTMLElement>(".fl-hud-date");
     const capsBox = q<HTMLElement>(".fl-caps");
     const landing = q<HTMLElement>(".fl-landing");
     const pen = createSignaturePen(q<HTMLCanvasElement>(".fl-signature-pen"));
@@ -273,14 +271,7 @@ export function FlightLog() {
         capsBox.dataset.side = now >= 0 && l.sides[now] === "left" ? "right" : "left";
         marks.forEach((m, i) => m.classList.toggle("is-seen", i <= now));
         hudWp.textContent = `WP ${String(Math.max(now + 1, 0)).padStart(2, "0")} / ${String(N).padStart(2, "0")}`;
-        hudDate.textContent = now >= 0 ? FLIGHT_STOPS[now].date : "Take-off";
       }
-
-      // the title card lifts away as the flight begins
-      const introK = smooth(0, 0.03, p);
-      intro.style.opacity = String(1 - introK);
-      intro.style.transform = `translateY(${(-introK * 6).toFixed(2)}vh)`;
-      intro.style.visibility = introK >= 1 ? "hidden" : "visible";
 
       // the landing: the instruments fade, the route dims, the quote arrives, then the pen signs
       hud.style.opacity = String(1 - over);
@@ -339,10 +330,8 @@ export function FlightLog() {
     };
   }, []);
 
-  const [lead, rest] = FLIGHT_COPY.headline;
-
   return (
-    <section ref={rootRef} className="fl" aria-labelledby="fl-title">
+    <section ref={rootRef} className="fl" aria-label="Flight log">
       <div className="fl-stage">
         <div className="fl-terrain" aria-hidden="true" />
         <div className="fl-world">
@@ -363,7 +352,7 @@ export function FlightLog() {
                   </div>
                   <figcaption className="fl-figcap">
                     <span className="fl-figcap-meta">
-                      WP {String(i + 1).padStart(2, "0")} · {s.date}
+                      WP {String(i + 1).padStart(2, "0")}
                     </span>
                     <strong>{s.title}</strong>
                     <span>{s.line}</span>
@@ -375,30 +364,16 @@ export function FlightLog() {
           <img className="fl-glider" src={GLIDER_SRC} alt="" aria-hidden="true" />
         </div>
 
-        <div className="fl-intro">
-          <p className="fl-eyebrow">{FLIGHT_COPY.eyebrow}</p>
-          <h2 id="fl-title" className="fl-title">
-            <span>{lead}</span>
-            <span>
-              {rest.replace("climb.", "")}
-              <em>climb.</em>
-            </span>
-          </h2>
-          <p className="fl-lede">{FLIGHT_COPY.intro}</p>
-          <span className="fl-cue" aria-hidden="true">Scroll to fly</span>
-        </div>
-
         <div className="fl-hud" aria-hidden="true">
           <span className="fl-hud-label">Flight log</span>
           <span className="fl-hud-wp">WP 00 / 07</span>
-          <span className="fl-hud-date">Take-off</span>
         </div>
 
         <div className="fl-caps" aria-hidden="true">
           {FLIGHT_STOPS.map((s, i) => (
             <div key={s.src} className="fl-cap">
               <span className="fl-cap-meta">
-                {String(i + 1).padStart(2, "0")} — {s.date}
+                {String(i + 1).padStart(2, "0")}
               </span>
               <strong className="fl-cap-title">{s.title}</strong>
               <span className="fl-cap-line">{s.line}</span>
