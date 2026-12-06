@@ -84,6 +84,30 @@ class ProductTests {
 	}
 
 	@Test
+	void staffCanListInactiveProductsAndNobodyElseCan() {
+		String staff = people.manager().accessToken();
+		long category = category(staff);
+		long kept = create(staff, category, "Kept");
+		long hidden = create(staff, category, "Hidden");
+		api.delete(PATH + "/" + hidden, staff);
+		String all = PATH + "?includeInactive=true&categoryId=" + category;
+
+		Answer staffList = api.get(all, staff);
+		assertShape(staffList.json(), "Page<ProductResponse>");
+		assertThat(ids(staffList.json().get("content"))).containsExactly(hidden, kept);
+		assertThat(staffList.json().get("content").get(0).get("active").asBoolean()).isFalse();
+
+		assertThat(ids(api.get(all, null).json().get("content"))).as("anonymous: the flag is ignored").containsExactly(kept);
+		assertThat(ids(api.get(all, people.customer().accessToken()).json().get("content"))).as("customer").containsExactly(kept);
+		assertThat(ids(api.get(PATH + "?categoryId=" + category, staff).json().get("content"))).as("staff without the flag")
+			.containsExactly(kept);
+
+		api.put(PATH + "/" + hidden, body(category, "Hidden", api.get(PATH + "/" + hidden, null).json().get("slug").asString(), "5", 1), staff);
+		assertThat(ids(api.get(PATH + "?categoryId=" + category, null).json().get("content"))).as("saving reactivates")
+			.containsExactly(hidden, kept);
+	}
+
+	@Test
 	void anInactiveProductIsStillFoundByIdAndSlug() {
 		String staff = people.manager().accessToken();
 		String slug = slug();

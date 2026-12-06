@@ -195,6 +195,7 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 
 **Catalog**
 - `GET /api/products` lists active products, newest first unless `sort` says otherwise (`createdAt`, `name`, `basePrice`); `categoryId` filters exactly that category, not its children.
+  With `includeInactive=true` from staff it lists inactive products too, read live, never cached: the consoles keep a deactivated product in their list (owner's decision, 6 December 2026). From anyone else the flag is ignored. An addition: no existing call changes.
 - `GET /api/products/{id}` and `/slug/{slug}` answer inactive products too, with `active: false`. Keep it: old order pages link to them.
 - `GET /api/products/{id}/variants` lists active variants, including an active default variant, in creation order, with `listPrice` and `effectivePrice`.
 - `GET /api/variants/{id}`: `available` is true when product and variant are active. It does **not** depend on stock.
