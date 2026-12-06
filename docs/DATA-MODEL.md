@@ -91,6 +91,7 @@ Materialized views `mv_top_products`, `mv_top_customers`, `mv_revenue_trend`, ea
 
 | Table | Columns | Rules |
 |---|---|---|
+| `fulfilments` (adventure, ADR-0020) | id, order_id FK unique, provider (QIKINK), reference unique, status (SENDING, SENT, FAILED, HELD, DONE), external_id unique, external_status, attempts, error, created_at, updated_at | owned by the fulfilment service; claimed before Qikink is called, so an event delivered twice sends once; FAILED, or SENDING for over 10 minutes, may be tried again; HELD waits for staff, with why in error |
 | `sent_mail` | id, kind, recipient_hash, subject, dedupe_key, status (SENDING, SENT, FAILED), error, created_at, updated_at | unique dedupe_key: an event delivered twice sends one mail; FAILED, or SENDING for over 10 minutes, may be tried again; error holds the kind of failure only |
 | `audit_entries` | id, at, actor_id, actor_roles, action, entity, entity_id, before jsonb, after jsonb, client_ip, request_id | append-only; index (entity, entity_id, at), (actor_id, at); secrets and hashes never recorded |
 | `event_publication` | Modulith's own table | completed rows removed after 7 days |

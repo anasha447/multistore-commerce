@@ -133,6 +133,14 @@ function setup() {
       STAFF_ALERT_EMAIL: () => `alerts@${store}.localhost`,
       ADMIN_EMAIL: () => `admin@${store}.localhost`,
       ADMIN_PASSWORD: secret,
+      // Qikink makes and ships some adventure pieces (ADR-0020); Matessa never gets these keys. The owner fills them.
+      ...(store === "adventure" ? {
+        QIKINK_ENABLED: () => "false",
+        QIKINK_BASE_URL: () => "https://sandbox.qikink.com",
+        QIKINK_CLIENT_ID: () => "",
+        QIKINK_CLIENT_SECRET: () => "",
+        QIKINK_SKUS: () => "",
+      } : {}),
     });
   }
 }

@@ -178,7 +178,7 @@ cache clearing (after commit, on the same thread).
 
 - **Threads:** 50 platform threads, virtual threads off (ADR-0013). The connection pool (10 per app) is the real concurrency limit; wait at most 5 s.
 - **Timeouts**: SMTP 10 s, R2 5 s connect and 15 s total. Both are only called outside transactions.
-- **Circuit breaker** (`resilience4j-circuitbreaker`) and Spring's `@Retryable` only where the network is real: R2, SMTP, and Razorpay in phase 2.
+- **Circuit breaker** (`resilience4j-circuitbreaker`) and Spring's `@Retryable` only where the network is real: R2, SMTP, Qikink (adventure only, ADR-0020), and Razorpay in phase 2. Qikink is called after commit from stored events and from a ten-minute job, never inside a transaction.
 - **Image decoding** limited to one at a time per app (a 4096 px image needs about 64 MB).
 - **Graceful shutdown** 25 s. Liveness and readiness probes; readiness needs Postgres, not Redis.
 - **Time** is UTC in the database. The India time zone is used only for order numbers and analytics months.

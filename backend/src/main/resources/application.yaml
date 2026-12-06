@@ -22,6 +22,15 @@ store:
     public-url: ${STORE_PUBLIC_URL:http://localhost:3000}
     from: ${MAIL_FROM:Matessa <orders@matessa.in>}
     staff-alert: ${STAFF_ALERT_EMAIL:}
+  # Qikink makes and ships some of the adventure store's pieces (ADR-0020). Off unless QIKINK_ENABLED is true, and
+  # refused in any other store. The sandbox until the owner moves to https://api.qikink.com.
+  qikink:
+    enabled: ${QIKINK_ENABLED:false}
+    base-url: ${QIKINK_BASE_URL:https://sandbox.qikink.com}
+    client-id: ${QIKINK_CLIENT_ID:}
+    client-secret: ${QIKINK_CLIENT_SECRET:}
+    # our SKU=Qikink "My Products" SKU, comma separated
+    skus: ${QIKINK_SKUS:}
 
 spring:
   application:

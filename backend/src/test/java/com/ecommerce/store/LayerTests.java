@@ -114,7 +114,8 @@ class LayerTests {
 			Map.entry("ContactQueryRepository", "ContactServiceImpl"),
 			Map.entry("SubscriberRepository", "SubscriberServiceImpl"),
 			Map.entry("AnalyticsRepository", "AnalyticsServiceImpl"),
-			Map.entry("SentMailRepository", "NotificationServiceImpl"));
+			Map.entry("SentMailRepository", "NotificationServiceImpl"),
+			Map.entry("FulfilmentRepository", "FulfilmentServiceImpl"));
 
 	/** Services work the same in a request and in a job, so they never see the request or the token. */
 	@Test

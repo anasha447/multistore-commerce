@@ -64,7 +64,7 @@ public class Api {
 	public Answer send(String method, String path, Object body, String token, Map<String, String> headers) {
 		HttpRequest.Builder request = HttpRequest
 			.newBuilder(URI.create("http://localhost:" + environment.getProperty("local.server.port") + path))
-			.header("X-Tenant-ID", "matessa")
+			.header("X-Tenant-ID", environment.getProperty("store.id", "matessa"))
 			.header("X-Forwarded-For", headers.getOrDefault("X-Forwarded-For", address()))
 			.method(method, (body != null) ? BodyPublishers.ofString(JSON.writeValueAsString(body)) : BodyPublishers.noBody());
 		if (body != null) {
