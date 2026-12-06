@@ -205,7 +205,7 @@
 }
 
 .sv-empty { display: grid; justify-items: center; gap: 12px; padding: clamp(40px, 7vw, 72px) 20px; text-align: center; border: 1px dashed var(--sv-line); border-radius: var(--sv-radius); }
-.sv-empty-mark { width: 64px; height: 40px; background: var(--text-secondary); opacity: 0.6; -webkit-mask: url("/logo/logo.webp") no-repeat center / contain; mask: url("/logo/logo.webp") no-repeat center / contain; }
+.sv-empty-mark { width: 74px; height: 46px; background: var(--text-secondary); opacity: 0.6; -webkit-mask: url("/logo/logo.webp") no-repeat center / contain; mask: url("/logo/logo.webp") no-repeat center / contain; }
 .sv-empty h2 { margin: 0; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: 22px; letter-spacing: 0.02em; }
 .sv-empty p { margin: 0; color: var(--text-secondary); max-width: 40ch; }
 

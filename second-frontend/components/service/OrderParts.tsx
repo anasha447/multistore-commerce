@@ -2,18 +2,14 @@
 // same wherever a shopper meets it: its status as steps, its lines, and its money.
 import type { OrderItem, OrderResponse, OrderStatus } from "@/lib/api";
 import { formatMoney } from "@/lib/utils/money";
+import { ORDER_JOURNEY, ORDER_STATUS_LABEL } from "@/lib/utils/orderStatus";
 
-export const STATUS_LABEL: Record<OrderStatus, string> = {
-  PENDING: "Pending",
-  PAID: "Paid",
-  SHIPPED: "Shipped",
-  DELIVERED: "Delivered",
-  CANCELLED: "Cancelled",
-};
+// The shopper sees four steps, the same names the console uses: Placed, Dispatched, In transit, Delivered.
+export const STATUS_LABEL = ORDER_STATUS_LABEL;
 
 const STATUS_CLASS: Record<OrderStatus, string> = {
   PENDING: "is-wait",
-  PAID: "is-wait",
+  PAID: "is-moving",
   SHIPPED: "is-moving",
   DELIVERED: "is-done",
   CANCELLED: "is-off",
@@ -31,7 +27,7 @@ export function formatOrderDate(iso: string, long = false): string {
 }
 
 const RANK: Record<OrderStatus, number> = { PENDING: 0, PAID: 1, SHIPPED: 2, DELIVERED: 3, CANCELLED: -1 };
-const STEPS = ["Placed", "Paid", "Shipped", "Delivered"];
+const STEPS = ORDER_JOURNEY.map((s) => ORDER_STATUS_LABEL[s]);
 
 const Tick = () => (
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

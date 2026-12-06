@@ -21,7 +21,7 @@ export default function OrderConfirmedPage() {
           <OrderConfirmed />
         </Suspense>
       </main>
-      <SiteFooter variant="minimal" />
+      <SiteFooter variant="full" />
     </>
   );
 }

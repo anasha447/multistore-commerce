@@ -1,7 +1,7 @@
 "use client";
 
-// The page after an order. It reads what the checkout left in sessionStorage (this tab only) for the email, the
-// total and the discount. Opened without that (a shared link, another tab) it shows the order number from the URL
+// The page after an order. It reads what the checkout left in sessionStorage (this tab only): who ordered, where it
+// goes, the lines and the money. Opened without that (a shared link, another tab) it shows the order number from the URL
 // and how to track it, and nothing else: an order number alone proves nothing, so nothing about the order is fetched.
 
 import { useMemo, useSyncExternalStore } from "react";
@@ -63,51 +63,95 @@ export function OrderConfirmed() {
         Order <b>{orderNumber}</b>
       </p>
 
-      {placed && (
-        <dl className="cko-done-sum">
-          <div>
-            <dt>Items</dt>
-            <dd>{placed.items}</dd>
-          </div>
-          {placed.discount > 0 && (
-            <div>
-              <dt>Saved</dt>
-              <dd>{formatMoney(placed.discount)}</dd>
-            </div>
-          )}
-          <div>
-            <dt>To pay on delivery</dt>
-            <dd className="is-total">{formatMoney(placed.total)}</dd>
-          </div>
-        </dl>
-      )}
-
       <p>
         {guest ? (
-          placed?.email ? (
-            <>
-              Your confirmation is on its way to <strong>{placed.email}</strong>. Keep your order number: with it and your email
-              you can track the order any time.
-            </>
-          ) : (
-            <>Your confirmation is on its way by email. Keep your order number to track the order.</>
-          )
+          <>Your confirmation is on its way by email. Keep your order number: with it and your email you can track the order any time.</>
         ) : (
           <>Your confirmation is on its way by email, and the order is in your account.</>
         )}
       </p>
 
-      <ol className="cko-done-next">
-        <li>
-          <b>We pack it</b> and email you when it ships.
-        </li>
-        <li>
-          <b>It rides to you.</b> Delivery is free.
-        </li>
-        <li>
-          <b>You pay on delivery.</b> Nothing has been charged.
-        </li>
-      </ol>
+      {placed?.address && (
+        <div className="cko-done-details">
+          <section className="cko-done-card" aria-labelledby="cko-done-customer">
+            <h2 id="cko-done-customer">Customer</h2>
+            <dl className="cko-done-rows">
+              <div>
+                <dt>Name</dt>
+                <dd>{placed.name}</dd>
+              </div>
+              {placed.email && (
+                <div>
+                  <dt>Email</dt>
+                  <dd>{placed.email}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Phone</dt>
+                <dd>{placed.phone}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="cko-done-card" aria-labelledby="cko-done-ship">
+            <h2 id="cko-done-ship">Delivering to</h2>
+            <address className="cko-done-addr">
+              {placed.name}
+              <br />
+              {placed.address.line1}
+              {placed.address.line2 && (
+                <>
+                  <br />
+                  {placed.address.line2}
+                </>
+              )}
+              <br />
+              {placed.address.city}, {placed.address.state} {placed.address.postalCode}
+              <br />
+              {placed.address.country}
+            </address>
+          </section>
+
+          {placed.lines?.length > 0 && (
+            <section className="cko-done-card is-wide" aria-labelledby="cko-done-items">
+              <h2 id="cko-done-items">Your order</h2>
+              <ul className="cko-done-lines">
+                {placed.lines.map((l) => (
+                  <li key={l.sku}>
+                    <span>
+                      {l.name}
+                      <small>
+                        {l.sku} · Qty {l.quantity}
+                      </small>
+                    </span>
+                    <b>{formatMoney(l.lineTotal)}</b>
+                  </li>
+                ))}
+              </ul>
+              <dl className="cko-done-totals">
+                <div>
+                  <dt>Subtotal</dt>
+                  <dd>{formatMoney(placed.subtotal)}</dd>
+                </div>
+                {placed.discount > 0 && (
+                  <div>
+                    <dt>Discount</dt>
+                    <dd>−{formatMoney(placed.discount)}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Delivery</dt>
+                  <dd>Free</dd>
+                </div>
+                <div className="is-total">
+                  <dt>To pay on delivery</dt>
+                  <dd>{formatMoney(placed.total)}</dd>
+                </div>
+              </dl>
+            </section>
+          )}
+        </div>
+      )}
 
       <div className="cko-done-actions">
         <Link className="btn btn-outline" href={trackHref}>

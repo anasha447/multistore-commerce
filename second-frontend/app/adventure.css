@@ -91,6 +91,7 @@
 
 
 :root {
+  color-scheme: light;
   --accent:        #FF6B1A;
   --accent-hover:  #E65A0E;
   --accent-tint:   #FFE7D6;
@@ -117,6 +118,7 @@
   --shadow-overlay: 0 12px 32px rgba(20,23,28,.18);
 }
 [data-theme="dark"] {
+  color-scheme: dark; /* native fields, pickers and scrollbars follow the dark theme */
   --bg-page:        #14171C;
   --bg-surface:     #1C2128;
   --bg-raised:      #242B33;
@@ -194,7 +196,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 }
 .brand-lockup { display: flex; align-items: center; gap: 10px; color: var(--text-primary); }
 .logo-mark {
-  width: 42px; height: 26px;
+  width: 48px; height: 30px;
   background-color: var(--text-primary);
   -webkit-mask: url("/logo/logo.webp") no-repeat center / contain;
           mask: url("/logo/logo.webp") no-repeat center / contain;
@@ -291,6 +293,16 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .input-wrap .text-input { padding-left: 44px; }
 .text-input::placeholder { color: var(--text-secondary); }
 .text-input:focus { outline: none; border-color: var(--cool); }
+/* the browser's autofill paints its own light box; keep the field in the theme's colours */
+.text-input:-webkit-autofill,
+.text-input:-webkit-autofill:hover,
+.text-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text-primary);
+  caret-color: var(--text-primary);
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-surface) inset;
+          box-shadow: 0 0 0 1000px var(--bg-surface) inset;
+  transition: background-color 600000s 0s;
+}
 .text-input:focus-visible { outline: 2px solid var(--cool); outline-offset: 1px; }
 
 /* ============ QTY STEPPER ============ */
@@ -364,7 +376,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 
 /* ============ FOOTER ============ */
 .footer { padding: 28px 16px 24px; text-align: center; color: var(--text-secondary); font-size: 13px; }
-.footer .logo-mark { display: block; margin: 0 auto 12px; opacity: .8; width: 128px; height: 80px; }
+.footer .logo-mark { display: block; margin: 0 auto 12px; opacity: .8; width: 147px; height: 92px; }
 .footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; margin-bottom: 10px; }
 .footer nav a { color: var(--text-secondary); font-weight: 500; min-height: 44px; display: inline-flex; align-items: center; }
 
@@ -374,7 +386,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   display: grid; place-items: center; min-width: 44px; min-height: 44px;
 }
-.logo-center .logo-mark { width: 104px; height: 64px; }
+.logo-center .logo-mark { width: 120px; height: 74px; }
 .topbar-right { display: flex; gap: 2px; }
 .cart-action { position: relative; }
 .cart-action .mini-count {
@@ -411,7 +423,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   display: flex; align-items: center; gap: 12px;
   padding: 16px; border-bottom: 1px solid var(--border);
 }
-.drawer-head .logo-mark { width: 44px; height: 28px; }
+.drawer-head .logo-mark { width: 51px; height: 32px; }
 .drawer-head .who { flex: 1; min-width: 0; }
 .drawer-head .who .name { font-family: var(--font-display); text-transform: uppercase; font-size: 15px; letter-spacing: .02em; color: var(--text-primary); line-height: 1.2; }
 .drawer-head .who .sub { font-size: 12.5px; color: var(--cool); font-weight: 600; }
@@ -1145,7 +1157,7 @@ body { background: var(--bg-page); }
 }
 .dk-nav a:hover { color: var(--accent); }
 .dk-logo { justify-self: center; display: grid; place-items: center; min-width: 44px; min-height: 44px; }
-.dk-logo .logo-mark { width: 108px; height: 66px; }
+.dk-logo .logo-mark { width: 124px; height: 76px; }
 .dk-actions { display: flex; align-items: center; gap: 2px; justify-self: end; }
 @media (max-width: 880px) { .dk-nav { gap: 14px; } .dk-nav a { font-size: 13.5px; } }
 @media (max-width: 720px) {
@@ -1214,7 +1226,7 @@ body { background: var(--bg-page); }
   max-width: 1280px; margin: 0 auto; padding: clamp(44px, 6vh, 68px) clamp(20px, 5vw, 64px) 36px;
   display: grid; grid-template-columns: 1.7fr 1fr 1fr 1fr; gap: clamp(24px, 4vw, 56px);
 }
-.dk-foot-brand .logo-mark { width: 116px; height: 72px; margin-bottom: 16px; }
+.dk-foot-brand .logo-mark { width: 133px; height: 83px; margin-bottom: 16px; }
 .dk-foot-brand p { color: var(--text-secondary); font-size: 14.5px; line-height: 1.6; max-width: 36ch; }
 .dk-foot-col h3 {
   font-family: var(--font-display); text-transform: uppercase; font-weight: 400;

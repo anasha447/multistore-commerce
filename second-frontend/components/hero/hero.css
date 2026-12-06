@@ -51,8 +51,8 @@
   top: 22px;
   left: 50%;
   translate: -50% 0;
-  width: 56px;
-  height: 56px;
+  width: 64px;
+  height: 64px;
   background-color: #eef1f4;
   -webkit-mask: url("/logo/logo.webp") no-repeat center / contain;
   mask: url("/logo/logo.webp") no-repeat center / contain;

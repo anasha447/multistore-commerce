@@ -30,8 +30,8 @@
 }
 .auth-logo {
   display: block;
-  width: 112px;
-  height: 68px;
+  width: 129px;
+  height: 78px;
   margin: 0 auto 20px;
   background-color: var(--text-primary);
   -webkit-mask: url("/logo/logo.webp") no-repeat center / contain;
