@@ -23,11 +23,11 @@ export const FLIGHT_STOPS: FlightStop[] = [
   },
   {
     src: "/flight/flight-02.webp",
-    width: 1280,
-    height: 960,
+    width: 572,
+    height: 627,
     title: "The edge",
-    line: "Arms out at launch, the whole valley under my boots.",
-    alt: "The founder from behind with his arms spread wide on a grassy launch ridge above a hazy valley",
+    line: "A few running steps, the wing fills overhead, and the ground runs out.",
+    alt: "The founder running down a grassy launch field as a red paraglider wing fills above him",
   },
   {
     src: "/flight/flight-03.webp",
@@ -55,11 +55,11 @@ export const FLIGHT_STOPS: FlightStop[] = [
   },
   {
     src: "/flight/flight-06.webp",
-    width: 575,
-    height: 1280,
+    width: 960,
+    height: 1195,
     title: "The next line",
     line: "On the ridge, already pointing at the next one.",
-    alt: "The founder on a rocky ridge with his flying bag, pointing out over the clouds",
+    alt: "The founder on a rocky ridge with his flying bag, pointing out over the valley",
   },
   {
     src: "/flight/flight-07.webp",
