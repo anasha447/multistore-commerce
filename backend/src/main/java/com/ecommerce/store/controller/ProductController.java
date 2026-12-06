@@ -27,8 +27,9 @@ class ProductController {
 	private final ProductService productService;
 
 	@GetMapping
-	Page<ProductResponse> list(@RequestParam(required = false) Long categoryId, Pageable pageable) {
-		return productService.list(categoryId, pageable);
+	Page<ProductResponse> list(@RequestParam(required = false) Long categoryId,
+			@RequestParam(defaultValue = "false") boolean includeInactive, Pageable pageable) {
+		return productService.list(categoryId, includeInactive, pageable);
 	}
 
 	@GetMapping("/{id}")
