@@ -168,3 +168,16 @@ when entering the site.
   while the next page waits for data; a page ready at once shows nothing.
 - `components/home/HeroFlavorCycler.tsx`: the hero holds the loader (`data-loader-hold`) until its 3D pouch is drawn or the
   flat pouch is chosen.
+
+## Fourteenth amendment, 6 December 2026
+
+The owner asked for products to be deactivated and reactivated from both consoles, for the catalogue to be filtered, for
+prices to be labelled in rupees, and for uploaded photos to show when the storefront runs in a container.
+
+- `components/admin/ProductEditor.tsx`, `lib/server/adminCatalog.ts`: a product can be deactivated and reactivated from its
+  editor; inactive products stay in the console's list.
+- `app/admin/catalog/page.tsx`, `components/admin/CatalogView.tsx`: the catalogue is filtered by status and category.
+- `components/admin/ProductModal.tsx`, `components/admin/DiscountModal.tsx`: prices and fixed discounts are labelled in rupees.
+- `app/media/[...path]/route.ts`, `next.config.ts`, `middleware.ts`: uploaded images (`/media/*`) are passed to the backend
+  by a route that reads the backend's address at run time. The rewrite it replaces was fixed when the image was built, so in
+  a container every picture showed only its name. The middleware leaves `/media/*` alone.
