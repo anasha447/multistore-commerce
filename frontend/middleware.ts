@@ -43,6 +43,6 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Page routes only — exclude Next internals, static design assets, and all /api/*.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|design/|api/).*)"],
+  // Page routes only — exclude Next internals, static design assets, all /api/* and uploaded images (/media/*).
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|design/|api/|media/).*)"],
 };

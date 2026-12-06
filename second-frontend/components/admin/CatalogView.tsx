@@ -9,7 +9,22 @@ import { ProductModal } from "./ProductModal";
 import { api } from "@/lib/api";
 import { formatMoney } from "@/lib/utils/money";
 import type { CategoryResponse } from "@/lib/api";
-import type { AdminCatalog } from "@/lib/server/adminCatalog";
+import type { AdminCatalog, CatalogStatus } from "@/lib/server/adminCatalog";
+
+const STATUSES: { value: CatalogStatus; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "active", label: "Active" },
+  { value: "inactive", label: "Inactive" },
+];
+
+/** The catalog's address for a status and a category; "all" and no category are left out. */
+function catalogHref(status: CatalogStatus, categoryId: number | null): string {
+  const q = new URLSearchParams();
+  if (status !== "all") q.set("status", status);
+  if (categoryId !== null) q.set("category", String(categoryId));
+  const s = q.toString();
+  return s ? `/admin/catalog?${s}` : "/admin/catalog";
+}
 
 export function CatalogView({ data }: { data: AdminCatalog }) {
   const router = useRouter();
@@ -35,8 +50,7 @@ export function CatalogView({ data }: { data: AdminCatalog }) {
       <div className="page-head">
         <div className="ttl">
           <p>
-            {data.products.filter((p) => p.active).length} active products across{" "}
-            {data.categoryTree.length} categories.
+            Products and the categories they sit in. Deactivated products stay here, marked Inactive.
           </p>
         </div>
         <button className="btn btn-primary" type="button" onClick={() => setProdModal(true)}>
@@ -80,10 +94,48 @@ export function CatalogView({ data }: { data: AdminCatalog }) {
         <div className="card">
           <div className="card-head">
             <h3>Products</h3>
-            <span className="sub">{data.products.length} shown</span>
+            <span className="sub">
+              {data.matching > data.products.length
+                ? `${data.products.length} of ${data.matching} shown`
+                : `${data.matching} ${data.matching === 1 ? "product" : "products"}`}
+            </span>
+          </div>
+          <div className="card-body" style={{ paddingBottom: 0 }}>
+            <div className="filter-row">
+              <div className="filter-row" role="group" aria-label="Filter by status">
+                {STATUSES.map((s) => (
+                  <a
+                    key={s.value}
+                    className={`f-chip${data.status === s.value ? " is-active" : ""}`}
+                    href={catalogHref(s.value, data.categoryId)}
+                    aria-current={data.status === s.value ? "true" : undefined}
+                  >
+                    {s.label}
+                  </a>
+                ))}
+              </div>
+              <select
+                className="text-input"
+                aria-label="Filter by category"
+                style={{ width: "auto", minWidth: 200, marginLeft: "auto" }}
+                value={data.categoryId ?? ""}
+                onChange={(e) => router.push(catalogHref(data.status, e.target.value ? Number(e.target.value) : null))}
+              >
+                <option value="">All categories</option>
+                {data.categoryTree.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {`${"\u00a0\u00a0".repeat(c.depth)}${c.name}`}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
           {data.products.length === 0 ? (
-            <EmptyBlock title="No products yet">Create your first product to start the catalog.</EmptyBlock>
+            data.status === "all" && data.categoryId === null ? (
+              <EmptyBlock title="No products yet">Create your first product to start the catalog.</EmptyBlock>
+            ) : (
+              <EmptyBlock title="Nothing matches">No product with this status in this category.</EmptyBlock>
+            )
           ) : (
             <div className="tbl-wrap" style={{ marginTop: 10 }}>
               <table className="tbl">
