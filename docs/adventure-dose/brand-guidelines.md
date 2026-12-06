@@ -14,7 +14,7 @@ An expedition hub that happens to sell gear: light "blueprint" paper with mounta
 of rock and sky, and one hot orange that means *go*.
 
 - **Light world (blueprint):** planning, the founder's face, the map. `#EEF1F4` paper, ink lines.
-- **Dark world (field):** the ride, the flight, the shop. `#14171C` and its surfaces.
+- **Dark world (field):** the ride, the flight, the shop. `#14171C` and its surfaces The About page is in the dark world too, in either theme (owner's choice), with the contour paper faint behind it.
 - **Orange:** the drop, the launch, the buy button. Used little, so it is never ignored.
 
 ---

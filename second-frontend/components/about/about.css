@@ -1,42 +1,39 @@
-/* The About page: the light world (blueprint paper, ink lines) in either theme, docs/adventure-dose/brand-guidelines.md
-   §1–2. Orange is only ever a line or a fill here, never text (2.5 : 1 on paper). */
+/* The About page: the dark field world in either theme, docs/adventure-dose/brand-guidelines.md §1–2, with the contour
+   paper running faintly behind the whole page, edge to edge. Orange is a line or a fill, and the chapter numbers. */
 
 .ab-page {
-  --bg-page: #eef1f4;
-  --bg-surface: #ffffff;
-  --bg-raised: #f4f6f8;
-  --text-primary: #14171c;
-  --text-secondary: #5a6675;
-  --border: rgba(20, 23, 28, 0.12);
-  --ab-ink: #14171c;
-  --ab-muted: #5a6675;
-  --ab-line: rgba(20, 23, 28, 0.16);
+  --bg-page: #14171c;
+  --bg-surface: #1c2128;
+  --bg-raised: #242b33;
+  --text-primary: #eef1f4;
+  --text-secondary: #9aa7b5;
+  --border: rgba(238, 241, 244, 0.14);
+  --ab-ink: #eef1f4;
+  --ab-muted: #9aa7b5;
+  --ab-line: rgba(238, 241, 244, 0.14);
+  color-scheme: dark;
   background: var(--bg-page);
   color: var(--text-primary);
 }
+/* the sides of the phone column, and the overscroll, are the same dark */
+body:has(.ab-page) { background: #14171c; }
 
-.ab { position: relative; max-width: 1040px; margin: 0 auto; padding: 0 clamp(16px, 5vw, 48px); }
-/* the contour paper, faint, behind the first screen */
-.ab::before {
+/* the contour paper, faint, across the full width and the full length of the chapters */
+.ab-reveal { position: relative; isolation: isolate; }
+.ab-reveal::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto;
-  height: min(720px, 90vh);
-  background: linear-gradient(var(--ab-ink) 40%, transparent);
-  opacity: 0.1;
+  inset: 0;
+  z-index: -1;
+  background: #eef1f4;
+  opacity: 0.06;
   pointer-events: none;
   -webkit-mask: url("/flight/contour-pattern.webp") center top / 2480px auto repeat;
           mask: url("/flight/contour-pattern.webp") center top / 2480px auto repeat;
 }
 
-.ab-kicker {
-  display: block;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ab-muted);
-}
+.ab { position: relative; max-width: 1040px; margin: 0 auto; padding: 0 clamp(16px, 5vw, 48px); }
+
 .ab-hero { position: relative; padding: clamp(40px, 8vw, 104px) 0 clamp(24px, 4vw, 40px); }
 .ab-title {
   margin: 14px 0 0;
@@ -62,6 +59,7 @@
   padding: clamp(48px, 8vw, 112px) 0;
 }
 .ab-ch + .ab-ch { border-top: 1px solid var(--ab-line); }
+.ab-ch-3 .ab-photo { border-color: rgba(255, 107, 26, 0.3); }
 .ab-ch-2 { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
 .ab-ch-2 .ab-photo { order: 2; }
 .ab-ch-3 { align-items: start; }
@@ -90,20 +88,21 @@
 .ab-photo::after { right: 12px; bottom: 12px; border-left: 0; border-top: 0; }
 
 .ab-ch-text { position: relative; display: grid; gap: clamp(18px, 2.4vw, 28px); }
-.ab-ch-head { position: relative; isolation: isolate; }
+.ab-ch-head { display: grid; gap: 14px; }
+/* "01 / 04" with a rule running to the edge of the column, telemetry style; never behind the title */
 .ab-ch-num {
-  position: absolute;
-  top: -0.42em;
-  left: -0.06em;
-  z-index: -1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   font-family: var(--font-display);
-  font-size: clamp(96px, 13vw, 180px);
   line-height: 1;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(20, 23, 28, 0.14);
   pointer-events: none;
   user-select: none;
 }
+.ab-ch-num b { font-weight: 400; font-size: clamp(40px, 4.4vw, 56px); color: var(--accent); }
+.ab-ch-num i { font-style: normal; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; color: var(--ab-muted); }
+.ab-ch-num::after { content: ""; flex: 1; align-self: center; height: 1px; background: var(--ab-line); }
+.ab-ch-head .ab-h2 { margin: 0; }
 .ab-body p { margin: 0 0 14px; font-size: 17px; line-height: 1.65; color: var(--ab-muted); max-width: 52ch; }
 .ab-body p:last-child { margin-bottom: 0; }
 .ab-body .ab-strong { color: var(--ab-ink); font-weight: 600; }
@@ -199,7 +198,9 @@
 }
 /* the text stands on the right, clear of the rider */
 .ab-drop-in > * { grid-column: 2; }
-.ab-drop .ab-kicker { color: var(--accent); }
+.ab-drop .ab-ch-num::after { background: rgba(238, 241, 244, 0.2); }
+.ab-drop .ab-ch-num i { color: rgba(238, 241, 244, 0.6); }
+.ab-drop-cta { margin-top: 8px; }
 .ab-drop-title {
   margin: 0;
   font-family: var(--font-display);
@@ -207,7 +208,7 @@
   text-transform: uppercase;
   letter-spacing: 0.02em;
   line-height: 0.96;
-  font-size: clamp(44px, 5.2vw, 76px);
+  font-size: clamp(40px, 4.4vw, 64px);
 }
 .ab-drop .ab-body p { color: rgba(238, 241, 244, 0.78); max-width: 46ch; }
 .ab-drop .ab-body .ab-strong { color: #eef1f4; }
@@ -236,8 +237,6 @@
 .ab-reveal.is-live .ab-trilogy li:nth-child(3) { transition-delay: 0.24s; }
 .ab-reveal.is-live .ab-body[data-reveal] { transition-delay: 0.1s; }
 
-/* ---------- the shelves, from the store's own categories ---------- */
-.ab-shelves { padding: clamp(32px, 5vw, 64px) 0; border-top: 1px solid var(--ab-line); }
 .ab-h2 {
   margin: 10px 0 clamp(16px, 2.4vw, 28px);
   font-family: var(--font-display);
@@ -248,79 +247,33 @@
   line-height: 1;
   color: var(--ab-ink);
 }
-.ab-shelf-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.ab-shelf {
+
+/* ---------- phones: the 430px column below lg ---------- */
+.shell.ab-page .ab-ch,
+.shell.ab-page .ab-ch-2 { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.shell.ab-page .ab-ch-2 .ab-photo { order: 0; justify-self: end; }
+.shell.ab-page .ab-ch .ab-photo { width: 86%; }
+.shell.ab-page .ab-ch-3 .ab-photo { position: relative; top: 0; }
+/* the last photo stands on its own at 4:5, cropped to keep the rider's face and the front of the motorcycle, and fades
+   into the dark where the text starts */
+.shell.ab-page .ab-drop { display: block; min-height: 0; background: var(--bg-page); }
+.shell.ab-page .ab-drop::before { display: none; }
+.shell.ab-page .ab-drop-bg {
   position: relative;
-  display: grid;
-  gap: 6px;
-  min-height: 112px;
-  padding: 18px 20px;
-  border: 1px solid var(--ab-line);
-  border-radius: 6px;
-  background: var(--bg-surface);
-  color: var(--ab-ink);
-  text-decoration: none;
-  transition: border-color 0.2s ease-out, transform 0.2s ease-out;
+  inset: auto;
+  z-index: auto;
+  display: block;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-position: 54% 30%;
+  transform: none;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+          mask-image: linear-gradient(#000 62%, transparent);
 }
-.ab-shelf::after {
-  content: "";
-  position: absolute;
-  left: 20px;
-  right: 20px;
-  bottom: -1px;
-  height: 2px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.3s ease-out;
+.shell.ab-page .ab-drop-in {
+  position: relative;
+  margin-top: -72px;
+  padding-top: 0;
+  grid-template-columns: minmax(0, 1fr);
 }
-.ab-shelf:hover { border-color: rgba(20, 23, 28, 0.3); }
-.ab-shelf:hover::after { transform: none; }
-.ab-shelf:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.25); border-color: var(--accent); }
-.ab-shelf-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.ab-shelf-name { font-family: var(--font-display); font-size: clamp(18px, 1.8vw, 22px); text-transform: uppercase; letter-spacing: 0.02em; }
-.ab-shelf-count { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; color: var(--ab-muted); white-space: nowrap; }
-.ab-shelf-desc { font-size: 15px; line-height: 1.55; color: var(--ab-muted); }
-
-/* ---------- the sign-off ---------- */
-.ab-signoff { display: grid; justify-items: center; gap: 18px; padding: clamp(32px, 6vw, 72px) 0 clamp(48px, 8vw, 104px); text-align: center; }
-.ab-wing {
-  width: 74px;
-  height: 46px;
-  background: var(--ab-ink);
-  -webkit-mask: url("/logo/logo.webp") no-repeat center / contain;
-          mask: url("/logo/logo.webp") no-repeat center / contain;
-}
-.ab-signoff p {
-  margin: 0;
-  font-family: var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  font-size: clamp(22px, 2.8vw, 36px);
-  line-height: 1.1;
-  color: var(--ab-ink);
-}
-
-/* ---------- phones ---------- */
-@media (max-width: 760px) {
-  .ab-ch,
-  .ab-ch-2 { grid-template-columns: minmax(0, 1fr); gap: 28px; }
-  .ab-ch-2 .ab-photo { order: 0; }
-  .ab-ch .ab-photo { width: 86%; }
-  .ab-ch-2 .ab-photo { justify-self: end; }
-  .ab-ch-3 .ab-photo { position: relative; top: 0; }
-  .ab-ch-num { font-size: 88px; }
-  .ab-drop { min-height: 88svh; }
-  .ab-drop-in { grid-template-columns: minmax(0, 1fr); }
-  .ab-drop-in > * { grid-column: 1; }
-  .ab-drop-bg { object-position: 35% center; }
-  .ab-drop::before {
-    background: linear-gradient(0deg, rgba(20, 23, 28, 0.95) 0%, rgba(20, 23, 28, 0.82) 45%, rgba(20, 23, 28, 0.15) 80%);
-  }
-  .ab-shelf-list { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ab-shelf,
-  .ab-shelf::after { transition: none; }
-}
+.shell.ab-page .ab-drop-in > * { grid-column: 1; }
