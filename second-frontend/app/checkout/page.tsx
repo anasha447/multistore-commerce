@@ -1,76 +1,50 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { TopBar } from "@/components/layout/TopBar";
 import { DesktopHeader } from "@/components/layout/DesktopHeader";
-import { DesktopFooter } from "@/components/layout/DesktopFooter";
-import { CheckoutForm } from "@/components/checkout/CheckoutForm";
-import { GuestCheckout } from "@/components/checkout/GuestCheckout";
+import { CheckoutView } from "@/components/checkout/CheckoutView";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/lib/session/cookies";
-import { getCurrentUser } from "@/lib/server/session";
-import { getCartView } from "@/lib/server/cart";
+import { getCurrentUser, serverGet } from "@/lib/server/session";
+import type { CartResponse } from "@/lib/api";
+import "@/components/checkout/checkout.css";
 
+// Rendered per request and never cached (a dynamic page is sent with Cache-Control: no-store), so a filled
+// checkout is not brought back from the back/forward cache. The form is rendered once; only the bar above it
+// differs between a phone and a computer. No footer: nothing should pull the shopper away mid-order.
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Checkout — Adventure Dose",
+  robots: { index: false, follow: false },
+};
 
-export default async function CheckoutPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ coupon?: string }>;
-}) {
+export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ coupon?: string }> }) {
   const { coupon } = await searchParams;
-  const initialCoupon = coupon && coupon.trim() ? coupon.trim().slice(0, 40) : null;
+  const initialCoupon = coupon && coupon.trim() ? coupon.trim().slice(0, 64) : null;
 
   const jar = await cookies();
   const authed = jar.has(ACCESS_COOKIE) || jar.has(REFRESH_COOKIE);
+  const user = authed ? await getCurrentUser() : null;
 
-  // Guest checkout: no account. The cart is client-side, so a client component reads and
-  // re-prices it, then submits to the public guest-checkout endpoint.
-  if (!authed) {
-    return (
-      <>
-        <div className="lg:hidden">
-          <div className="shell" data-quickadd="off">
-            <TopBar />
-            <GuestCheckout initialCoupon={initialCoupon} />
-          </div>
-        </div>
-        <div className="dk hidden lg:block">
-          <DesktopHeader />
-          <div className="dk-wrap">
-            <GuestCheckout initialCoupon={initialCoupon} />
-          </div>
-          <DesktopFooter />
-        </div>
-      </>
-    );
+  // Signed in: an empty server cart never reaches the form. (A guest's basket lives in the browser, so the
+  // checkout applies the same rule there.)
+  if (user) {
+    const cart = await serverGet<CartResponse>("/api/cart");
+    if (cart && cart.items.length === 0) redirect("/cart");
   }
-
-  const [cart, user] = await Promise.all([getCartView(), getCurrentUser()]);
-  if (!cart || cart.items.length === 0) redirect("/cart");
-
-  const userInfo = user
-    ? { email: user.email, fullName: `${user.firstName} ${user.lastName}`.trim() }
-    : null;
+  const userInfo = user ? { email: user.email, fullName: `${user.firstName} ${user.lastName}`.trim() } : null;
 
   return (
-    <>
-      {/* Mobile (< lg): bare shell + sticky place-order bar (no tab bar on checkout) */}
-      <div className="lg:hidden">
-        <div className="shell" data-quickadd="off">
-          <TopBar />
-          <CheckoutForm cart={cart} user={userInfo} initialCoupon={initialCoupon} />
-        </div>
+    <div className="cko-page">
+      <div className="cko-bar-phone lg:hidden">
+        <TopBar />
       </div>
-
-      {/* Desktop (≥ lg): 2-column — form left, summary + place order right */}
-      <div className="dk hidden lg:block">
+      <div className="hidden lg:block">
         <DesktopHeader />
-        <div className="dk-wrap">
-          <CheckoutForm cart={cart} user={userInfo} initialCoupon={initialCoupon} />
-        </div>
-        <DesktopFooter />
       </div>
-    </>
+      <main>
+        <CheckoutView user={userInfo} initialCoupon={initialCoupon} guest={!user} />
+      </main>
+    </div>
   );
 }
