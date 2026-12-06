@@ -5,7 +5,7 @@
   --fl-ink: #14171c;
   --fl-light: #eef1f4;
   --fl-dim: rgba(238, 241, 244, 0.62);
-  --fl-accent: #ff6b1a;
+  --fl-accent: var(--accent);
   position: relative;
   background: var(--fl-ink);
   color: var(--fl-light);

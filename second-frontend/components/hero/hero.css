@@ -90,7 +90,7 @@
   pointer-events: none;
 }
 .ad-drop-lockup span { display: block; visibility: hidden; }
-.ad-drop-lockup .ad-drop-dose { color: #ff6b1a; }
+.ad-drop-lockup .ad-drop-dose { color: var(--accent); }
 
 /* the stage's foot fades into the dark page below before it lets go */
 .ad-drop-fade {

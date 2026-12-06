@@ -170,14 +170,14 @@ export function HeroExperience() {
       <div className="ad-drop-stage">
         <div className="ad-hero-still" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element -- a decorative first frame, replaced by WebGL */}
-          <img src="/assets/hero-face-cutout.webp" alt="" />
+          <img src="/assets/hero-face-cutout.webp" alt="" width={1664} height={1535} fetchPriority="high" />
         </div>
         <canvas ref={canvasRef} className="ad-hero-canvas" aria-hidden="true" />
         <div className="ad-drop-gliders" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element -- decorative photo cut-outs over the WebGL sky */}
-          <img className="ad-glider ad-glider-far" src="/assets/glider-teal.webp" alt="" />
+          <img className="ad-glider ad-glider-far" src="/assets/glider-teal.webp" alt="" width={92} height={95} />
           {/* eslint-disable-next-line @next/next/no-img-element -- decorative photo cut-outs over the WebGL sky */}
-          <img className="ad-glider ad-glider-near" src="/assets/glider-red.webp" alt="" />
+          <img className="ad-glider ad-glider-near" src="/assets/glider-red.webp" alt="" width={132} height={123} />
         </div>
         <span className="ad-hero-mark" role="img" aria-label="Adventure Dose" />
         <p className="ad-drop-lockup">
@@ -189,7 +189,7 @@ export function HeroExperience() {
       {/* reduced motion or no WebGL: the landing as a second still frame */}
       <div className="ad-drop-landed" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element -- a decorative still frame */}
-        <img src="/assets/scene-founder-dawn.webp" alt="" loading="lazy" />
+        <img src="/assets/scene-founder-dawn.webp" alt="" width={2752} height={1536} loading="lazy" decoding="async" />
         <p className="ad-drop-lockup is-static">
           <span>Adventure</span>
           <span className="ad-drop-dose">Dose</span>

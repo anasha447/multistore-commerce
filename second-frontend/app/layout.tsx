@@ -9,6 +9,8 @@ import { CartProvider } from "@/components/cart/CartContext";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { NewsletterPopup } from "@/components/newsletter/NewsletterPopup";
 import { SiteLoader } from "@/components/layout/SiteLoader";
+import { siteUrl } from "@/lib/server/siteUrl";
+import { DEFAULT_SHARE_IMAGE, SHARE_DEFAULTS } from "@/lib/seo";
 
 // Google fonts → CSS variables consumed by the design tokens in adventure.css
 // (--font-body, --font-action, --font-mono). Sprintura/Magnetar (display) are
@@ -28,11 +30,18 @@ const jetBrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains",
 });
 
-export const metadata: Metadata = {
-  title: "Adventure Dose — Home",
-  description:
-    "Outdoor & adventure gear — helmets, clothes, and artwork. Every piece has a story.",
-};
+const DESCRIPTION = "Riding and flying gear built in the air and on the road: helmets, apparel and artwork. Every piece has a story.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    metadataBase: await siteUrl(),
+    title: { default: "Adventure Dose — Built for the drop", template: "%s — Adventure Dose" },
+    description: DESCRIPTION,
+    applicationName: "Adventure Dose",
+    openGraph: { ...SHARE_DEFAULTS, description: DESCRIPTION, images: [DEFAULT_SHARE_IMAGE] },
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 export default async function RootLayout({
   children,

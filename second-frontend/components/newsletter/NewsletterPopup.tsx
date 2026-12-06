@@ -101,6 +101,7 @@ export function NewsletterPopup({ guest }: { guest: boolean }) {
           <input
             className="text-input nl-input"
             type="email"
+            maxLength={254}
             placeholder="you@email.com"
             aria-label="Email"
             value={email}

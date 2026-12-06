@@ -364,6 +364,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 textarea.text-input { padding: 10px 12px; min-height: 70px; resize: vertical; }
 .text-input::placeholder { color: var(--text-secondary); opacity: .7; }
 .text-input:focus { outline: none; border-color: var(--cool); }
+.text-input:focus-visible { outline: 2px solid var(--cool); outline-offset: 1px; }
 select.text-input { appearance: none; background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235A6675' stroke-width='2'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 34px; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .mono-input { font-family: var(--font-mono); font-size: 13.5px; letter-spacing: .04em; text-transform: uppercase; }
@@ -864,7 +865,7 @@ select.text-input { appearance: none; background-image: url("data:image/svg+xml;
   margin-top: 30px;
   padding: 10px 18px;
   border-radius: 999px;
-  background: #FF6B1A;
+  background: var(--accent);
   color: #3A1500;
   font-weight: 600;
   font-size: 14.5px;

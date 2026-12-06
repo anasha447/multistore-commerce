@@ -34,7 +34,7 @@ function address(json: string): string {
 
 export async function generateMetadata({ params }: { params: Promise<{ orderNumber: string }> }) {
   const { orderNumber } = await params;
-  return { title: `Order ${orderNumber} — Adventure Dose` };
+  return { title: `Order ${orderNumber}`, robots: { index: false, follow: false } };
 }
 
 function Order({ order }: { order: OrderResponse }) {

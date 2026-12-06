@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -19,7 +20,8 @@ const GUEST_KEY = "ad_guest_cart";
  *  totals stay server-authoritative (never computed client-side). */
 type GuestLine = { productVariantId: number; quantity: number };
 
-function readGuest(): GuestLine[] {
+/** The guest basket as stored, lines that do not look like lines dropped. */
+export function readGuest(): GuestLine[] {
   if (typeof window === "undefined") return [];
   try {
     const raw = JSON.parse(localStorage.getItem(GUEST_KEY) || "[]");
@@ -74,6 +76,9 @@ export function CartProvider({ children, authed }: { children: ReactNode; authed
   const [images, setImages] = useState<Record<number, string>>({});
   const [isOpen, setIsOpen] = useState(false);
   const imgCache = useRef<Map<number, string>>(new Map());
+  // Every change to the cart takes a ticket; an answer is shown only if no newer change started after it, so a slow
+  // answer to an old click can never overwrite a newer one.
+  const ticket = useRef(0);
 
   // Resolve a primary image per cart line (backend cart lines carry none). Cached.
   const enrich = useCallback(async (c: CartResponse) => {
@@ -94,33 +99,37 @@ export function CartProvider({ children, authed }: { children: ReactNode; authed
   }, []);
 
   const apply = useCallback(
-    async (c: CartResponse) => {
+    async (c: CartResponse, mine: number) => {
+      if (mine !== ticket.current) return; // a newer change is on its way
       setCart(c);
       await enrich(c);
     },
     [enrich],
   );
 
-  // Guest cart: re-price the local lines (or show empty).
+  // Guest cart: re-price the local lines (or show empty). A failed pricing keeps what is shown.
   const priceGuest = useCallback(async () => {
+    const mine = ++ticket.current;
     const lines = readGuest();
     if (lines.length === 0) {
       setCart(EMPTY_GUEST_CART);
       return;
     }
     try {
-      await apply(await api.cart.price(lines));
+      await apply(await api.cart.price(lines), mine);
     } catch {
-      setCart(EMPTY_GUEST_CART);
+      /* keep what is shown */
     }
   }, [apply]);
 
+  // A failed refresh keeps the last cart that loaded; null only when none ever did (the checkout then offers to retry).
   const refresh = useCallback(async () => {
     if (authed) {
+      const mine = ++ticket.current;
       try {
-        await apply(await api.cart.get());
+        await apply(await api.cart.get(), mine);
       } catch {
-        setCart(null); // transient error → treat as empty
+        /* keep what is shown */
       }
     } else {
       await priceGuest();
@@ -143,11 +152,12 @@ export function CartProvider({ children, authed }: { children: ReactNode; authed
           }
           writeGuest([]);
         }
+        const mine = ++ticket.current;
         try {
           const c = await api.cart.get();
-          if (!cancelled) await apply(c);
+          if (!cancelled) await apply(c, mine);
         } catch {
-          if (!cancelled) setCart(null);
+          /* nothing loaded yet: the cart stays empty until a refresh works */
         }
       } else if (!cancelled) {
         await priceGuest();
@@ -162,7 +172,8 @@ export function CartProvider({ children, authed }: { children: ReactNode; authed
   const addItem = useCallback(
     async (productVariantId: number, quantity = 1) => {
       if (authed) {
-        await apply(await api.cart.addItem({ productVariantId, quantity }));
+        const mine = ++ticket.current;
+        await apply(await api.cart.addItem({ productVariantId, quantity }), mine);
         return;
       }
       const lines = readGuest();
@@ -182,7 +193,8 @@ export function CartProvider({ children, authed }: { children: ReactNode; authed
           await api.cart.removeItem(itemId);
           await refresh();
         } else {
-          await apply(await api.cart.updateItem(itemId, { quantity }));
+          const mine = ++ticket.current;
+          await apply(await api.cart.updateItem(itemId, { quantity }), mine);
         }
         return;
       }
@@ -212,26 +224,22 @@ export function CartProvider({ children, authed }: { children: ReactNode; authed
     [authed, refresh, priceGuest],
   );
 
-  const count = cart?.items.reduce((s, i) => s + i.quantity, 0) ?? 0;
-  const subtotal = cart?.subtotal ?? 0;
-
-  return (
-    <CartCtx.Provider
-      value={{
-        cart,
-        images,
-        count,
-        subtotal,
-        isOpen,
-        open: () => setIsOpen(true),
-        close: () => setIsOpen(false),
-        refresh,
-        addItem,
-        setQty,
-        removeItem,
-      }}
-    >
-      {children}
-    </CartCtx.Provider>
+  const value = useMemo<CartContextValue>(
+    () => ({
+      cart,
+      images,
+      count: cart?.items.reduce((s, i) => s + i.quantity, 0) ?? 0,
+      subtotal: cart?.subtotal ?? 0,
+      isOpen,
+      open: () => setIsOpen(true),
+      close: () => setIsOpen(false),
+      refresh,
+      addItem,
+      setQty,
+      removeItem,
+    }),
+    [cart, images, isOpen, refresh, addItem, setQty, removeItem],
   );
+
+  return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }

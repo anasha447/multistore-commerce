@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/lib/server/session";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Console — Adventure Dose",
+  title: { absolute: "Console — Adventure Dose" },
   robots: { index: false, follow: false },
 };
 

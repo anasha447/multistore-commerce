@@ -104,7 +104,8 @@ export function CheckoutView({
   // Coupon: a stateless preview (api.coupons.validate) computes the discount; the code is
   // passed to the order so the server re-validates and redeems it authoritatively.
   const [coupon, setCoupon] = useState(initialCoupon ?? "");
-  const [applied, setApplied] = useState<{ code: string; discount: number } | null>(null);
+  // `forSubtotal`: the subtotal the discount was worked out for. When the basket changes it is checked again.
+  const [applied, setApplied] = useState<{ code: string; discount: number; forSubtotal: number } | null>(null);
   const [couponMsg, setCouponMsg] = useState<string | null>(null);
   const [couponBusy, setCouponBusy] = useState(false);
 
@@ -213,8 +214,36 @@ export function CheckoutView({
   const set = (k: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
-  const discount = applied?.discount ?? 0;
+  const discountReady = !applied || Math.abs(applied.forSubtotal - subtotal) < 0.005;
+  const discount = applied && discountReady ? applied.discount : 0;
   const total = Math.max(0, subtotal - discount);
+
+  // the basket changed under an applied coupon (a quantity fixed above, a price that moved): ask the server again,
+  // so the total shown is the one that will be charged
+  useEffect(() => {
+    if (!applied || discountReady || items.length === 0) return;
+    let cancelled = false;
+    api.coupons
+      .validate({ code: applied.code, subtotal })
+      .then((res) => {
+        if (cancelled) return;
+        if (res.valid) {
+          setApplied({ code: res.code, discount: res.discountAmount, forSubtotal: subtotal });
+          setCouponMsg(`Updated for your basket — you save ${formatMoney(res.discountAmount)}.`);
+        } else {
+          setApplied(null);
+          setCouponMsg(res.message || "That coupon isn't valid for this order any more.");
+        }
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setApplied(null);
+        setCouponMsg("Couldn't check that coupon again — please apply it once more.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [applied, discountReady, subtotal, items.length]);
 
   const applyCoupon = async () => {
     const code = coupon.trim();
@@ -224,7 +253,7 @@ export function CheckoutView({
     try {
       const res = await api.coupons.validate({ code, subtotal });
       if (res.valid) {
-        setApplied({ code: res.code, discount: res.discountAmount });
+        setApplied({ code: res.code, discount: res.discountAmount, forSubtotal: subtotal });
         setCouponMsg(`Applied — you saved ${formatMoney(res.discountAmount)}.`);
       } else {
         setApplied(null);
@@ -234,7 +263,7 @@ export function CheckoutView({
       // If the live preview isn't available, still accept the code — the server
       // re-validates and applies it authoritatively at checkout.
       if (e instanceof ApiError && e.isUnauthorized) {
-        setApplied({ code, discount: 0 });
+        setApplied({ code, discount: 0, forSubtotal: subtotal });
         setCouponMsg("Code added — the discount is applied at checkout.");
       } else {
         setApplied(null);
@@ -270,6 +299,10 @@ export function CheckoutView({
     }
     if (items.length === 0 || issues.length > 0) {
       setError({ text: "Please fix the items listed above before placing your order." });
+      return;
+    }
+    if (!discountReady) {
+      setError({ text: "One moment — we're updating your coupon for the new basket." });
       return;
     }
     const chosen = methods?.includes(payment) ? payment : "COD";
@@ -366,7 +399,7 @@ export function CheckoutView({
     }
     inFlight.current = false;
     setSubmitting(false);
-  }, [form, guest, items, issues, methods, payment, applied, checkoutKey, refresh, router]);
+  }, [form, guest, items, issues, discountReady, methods, payment, applied, checkoutKey, refresh, router]);
 
   // ── Render ───────────────────────────────────────────────────────────────────────────
   if (!revalidated || cart === null || empty) {

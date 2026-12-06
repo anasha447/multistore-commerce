@@ -43,7 +43,7 @@ export function ProductGallery({ images, placeholder = false }: { images: Produc
           <div className="pg-track" ref={trackRef}>
             {images.map((img, i) => (
               <div className={`pg-slide${i === active ? " is-active" : ""}`} key={img.url + i} aria-hidden={i !== active}>
-                <img src={img.url} alt={img.alt} loading={i === 0 ? "eager" : "lazy"} decoding="async" />
+                <img src={img.url} alt={img.alt} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : undefined} decoding="async" />
               </div>
             ))}
           </div>

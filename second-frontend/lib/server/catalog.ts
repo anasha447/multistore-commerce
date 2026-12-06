@@ -5,55 +5,9 @@
 // products, which a shopper could not buy.
 import { api } from "@/lib/api";
 import type { CategoryResponse, ProductResponse } from "@/lib/api";
-import type { ProductCardData } from "@/components/product/ProductCard";
 
 // Fallback image when a product has no images yet in the catalog: the winged-helmet mark.
 const PLACEHOLDER_IMAGE = "/logo/logo.webp";
-
-/** A page of products as cards, optionally filtered by category. */
-export async function getProductsPage(
-  opts: { categoryId?: number; page?: number; size?: number } = {},
-): Promise<{ items: ProductCardData[]; total: number }> {
-  try {
-    const [page, cats] = await Promise.all([
-      api.products.list({ categoryId: opts.categoryId, page: opts.page ?? 0, size: opts.size ?? 24 }),
-      api.categories.list().catch(() => [] as CategoryResponse[]),
-    ]);
-    const nameById = new Map(cats.map((c) => [c.id, c.name]));
-    const items = await Promise.all(
-      page.content.map((p) => toProductCard(p, nameById.get(p.categoryId))),
-    );
-    return { items, total: page.page.totalElements };
-  } catch {
-    return { items: [], total: 0 };
-  }
-}
-
-async function toProductCard(
-  product: ProductResponse,
-  categoryName?: string,
-): Promise<ProductCardData> {
-  let image = PLACEHOLDER_IMAGE;
-  let alt = product.name;
-  try {
-    const images = await api.images.listForProduct(product.id);
-    const primary = images.find((i) => i.primary) ?? images[0];
-    if (primary) {
-      image = primary.url;
-      alt = primary.altText || product.name;
-    }
-  } catch {
-    // no images endpoint / none set — keep the placeholder
-  }
-  return {
-    name: product.name,
-    category: categoryName ?? "Gear",
-    price: product.basePrice,
-    image,
-    alt,
-    href: `/product/${product.slug}`,
-  };
-}
 
 // ---------- the gear: the store's own categories and products, as tiles ----------
 

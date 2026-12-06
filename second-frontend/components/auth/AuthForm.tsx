@@ -113,12 +113,12 @@ export function AuthForm() {
       <form className="auth-form" onSubmit={submit}>
         {mode === "register" && (
           <div className="auth-row">
-            <input className="text-input" placeholder="First name" value={form.firstName} onChange={set("firstName")} required autoComplete="given-name" />
-            <input className="text-input" placeholder="Last name" value={form.lastName} onChange={set("lastName")} required autoComplete="family-name" />
+            <input className="text-input" placeholder="First name" aria-label="First name" maxLength={255} value={form.firstName} onChange={set("firstName")} required autoComplete="given-name" />
+            <input className="text-input" placeholder="Last name" aria-label="Last name" maxLength={255} value={form.lastName} onChange={set("lastName")} required autoComplete="family-name" />
           </div>
         )}
-        <input className="text-input" type="email" placeholder="Email" value={form.email} onChange={set("email")} required autoComplete="email" />
-        <input className="text-input" type="password" placeholder="Password" value={form.password} onChange={set("password")} required minLength={8} autoComplete={mode === "login" ? "current-password" : "new-password"} />
+        <input className="text-input" type="email" placeholder="Email" aria-label="Email" maxLength={255} value={form.email} onChange={set("email")} required autoComplete="email" />
+        <input className="text-input" type="password" placeholder="Password" aria-label="Password" value={form.password} onChange={set("password")} required minLength={8} maxLength={100} autoComplete={mode === "login" ? "current-password" : "new-password"} />
 
         {error && <p className="auth-error" role="alert">{error}</p>}
 

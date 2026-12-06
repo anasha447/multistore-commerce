@@ -24,7 +24,7 @@
 .cko-wide { grid-column: 1 / -1; }
 .cko-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .cko-field label { font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); }
-.cko .text-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.cko .text-input:focus-visible { outline: 2px solid var(--cool); outline-offset: 1px; }
 .cko .text-input[aria-invalid="true"] { border-color: var(--danger); }
 .cko .text-input[readonly] { color: var(--text-secondary); background: var(--bg-raised); }
 .cko-field-err { font-size: 13px; color: var(--danger); }

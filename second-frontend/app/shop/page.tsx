@@ -12,7 +12,7 @@ import "@/components/gear/gear.css";
 // The shop: every product of the store, or one category's, as gear tiles with their prices. The category, the page
 // and the sort are in the address, so the back button, a reload and a shared link all show the same thing.
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Shop — Adventure Dose" };
+export const metadata = { title: "Shop" };
 
 /** Tiles per page: three rows of four on a computer, six rows of two on a phone. */
 const PAGE_SIZE = 12;

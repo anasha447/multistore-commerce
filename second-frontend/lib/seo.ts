@@ -1,0 +1,14 @@
+// Share-preview defaults. A page that sets its own openGraph replaces the root's whole object (Next merges metadata
+// one level deep), so pages spread these in.
+export const SHARE_DEFAULTS = {
+  type: "website" as const,
+  siteName: "Adventure Dose",
+  locale: "en_IN",
+};
+
+export const DEFAULT_SHARE_IMAGE = {
+  url: "/about/on-road.webp",
+  width: 1248,
+  height: 832,
+  alt: "A rider in the Adventure Dose helmet on a forest road at golden hour",
+};
