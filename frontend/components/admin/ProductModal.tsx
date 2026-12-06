@@ -99,7 +99,7 @@ export function ProductModal({
         </Field>
       </div>
       <div className="field-row">
-        <Field label="Base price (USD)" error={errors.basePrice}>
+        <Field label="Base price (₹)" error={errors.basePrice}>
           <input className="text-input" type="number" step="0.01" min="0" value={form.basePrice} onChange={(e) => setForm((f) => ({ ...f, basePrice: e.target.value }))} />
         </Field>
         <Field label="Brand">

@@ -27,11 +27,20 @@ export interface CatalogProductRow {
   outOfStock: number;
 }
 
+export type CatalogStatus = "all" | "active" | "inactive";
+
 export interface AdminCatalog {
   categories: CategoryResponse[];
   categoryTree: CatalogCategory[];
   products: CatalogProductRow[];
+  /** How many products match the filters; the list shows at most SHOWN of them. */
+  matching: number;
+  status: CatalogStatus;
+  categoryId: number | null;
 }
+
+/** Rows shown at once: each row reads its variants for the stock column. */
+const SHOWN = 100;
 
 /** Flatten the category tree with depth for indented display. */
 function flatten(nodes: CategoryResponse[], depth: number, out: CatalogCategory[]): void {
@@ -41,23 +50,29 @@ function flatten(nodes: CategoryResponse[], depth: number, out: CatalogCategory[
   }
 }
 
-export async function getAdminCatalog(categoryId?: number): Promise<AdminCatalog> {
+export async function getAdminCatalog(categoryId?: number, status: CatalogStatus = "all"): Promise<AdminCatalog> {
+  // with the staff token, and includeInactive unless only active ones are wanted, so a deactivated product stays
+  // in the list with its status; the public list (active only) if that read fails. The backend filters a category
+  // exactly (not its children) and active ones only; "inactive" is the rest, picked here.
+  const query = new URLSearchParams({ size: status === "active" ? String(SHOWN) : "1000" });
+  if (status !== "active") query.set("includeInactive", "true");
+  if (categoryId !== undefined) query.set("categoryId", String(categoryId));
   const [tree, flatCats, page] = await Promise.all([
     api.categories.tree().catch(() => [] as CategoryResponse[]),
     api.categories.list().catch(() => [] as CategoryResponse[]),
-    // with the staff token and includeInactive, so a deactivated product stays in the list with its status;
-    // the public list (active only) if that read fails
-    serverGet<Page<ProductResponse>>(
-      `/api/products?includeInactive=true&size=100${categoryId !== undefined ? `&categoryId=${categoryId}` : ""}`,
-    ).then((p) => p ?? api.products.list({ categoryId, size: 100 }).catch(() => null)),
+    serverGet<Page<ProductResponse>>(`/api/products?${query}`).then(
+      (p) => p ?? api.products.list({ categoryId, size: SHOWN }).catch(() => null),
+    ),
   ]);
+  const found = (page?.content ?? ([] as ProductResponse[])).filter((p) => status !== "inactive" || !p.active);
+  const matching = status === "active" ? (page?.page.totalElements ?? found.length) : found.length;
 
   const catName = new Map(flatCats.map((c) => [c.id, c.name]));
   const categoryTree: CatalogCategory[] = [];
   flatten(tree, 0, categoryTree);
 
   const products: CatalogProductRow[] = await Promise.all(
-    (page?.content ?? ([] as ProductResponse[])).map(async (p) => {
+    found.slice(0, SHOWN).map(async (p) => {
       const variants = await api.variants.listForProduct(p.id).catch(() => [] as ProductVariantResponse[]);
       const active = variants.filter((v) => v.active);
       return {
@@ -74,7 +89,7 @@ export async function getAdminCatalog(categoryId?: number): Promise<AdminCatalog
     }),
   );
 
-  return { categories: flatCats, categoryTree, products };
+  return { categories: flatCats, categoryTree, products, matching, status, categoryId: categoryId ?? null };
 }
 
 export interface AdminProductDetail {
