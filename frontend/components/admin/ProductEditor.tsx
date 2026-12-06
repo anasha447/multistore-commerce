@@ -37,6 +37,35 @@ export function ProductEditor({
     return <StatusBadge value="OK" label="In stock" />;
   };
 
+  // Deactivate takes the product off sale; nothing is deleted. Reactivate saves it as it is, which puts it back.
+  const deactivate = async () => {
+    if (!window.confirm(`Deactivate ${product.name}? It leaves the shop but stays here, and can be reactivated.`)) return;
+    setBusy(product.id);
+    try {
+      await api.products.remove(product.id);
+      refresh();
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const reactivate = async () => {
+    setBusy(product.id);
+    try {
+      await api.products.update(product.id, {
+        categoryId: product.categoryId,
+        name: product.name,
+        slug: product.slug,
+        description: product.description,
+        basePrice: product.basePrice,
+        brand: product.brand ?? "",
+      });
+      refresh();
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const deleteVariant = async (v: ProductVariantResponse) => {
     if (!window.confirm(`Delete variant ${v.sku}?`)) return;
     setBusy(v.id);
@@ -79,15 +108,27 @@ export function ProductEditor({
             <span className="ph-img" style={{ display: "grid", placeItems: "center", color: "var(--text-secondary)" }}>{icons.catalog}</span>
           )}
           <div className="ph-body">
-            <h2>{product.name}</h2>
+            <h2>
+              {product.name} <StatusBadge value={product.active ? "ACTIVE" : "INACTIVE"} />
+            </h2>
             <div className="meta">/{product.slug} · {categoryName} · base {formatMoney(product.basePrice)}</div>
           </div>
         </div>
         <div style={{ display: "flex", gap: 10 }}>
           <button className="btn btn-outline btn-sm" type="button" onClick={() => router.push("/admin/catalog")}>{icons.chevL} Catalog</button>
           <button className="btn btn-outline btn-sm" type="button" onClick={() => setEditProduct(true)}>{icons.edit} Edit product</button>
+          {product.active ? (
+            <button className="btn btn-outline btn-sm" type="button" disabled={busy === product.id} onClick={deactivate}>Deactivate</button>
+          ) : (
+            <button className="btn btn-primary btn-sm" type="button" disabled={busy === product.id} onClick={reactivate}>Reactivate</button>
+          )}
         </div>
       </div>
+      {!product.active && (
+        <p role="status" style={{ margin: "-6px 0 18px", fontSize: 13, color: "var(--text-secondary)" }}>
+          Inactive: hidden from the shop, kept here and on old orders. Reactivating it, or saving a change to it, puts it back on sale.
+        </p>
+      )}
 
       <div className="dash-row cols-3-2" style={{ alignItems: "start" }}>
         {/* Variants */}

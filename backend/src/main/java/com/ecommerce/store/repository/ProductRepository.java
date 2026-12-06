@@ -12,6 +12,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
 	Page<Product> findByActiveTrueAndCategoryId(Long categoryId, Pageable pageable);
 
+	Page<Product> findByCategoryId(Long categoryId, Pageable pageable);
+
 	Optional<Product> findBySlug(String slug);
 
 	boolean existsBySlug(String slug);

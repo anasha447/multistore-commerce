@@ -19,6 +19,7 @@ import com.ecommerce.store.dto.response.ProductResponse;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.Product;
 import com.ecommerce.store.repository.ProductRepository;
+import com.ecommerce.store.security.Caller;
 import com.ecommerce.store.service.Paging;
 import com.ecommerce.store.service.interfaces.AuditService;
 import com.ecommerce.store.service.interfaces.CatalogReadService;
@@ -45,9 +46,16 @@ class ProductServiceImpl implements ProductService {
 
 	private final TransactionTemplate transaction;
 
+	private final Caller caller;
+
 	@Override
-	public Page<ProductResponse> list(Long categoryId, Pageable pageable) {
+	public Page<ProductResponse> list(Long categoryId, boolean includeInactive, Pageable pageable) {
 		Pageable page = Paging.sorted(pageable, NEWEST_FIRST, "createdAt", "name", "basePrice");
+		if (includeInactive && caller.isStaff()) {
+			// the console's list: inactive products stay in it with their status; never cached
+			Page<Product> found = (categoryId == null) ? products.findAll(page) : products.findByCategoryId(categoryId, page);
+			return found.map(ProductResponse::from);
+		}
 		ProductPage found = reads.products(categoryId, page);
 		return new PageImpl<>(found.content(), page, found.totalElements());
 	}
