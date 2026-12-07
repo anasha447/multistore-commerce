@@ -50,6 +50,15 @@ public interface OrderService {
 	/** A guest order by its number and the email it was placed with; 404 otherwise, and for account orders. */
 	OrderResponse track(String orderNumber, String email);
 
+	/** Unpaid orders whose hold has passed (ADR-0021), at most max, the longest overdue first. */
+	List<Long> pastHold(int max);
+
+	/**
+	 * Cancels an order still unpaid after its hold, through the normal cancel: stock and coupon go back. False when it
+	 * was paid or cancelled meanwhile, or its hold has not passed: then nothing changes.
+	 */
+	boolean letGo(Long orderId);
+
 	/** For checkout's own replay of a key: no owner check here; callers check who asks. */
 	OrderResponse load(Long orderId);
 

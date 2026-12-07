@@ -20,7 +20,7 @@ import { icons } from "@/components/admin/icons";
 
 export const dynamic = "force-dynamic";
 
-const PM_LABEL: Record<string, string> = { CARD: "Card", PAYPAL: "PayPal", COD: "Cash on delivery" };
+const PM_LABEL: Record<string, string> = { CARD: "Card", PAYPAL: "PayPal", COD: "Cash on delivery", UPI: "UPI", ONLINE: "Online" };
 // Status semantics on the Adventure Dose palette: orange = needs action, blue and steel = healthy flow.
 const STATUS_COLOR: Record<string, string> = {
   PENDING: "#FF6B1A",

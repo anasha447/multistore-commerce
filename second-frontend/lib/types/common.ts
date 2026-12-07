@@ -20,9 +20,9 @@ export const PAYMENT_STATUSES = ['PENDING', 'COMPLETED', 'FAILED', 'REFUNDED'] a
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
 // ONLINE = gateway-hosted payment (Razorpay / PayPal); charge is mocked in v1.
-// CARD / PAYPAL are retained so historical orders still map, but the checkout form
-// now only offers COD + ONLINE.
-export const PAYMENT_METHODS = ['CARD', 'PAYPAL', 'COD', 'ONLINE'] as const;
+// UPI = paid to the store's own UPI ID from a QR code, confirmed by staff (ADR-0021).
+// CARD / PAYPAL are retained so historical orders still map; the checkout offers COD and, when on, UPI.
+export const PAYMENT_METHODS = ['CARD', 'PAYPAL', 'COD', 'ONLINE', 'UPI'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export const SHIPPING_STATUSES = ['PENDING', 'SHIPPED', 'DELIVERED', 'RETURNED'] as const;

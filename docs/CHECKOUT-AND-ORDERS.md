@@ -77,7 +77,7 @@ Any exception rolls everything back: stock, coupon, key and order. There is noth
 
 ```mermaid
 stateDiagram-v2
-  [*] --> PENDING: placed, cash on delivery
+  [*] --> PENDING: placed, cash on delivery or UPI
   [*] --> PAID: placed, paid online (fake provider, non-prod)
   PENDING --> PAID
   PAID --> SHIPPED
@@ -95,6 +95,11 @@ stateDiagram-v2
 **Known oddity kept on purpose:** the admin screen's "Mark dispatched" button is PENDING to PAID, so cash on
 delivery counts as revenue at dispatch, before the cash is collected. Screens are frozen in v1. Phase 2: allow
 PENDING to SHIPPED for cash on delivery and mark payment at DELIVERED.
+
+**UPI (adventure only, ADR-0021).** A UPI order is PENDING with `hold_expires_at` = placed + 24 h (`UPI_HOLD`).
+Staff move it to PAID ("Payment received") once the Google Pay Business app shows the amount with the order number.
+Every five minutes a job cancels PENDING orders past their hold, one transaction each, through the normal cancel.
+Cash on delivery has no hold.
 
 ## 4. Stock rules
 

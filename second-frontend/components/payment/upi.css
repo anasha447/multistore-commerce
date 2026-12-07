@@ -1,0 +1,35 @@
+/* Pay by UPI (ADR-0021): the QR code stays dark on white whatever the theme, so every camera reads it. */
+.upi {
+  width: 100%; padding: 20px 18px;
+  background: var(--bg-surface); border: 1px solid var(--accent); border-radius: var(--radius);
+  text-align: left;
+}
+.upi-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.upi-head h2 {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 400; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--accent);
+}
+.upi-amount { font-family: var(--font-action); font-size: 26px; font-weight: 700; letter-spacing: .03em; color: var(--text-primary); }
+
+.upi-body { display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: 16px; }
+.upi-qr { width: min(240px, 100%); height: auto; aspect-ratio: 1; border-radius: 6px; }
+.upi-steps { display: flex; flex-direction: column; gap: 8px; padding-left: 20px; font-size: 14.5px; line-height: 1.5; color: var(--text-secondary); }
+.upi-steps b { color: var(--text-primary); }
+.upi-steps li::marker { font-family: var(--font-mono); color: var(--accent); }
+
+/* a UPI link opens an app only where one is installed: on a phone */
+.upi-app { display: none; width: 100%; margin-top: 18px; text-align: center; }
+@media (hover: none) and (pointer: coarse) {
+  .upi-app { display: block; }
+}
+
+.upi-to { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.upi-to dt { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); }
+.upi-to dd { margin-top: 2px; font-size: 15px; color: var(--text-primary); overflow-wrap: anywhere; }
+.upi .mono { font-family: var(--font-mono); letter-spacing: .04em; }
+.upi-note { margin-top: 14px; font-size: 13px; line-height: 1.55; color: var(--text-secondary); }
+
+@media (min-width: 640px) {
+  .upi-body { flex-direction: row; align-items: center; }
+  .upi-qr { width: 200px; flex: none; }
+}

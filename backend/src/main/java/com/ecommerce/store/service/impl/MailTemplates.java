@@ -4,14 +4,17 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import com.ecommerce.store.config.MailSettings;
 import com.ecommerce.store.config.Mailer.Mail;
 import com.ecommerce.store.model.Order;
 import com.ecommerce.store.model.OrderItem;
 import com.ecommerce.store.model.enums.PaymentMethod;
 import com.ecommerce.store.model.enums.PaymentStatus;
+import com.ecommerce.store.service.OrderNumbers;
 
 /**
  * Every mail as plain text and simple HTML in the store's look (BRAND.md: dark green bar, cream name, green
@@ -32,6 +35,8 @@ final class MailTemplates {
 
 	private static final String MUTED = "#6B7280";
 
+	private static final DateTimeFormatter DEADLINE = DateTimeFormatter.ofPattern("d MMM, h:mm a", Locale.ENGLISH);
+
 	private MailTemplates() {
 	}
 
@@ -41,11 +46,21 @@ final class MailTemplates {
 
 	static Mail orderPlaced(MailSettings store, String to, Order order, List<OrderItem> items) {
 		List<String> says = new ArrayList<>();
-		says.add("We have your order " + order.getOrderNumber() + " and are getting it ready.");
-		says.add(order.getPaymentStatus() == PaymentStatus.COMPLETED
-				? "Your payment of " + rupees(order.getTotal()) + " has been received."
-				: (order.getPaymentMethod() == PaymentMethod.COD) ? "You pay " + rupees(order.getTotal()) + " in cash when it arrives."
-						: "We are waiting for your payment of " + rupees(order.getTotal()) + ".");
+		if (awaitingUpi(order)) {
+			says.add("We have your order " + order.getOrderNumber() + " and will get it ready as soon as your payment arrives.");
+			says.add("Please pay " + exact(order.getTotal()) + " by UPI" + by(order) + ". Open your order below and scan the QR code, "
+					+ "or tap Pay with a UPI app on your phone. The amount is filled in for you; keep " + order.getOrderNumber()
+					+ " in the note so we can match your payment.");
+			says.add("We confirm the payment ourselves and then send your order. An order not paid in time is cancelled and its "
+					+ "pieces go back on the shelf.");
+		}
+		else {
+			says.add("We have your order " + order.getOrderNumber() + " and are getting it ready.");
+			says.add(order.getPaymentStatus() == PaymentStatus.COMPLETED
+					? "Your payment of " + rupees(order.getTotal()) + " has been received."
+					: (order.getPaymentMethod() == PaymentMethod.COD) ? "You pay " + rupees(order.getTotal()) + " in cash when it arrives."
+							: "We are waiting for your payment of " + rupees(order.getTotal()) + ".");
+		}
 		List<String[]> rows = new ArrayList<>();
 		for (OrderItem item : items) {
 			rows.add(new String[] { item.getProductName() + " × " + item.getQuantity(),
@@ -56,7 +71,7 @@ final class MailTemplates {
 		}
 		rows.add(new String[] { "Total", rupees(order.getTotal()) });
 		return render(store, to, new Message("Your " + store.storeName() + " order " + order.getOrderNumber(), "Thank you for your order",
-				says, rows, viewLabel(order), orderLink(store, order)));
+				says, rows, awaitingUpi(order) ? "Pay for your order" : viewLabel(order), orderLink(store, order)));
 	}
 
 	static Mail orderShipped(MailSettings store, String to, Order order) {
@@ -84,7 +99,13 @@ final class MailTemplates {
 		if (order.getPaymentStatus() == PaymentStatus.REFUNDED) {
 			says.add("The " + rupees(order.getTotal()) + " you paid will be refunded.");
 		}
-		says.add("If you did not expect this, reply to this mail and we will look into it.");
+		if (awaitingUpi(order)) {
+			says.add("We had not received your UPI payment for it. If you did pay, reply to this mail with the UPI transaction ID "
+					+ "and we will sort it out.");
+		}
+		else {
+			says.add("If you did not expect this, reply to this mail and we will look into it.");
+		}
 		return render(store, to, new Message("Your order " + order.getOrderNumber() + " has been cancelled", "Order cancelled", says,
 				List.of(), viewLabel(order), orderLink(store, order)));
 	}
@@ -108,6 +129,35 @@ final class MailTemplates {
 		return render(store, to, new Message("Low stock: " + sku, "Low stock",
 				List.of(product + " (" + sku + ") is down to " + left + ". Its restock level is " + restockLevel + "."),
 				List.of(), "Open the dashboard", store.link("/admin")));
+	}
+
+	/** To the staff alert address: a UPI order to look for in the Google Pay Business app (ADR-0021). */
+	static Mail upiToCheck(MailSettings store, String to, Order order) {
+		return render(store, to, new Message("UPI payment to check: " + order.getOrderNumber() + ", " + exact(order.getTotal()),
+				"UPI payment to check",
+				List.of("Order " + order.getOrderNumber() + " waits for " + exact(order.getTotal()) + " by UPI" + by(order) + ".",
+						"Look in the Google Pay Business app for exactly that amount with " + order.getOrderNumber()
+								+ " in the note, then open the order and press Payment received. Unpaid, it is cancelled on its own."),
+				List.of(), "Open the order",
+				store.link("/admin/orders/" + URLEncoder.encode(order.getOrderNumber(), StandardCharsets.UTF_8).replace("+", "%20"))));
+	}
+
+	/** A UPI order still waiting for its money. */
+	static boolean awaitingUpi(Order order) {
+		return order.getPaymentMethod() == PaymentMethod.UPI && order.getPaymentStatus() == PaymentStatus.PENDING;
+	}
+
+	/** " by 8 Dec, 3:15 pm" in the shop's time, or nothing when the order has no hold. */
+	private static String by(Order order) {
+		return (order.getHoldExpiresAt() == null) ? ""
+				: " by " + DEADLINE.format(order.getHoldExpiresAt().atZone(OrderNumbers.SHOP_ZONE)).replace("AM", "am").replace("PM", "pm");
+	}
+
+	/** ₹ with Indian grouping and paise, as the UPI app shows it: ₹1,598.00. */
+	static String exact(BigDecimal amount) {
+		BigDecimal money = amount.setScale(2, RoundingMode.HALF_UP).abs();
+		String paise = money.toPlainString().substring(money.toPlainString().indexOf('.'));
+		return rupees(money.setScale(0, RoundingMode.DOWN)) + paise;
 	}
 
 	/** Guests track with the order number only; their email never goes in an address. */

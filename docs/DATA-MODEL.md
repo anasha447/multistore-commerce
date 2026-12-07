@@ -57,7 +57,7 @@ Unlike the old schema, the stock number is **not** in `product_variants`, so cat
 
 | Table | Columns | Rules |
 |---|---|---|
-| `orders` | id, order_number, user_id FK null, guest_email null, status, subtotal, discount_amount, total, coupon_code, shipping_address_snapshot jsonb, shipping_state, payment_status, payment_method, transaction_id, shipping_status, shipping_method, tracking_number, hold_expires_at null (phase 2), version, created_at, updated_at | unique order_number; exactly one of user_id and guest_email; total = subtotal − discount_amount (check); index (user_id, created_at desc), (status, created_at desc), (created_at desc), (shipping_state) |
+| `orders` | id, order_number, user_id FK null, guest_email null, status, subtotal, discount_amount, total, coupon_code, shipping_address_snapshot jsonb, shipping_state, payment_status, payment_method, transaction_id, shipping_status, shipping_method, tracking_number, hold_expires_at null (UPI orders, ADR-0021), version, created_at, updated_at | unique order_number; exactly one of user_id and guest_email; total = subtotal − discount_amount (check); index (user_id, created_at desc), (status, created_at desc), (created_at desc), (shipping_state), (hold_expires_at) where status PENDING |
 | `order_items` | id, order_id FK, line_no, variant_id FK, product_name_snapshot, sku_snapshot, unit_price_snapshot, quantity | index order_id |
 | `order_status_history` | id, order_id FK, from_status, to_status, note (500), changed_by, changed_at | append-only |
 | `idempotency_requests` | idem_key PK (80), requester, request_hash, order_id FK, created_at | purge after 24 h |

@@ -86,6 +86,14 @@ class NotificationServiceImpl implements NotificationService {
 		Order order = orders.findById(event.orderId()).orElseThrow();
 		recipient(order).ifPresent(to -> send("ORDER_PLACED", "order-placed:" + order.getId(),
 				MailTemplates.orderPlaced(store, to, order, items.findByOrderIdOrderByLineNo(order.getId()))));
+		if (MailTemplates.awaitingUpi(order)) {
+			if (store.staffAlert() == null || store.staffAlert().isBlank()) {
+				log.info("No STAFF_ALERT_EMAIL: UPI order {} not mailed to staff", order.getId());
+			}
+			else {
+				send("UPI_TO_CHECK", "upi-to-check:" + order.getId(), MailTemplates.upiToCheck(store, store.staffAlert(), order));
+			}
+		}
 	}
 
 	@Override

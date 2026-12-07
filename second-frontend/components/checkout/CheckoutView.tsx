@@ -16,7 +16,8 @@
 //    changes, so the total shown is always the one that will be charged; the server checks it a last time.
 //  - Sending: one request at a time, a leave-page warning only while it is in flight, and a 20 s limit after which
 //    the shopper is told to check their orders (the order may exist; trying again cannot make a second one).
-//  - Payment: cash on delivery. Online payment is phase 2 and is not offered even if the server lists it.
+//  - Payment: cash on delivery, and UPI when the server lists it and this storefront has a UPI ID (ADR-0021). A UPI
+//    order is paid from the confirmation page, which shows the QR code. Gateway payment is phase 2 and never offered.
 //  - Success: the confirmation page replaces this one in history, so Back never returns to a filled form.
 //  - The form survives a reload or a sign-in halfway (sessionStorage, this tab only); a guest's email is not kept.
 
@@ -56,7 +57,16 @@ export interface PlacedSnapshot {
   total: number;
   discount: number;
   items: number;
+  paymentMethod: CheckoutMethod;
 }
+
+/** The ways to pay this checkout can offer. */
+export type CheckoutMethod = "COD" | "UPI";
+
+const METHODS: { method: CheckoutMethod; title: string; sub: string }[] = [
+  { method: "UPI", title: "UPI", sub: "Google Pay, PhonePe, Paytm or any UPI app. Scan the QR code on the next page." },
+  { method: "COD", title: "Cash on delivery", sub: "Pay when it arrives. Nothing is charged now." },
+];
 
 type FormState = CheckoutFields & { line2: string };
 const EMPTY_FORM: FormState = { email: "", phone: "", fullName: "", line1: "", line2: "", city: "", region: "", postalCode: "" };
@@ -101,10 +111,13 @@ export function CheckoutView({
   user,
   initialCoupon,
   guest,
+  upiReady,
 }: {
   user: { email: string; fullName: string } | null;
   initialCoupon: string | null;
   guest: boolean;
+  /** This storefront has a UPI ID to show (ADR-0021). */
+  upiReady: boolean;
 }) {
   const router = useRouter();
   const ids = useId();
@@ -197,22 +210,34 @@ export function CheckoutView({
     }
   }, [form, guest]);
 
-  // ── Payment: cash on delivery only (online payment is phase 2) ───────────────────────────────────────────────
-  const [codLive, setCodLive] = useState<boolean | null>(null);
+  // ── Payment: what the server offers now, of cash on delivery and UPI (online gateways are phase 2) ─────────────
+  const [offered, setOffered] = useState<CheckoutMethod[] | null>(null);
+  const [chosen, setChosen] = useState<CheckoutMethod | null>(null);
   useEffect(() => {
     let cancelled = false;
     api.orders
       .paymentMethods()
       .then((r) => {
-        if (!cancelled) setCodLive(r.methods.includes("COD"));
+        if (cancelled) return;
+        setOffered(METHODS.map((m) => m.method).filter((m) => r.methods.includes(m) && (m !== "UPI" || upiReady)));
       })
       .catch(() => {
-        if (!cancelled) setCodLive(true); // cash on delivery needs no provider: assume it, the server decides
+        if (!cancelled) setOffered(["COD"]); // cash on delivery needs no provider: assume it, the server decides
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [upiReady]);
+  // nothing chosen yet, or a choice no longer offered: cash on delivery when there is, otherwise the first
+  const method: CheckoutMethod | null =
+    offered === null || offered.length === 0
+      ? null
+      : chosen && offered.includes(chosen)
+        ? chosen
+        : offered.includes("COD")
+          ? "COD"
+          : offered[0];
+  const nothingOffered = offered !== null && offered.length === 0;
 
   // ── Leave-page warning, only while the order is being sent ───────────────────────────────────────────────────
   useEffect(() => {
@@ -309,8 +334,8 @@ export function CheckoutView({
       setProblem({ text: "One moment: we're still checking your coupon." });
       return;
     }
-    if (codLive === false) {
-      setProblem({ text: "Cash on delivery is paused right now. Please try again later." });
+    if (!method) {
+      setProblem({ text: nothingOffered ? "Payment is paused right now. Please try again later." : "One moment: payment options are loading." });
       return;
     }
 
@@ -318,7 +343,7 @@ export function CheckoutView({
     setSubmitting(true);
     const lines = items.map((i) => ({ productVariantId: i.productVariantId, quantity: i.quantity }));
     const couponCode = applied?.code ?? null;
-    const idemKey = checkoutKey.keyFor(cartFingerprint(lines, couponCode));
+    const idemKey = checkoutKey.keyFor(cartFingerprint(lines, couponCode, method));
     checkoutKey.lock(); // from here the outcome may be unknown: this key must not change
 
     const shippingAddress = {
@@ -335,11 +360,11 @@ export function CheckoutView({
     try {
       const order = guest
         ? await api.orders.guestCheckout(
-            { guestEmail: form.email.trim(), items: lines, shippingAddress, paymentMethod: "COD", couponCode, shippingMethod: "Standard" },
+            { guestEmail: form.email.trim(), items: lines, shippingAddress, paymentMethod: method, couponCode, shippingMethod: "Standard" },
             idemKey,
             signal,
           )
-        : await api.orders.checkout({ shippingAddress, paymentMethod: "COD", couponCode, shippingMethod: "Standard" }, idemKey, signal);
+        : await api.orders.checkout({ shippingAddress, paymentMethod: method, couponCode, shippingMethod: "Standard" }, idemKey, signal);
 
       const snapshot: PlacedSnapshot = {
         orderNumber: order.orderNumber,
@@ -360,6 +385,7 @@ export function CheckoutView({
         total: order.total,
         discount: order.discountAmount ?? 0,
         items: count,
+        paymentMethod: method,
       };
       try {
         sessionStorage.setItem(PLACED_KEY, JSON.stringify(snapshot));
@@ -411,7 +437,7 @@ export function CheckoutView({
     }
     inFlight.current = false;
     setSubmitting(false);
-  }, [form, guest, items, issues, couponBusy, discountReady, codLive, applied, checkoutKey, count, refresh, router]);
+  }, [form, guest, items, issues, couponBusy, discountReady, method, nothingOffered, applied, checkoutKey, count, refresh, router]);
 
   // ── Render ───────────────────────────────────────────────────────────────────────────────────────────────────
   if (revalidated && cart === null) {
@@ -456,7 +482,7 @@ export function CheckoutView({
     ) : null;
   const notices = [...issues, ...priceNotes];
   const ordersHref = guest ? "/track" : "/orders";
-  const blocked = submitting || issues.length > 0 || codLive === false;
+  const blocked = submitting || issues.length > 0 || nothingOffered;
 
   return (
     <form
@@ -621,20 +647,31 @@ export function CheckoutView({
             <h2 id={id("pay")}>
               Payment <span className="cko-step">03 / 03</span>
             </h2>
-            {codLive === null ? (
+            {offered === null ? (
               <p className="cko-hint">Loading payment options…</p>
-            ) : codLive ? (
-              <div className="cko-pay" role="radiogroup" aria-labelledby={id("pay")}>
-                <span className="opt-card is-selected" role="radio" aria-checked="true">
-                  <span className="radio" />
-                  <span className="opt-body">
-                    <span className="opt-title">Cash on delivery</span>
-                    <span className="opt-sub">Pay when it arrives. Nothing is charged now.</span>
-                  </span>
-                </span>
-              </div>
+            ) : nothingOffered ? (
+              <p className="cko-field-err">Payment is paused right now. Please try again later.</p>
             ) : (
-              <p className="cko-field-err">Cash on delivery is paused right now. Please try again later.</p>
+              <div className="cko-pay" role="radiogroup" aria-labelledby={id("pay")}>
+                {METHODS.filter((m) => offered.includes(m.method)).map((m) => (
+                  <label key={m.method} className={`opt-card${method === m.method ? " is-selected" : ""}`}>
+                    <input
+                      className="sr-only"
+                      type="radio"
+                      name={id("method")}
+                      value={m.method}
+                      checked={method === m.method}
+                      disabled={submitting}
+                      onChange={() => setChosen(m.method)}
+                    />
+                    <span className="radio" aria-hidden="true" />
+                    <span className="opt-body">
+                      <span className="opt-title">{m.title}</span>
+                      <span className="opt-sub">{m.sub}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
             )}
           </section>
         </div>
@@ -718,7 +755,9 @@ export function CheckoutView({
               <span>Total</span>
               <span className="amount">{formatMoney(total)}</span>
             </div>
-            <p className="cko-hint">Prices include all taxes. You pay on delivery.</p>
+            <p className="cko-hint">
+              Prices include all taxes. {method === "UPI" ? "You pay by UPI on the next page." : "You pay on delivery."}
+            </p>
           </section>
 
           {problem && (

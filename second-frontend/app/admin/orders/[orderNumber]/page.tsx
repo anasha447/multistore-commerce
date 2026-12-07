@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { paymentMethodLabel } from "@/lib/utils/payment";
 import { getAccessToken, serverGet } from "@/lib/server/session";
 import { formatMoney } from "@/lib/utils/money";
 import { StatusBadge } from "@/components/admin/ui";
@@ -64,6 +65,8 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           orderNumber={order.orderNumber}
           status={order.status}
           paymentStatus={order.paymentStatus}
+          paymentMethod={order.paymentMethod}
+          total={order.total}
           shippingMethod={order.shippingMethod}
           trackingNumber={order.trackingNumber}
         />
@@ -154,7 +157,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
               <div className="stat-rows">
                 <div className="stat-row">
                   <span className="lbl" style={{ color: "var(--text-secondary)" }}>Method</span>
-                  <span style={{ fontWeight: 600 }}>{order.paymentMethod}</span>
+                  <span style={{ fontWeight: 600 }}>{paymentMethodLabel(order.paymentMethod)}</span>
                 </div>
                 <div className="stat-row">
                   <span className="lbl" style={{ color: "var(--text-secondary)" }}>Transaction</span>

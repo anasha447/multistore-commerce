@@ -3,12 +3,15 @@
 // The page after an order. It reads what the checkout left in sessionStorage (this tab only): who ordered, where it
 // goes, the lines and the money. Opened without that (a shared link, another tab) it shows the order number from the URL
 // and how to track it, and nothing else: an order number alone proves nothing, so nothing about the order is fetched.
+// A UPI order shows how to pay it first (ADR-0021): the QR code carries the total the server answered with.
 
 import { useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { PLACED_KEY, type PlacedSnapshot } from "@/components/checkout/CheckoutView";
 import { formatMoney } from "@/lib/utils/money";
+import { UpiPay } from "@/components/payment/UpiPay";
+import type { UpiPayee } from "@/lib/upi";
 
 const noSubscribe = () => () => {};
 function readRaw(): string | null {
@@ -19,7 +22,7 @@ function readRaw(): string | null {
   }
 }
 
-export function OrderConfirmed() {
+export function OrderConfirmed({ upi }: { upi: UpiPayee | null }) {
   const params = useSearchParams();
   const raw = params.get("number");
   const orderNumber = raw && /^[A-Z0-9-]{4,40}$/.test(raw) ? raw : null;
@@ -51,20 +54,31 @@ export function OrderConfirmed() {
 
   const guest = placed?.guest ?? true;
   const trackHref = guest ? `/track?number=${encodeURIComponent(orderNumber)}` : `/orders/${encodeURIComponent(orderNumber)}`;
+  const payByUpi = placed?.paymentMethod === "UPI";
 
   return (
     <div className="cko-done">
       <div className="cko-done-mark" aria-hidden="true" />
-      <span className="cko-done-kicker">{"// Order placed"}</span>
-      <h1>
-        You&apos;re <em>in.</em>
-      </h1>
+      <span className="cko-done-kicker">{payByUpi ? "// Order placed: waiting for payment" : "// Order placed"}</span>
+      <h1>{payByUpi ? <>One last <em>step.</em></> : <>You&apos;re <em>in.</em></>}</h1>
       <p className="cko-done-no">
         Order <b>{orderNumber}</b>
       </p>
 
+      {payByUpi && placed && (
+        <div className="cko-done-pay">
+          {upi ? (
+            <UpiPay payee={upi} total={placed.total} orderNumber={orderNumber} />
+          ) : (
+            <p className="cko-note">UPI payment details are not available right now. Message us with your order number and we&apos;ll help you pay.</p>
+          )}
+        </div>
+      )}
+
       <p>
-        {guest ? (
+        {payByUpi ? (
+          <>The email with your order links back here: you can pay from {guest ? "the track page" : "your order"} any time in the next 24 hours.</>
+        ) : guest ? (
           <>Your confirmation is on its way by email. Keep your order number: with it and your email you can track the order any time.</>
         ) : (
           <>Your confirmation is on its way by email, and the order is in your account.</>
@@ -144,7 +158,7 @@ export function OrderConfirmed() {
                   <dd>Free</dd>
                 </div>
                 <div className="is-total">
-                  <dt>To pay on delivery</dt>
+                  <dt>{payByUpi ? "To pay by UPI" : "To pay on delivery"}</dt>
                   <dd>{formatMoney(placed.total)}</dd>
                 </div>
               </dl>

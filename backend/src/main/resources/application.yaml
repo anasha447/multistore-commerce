@@ -16,6 +16,10 @@ store:
   payments:
     # a fake online provider that pays at once: tests and demos only, refused in production
     fake-online: ${FAKE_ONLINE_PAYMENTS:false}
+    # UPI to the store's own UPI ID, confirmed by staff (ADR-0021): adventure only. An unpaid UPI order is cancelled
+    # when its hold passes. The UPI ID itself lives in the storefront (UPI_ID), which shows the QR code.
+    upi: ${UPI_PAYMENTS:false}
+    upi-hold: ${UPI_HOLD:PT24H}
   mail:
     store-name: ${STORE_NAME:Matessa}
     # links in mails point here, never at the address a request came in on

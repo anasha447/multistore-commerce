@@ -41,7 +41,10 @@
   transform: rotate(45deg); pointer-events: none;
 }
 
-.cko-pay .opt-card { cursor: default; }
+.cko-pay .opt-card { cursor: pointer; }
+.cko-pay .opt-body { display: flex; flex-direction: column; gap: 2px; }
+.cko-pay .opt-card:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cko-pay .opt-card:has(input:disabled) { cursor: default; }
 
 /* notices above the form: an earlier attempt, a basket that changed */
 .cko-note {
@@ -182,13 +185,14 @@
   .cko-done-details { grid-template-columns: 1fr 1fr; }
   .cko-done-card.is-wide { grid-column: 1 / -1; }
 }
+.cko-done-pay { width: 100%; margin-top: 28px; }
 .cko-done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
 .cko-done .cko-done-actions .btn, .cko-wait .cko-done-actions .btn { min-width: 170px; }
 .cko-wait .cko-done-actions { margin-top: 18px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .cko-done-mark { animation: cko-pop .45s ease-out both; }
-  .cko-done-kicker, .cko-done h1, .cko-done-no, .cko-done > p, .cko-done-details, .cko-done-actions {
+  .cko-done-kicker, .cko-done h1, .cko-done-no, .cko-done > p, .cko-done-pay, .cko-done-details, .cko-done-actions {
     animation: cko-rise .5s ease-out both;
   }
   .cko-done h1 { animation-delay: .08s; }

@@ -14,11 +14,15 @@ import {
 } from "@/components/service/OrderParts";
 import { getAccessToken, serverGet } from "@/lib/server/session";
 import type { OrderResponse } from "@/lib/api";
+import { upiPayee } from "@/lib/server/upi";
+import { UpiPay } from "@/components/payment/UpiPay";
+import { awaitsUpi, paymentMethodLabel } from "@/lib/utils/payment";
+import type { UpiPayee } from "@/lib/upi";
 import "@/components/service/service.css";
 
 export const dynamic = "force-dynamic";
 
-const PAYMENT: Record<string, string> = { PENDING: "Waiting", PAID: "Paid", FAILED: "Failed", REFUNDED: "Refunded" };
+const PAYMENT: Record<string, string> = { PENDING: "Waiting", COMPLETED: "Paid", FAILED: "Failed", REFUNDED: "Refunded" };
 const titleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, " ");
 
 function address(json: string): string {
@@ -37,7 +41,7 @@ export async function generateMetadata({ params }: { params: Promise<{ orderNumb
   return { title: `Order ${orderNumber}`, robots: { index: false, follow: false } };
 }
 
-function Order({ order }: { order: OrderResponse }) {
+function Order({ order, upi }: { order: OrderResponse; upi: UpiPayee | null }) {
   const cancellable = order.status === "PENDING" || order.status === "PAID";
   return (
     <div className="sv">
@@ -47,6 +51,12 @@ function Order({ order }: { order: OrderResponse }) {
           <span className="sv-order-no">Placed {formatOrderDate(order.createdAt, true)}</span>
         </div>
       </ServiceHead>
+
+      {awaitsUpi(order) && upi && (
+        <div className="sv-pay">
+          <UpiPay payee={upi} total={order.total} orderNumber={order.orderNumber} />
+        </div>
+      )}
 
       <div className="sv-grid">
         <div>
@@ -85,7 +95,7 @@ function Order({ order }: { order: OrderResponse }) {
             <dl className="sv-kv">
               <div>
                 <dt>Method</dt>
-                <dd>{titleCase(order.paymentMethod)}</dd>
+                <dd>{paymentMethodLabel(order.paymentMethod)}</dd>
               </div>
               <div>
                 <dt>Status</dt>
@@ -120,17 +130,18 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ or
 
   const order = await serverGet<OrderResponse>(`/api/orders/by-number/${encodeURIComponent(orderNumber)}`);
   if (!order) notFound();
+  const upi = upiPayee();
 
   return (
     <>
       <div className="lg:hidden">
         <Shell>
-          <Order order={order} />
+          <Order order={order} upi={upi} />
         </Shell>
       </div>
       <div className="dk hidden lg:block">
         <DesktopHeader />
-        <Order order={order} />
+        <Order order={order} upi={upi} />
         <DesktopFooter />
       </div>
     </>

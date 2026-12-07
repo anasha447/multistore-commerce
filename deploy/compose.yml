@@ -92,6 +92,9 @@ services:
       API_GATEWAY_URL: http://adventure-app:8080
       NEXT_PUBLIC_API_BASE_URL: http://adventure-app:8080
       TRUST_PROXY_IP_HEADER: "true"
+      # the UPI ID shown in QR codes (ADR-0021); with UPI_PAYMENTS=true in adventure.env, checkout offers UPI
+      UPI_ID: ${ADVENTURE_UPI_ID:-}
+      UPI_PAYEE_NAME: ${ADVENTURE_UPI_PAYEE_NAME:-Adventure Dose}
       NODE_OPTIONS: --max-old-space-size=320
     networks: [adventure-net]
     depends_on:

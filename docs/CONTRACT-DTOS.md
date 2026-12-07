@@ -736,7 +736,7 @@ Null fields are omitted (`JsonInclude.NON_NULL`).
 - `ContactQueryStatus`: `OPEN`, `RESOLVED`
 - `DiscountType`: `PERCENTAGE`, `FIXED_AMOUNT`
 - `OrderStatus`: `PENDING`, `PAID`, `SHIPPED`, `DELIVERED`, `CANCELLED`
-- `PaymentMethod`: `CARD`, `PAYPAL`, `COD`, `ONLINE`
+- `PaymentMethod`: `CARD`, `PAYPAL`, `COD`, `ONLINE`, `UPI`
 - `PaymentStatus`: `PENDING`, `COMPLETED`, `FAILED`, `REFUNDED`
 - `Role`: `ADMIN`, `MANAGER`, `CUSTOMER`
 - `ShippingStatus`: `PENDING`, `SHIPPED`, `DELIVERED`, `RETURNED`
