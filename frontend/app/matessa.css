@@ -380,3 +380,8 @@
 @media (prefers-reduced-motion: reduce) {
   .header-after-hero { transition: none; }
 }
+
+/* Pages with the slim footer (orders, account, checkout…): a short page still fills the window, so the footer sits at
+   the bottom instead of leaving a strip of page colour under it. */
+body:has(> footer[data-footer="minimal"]) { display: flex; flex-direction: column; min-height: 100svh; }
+body:has(> footer[data-footer="minimal"]) > main { flex: 1 0 auto; }

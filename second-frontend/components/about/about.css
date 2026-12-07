@@ -100,7 +100,6 @@ body:has(.ab-page) { background: #14171c; }
   user-select: none;
 }
 .ab-ch-num b { font-weight: 400; font-size: clamp(40px, 4.4vw, 56px); color: var(--accent); }
-.ab-ch-num i { font-style: normal; font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.1em; color: var(--ab-muted); }
 .ab-ch-num::after { content: ""; flex: 1; align-self: center; height: 1px; background: var(--ab-line); }
 .ab-ch-head .ab-h2 { margin: 0; }
 .ab-body p { margin: 0 0 14px; font-size: 17px; line-height: 1.65; color: var(--ab-muted); max-width: 52ch; }
@@ -199,7 +198,6 @@ body:has(.ab-page) { background: #14171c; }
 /* the text stands on the right, clear of the rider */
 .ab-drop-in > * { grid-column: 2; }
 .ab-drop .ab-ch-num::after { background: rgba(238, 241, 244, 0.2); }
-.ab-drop .ab-ch-num i { color: rgba(238, 241, 244, 0.6); }
 .ab-drop-cta { margin-top: 8px; }
 .ab-drop-title {
   margin: 0;

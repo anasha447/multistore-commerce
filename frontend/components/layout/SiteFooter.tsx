@@ -26,7 +26,8 @@ const linkStyle: React.CSSProperties = {
  *              columns → bottom bar. `overlap` pulls it up over the previous section
  *              (the landing's dome), exactly like the design's negative band margin.
  *  `cta`     — Our Story: centered logo + "Find Your Blend." + Shop button + slim bar.
- *  `minimal` — Contact: single slim row. */
+ *  `minimal` — Contact: single slim row. On a page shorter than the window the page fills it, so the row sits at the
+ *              bottom with no strip of page colour under it (matessa.css, `data-footer="minimal"`). */
 export function SiteFooter({
   variant = "full",
   overlap = false,
@@ -36,7 +37,7 @@ export function SiteFooter({
 }) {
   if (variant === "minimal") {
     return (
-      <footer id="footer" style={{ background: "#2F3B28" }}>
+      <footer id="footer" data-footer="minimal" style={{ background: "#2F3B28" }}>
         <BottomBar />
       </footer>
     );

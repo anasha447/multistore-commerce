@@ -45,7 +45,6 @@ function Head({ n, title, id }: { n: string; title: string; id: string }) {
     <header className="ab-ch-head" data-reveal>
       <span className="ab-ch-num" aria-hidden="true">
         <b>{n}</b>
-        <i>/ 04</i>
       </span>
       <h2 id={id} className="ab-h2">
         {title}
@@ -157,7 +156,6 @@ function About() {
         <div className="ab-drop-in">
           <span className="ab-ch-num" aria-hidden="true" data-reveal>
             <b>04</b>
-            <i>/ 04</i>
           </span>
           <h2 id="ab-ch-4" className="ab-drop-title" data-reveal>
             Where the road <em>runs out.</em>
