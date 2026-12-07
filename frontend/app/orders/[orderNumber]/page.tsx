@@ -5,6 +5,8 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { OrderStatusBadge } from "@/components/orders/OrderStatusBadge";
 import { OrderTracker } from "@/components/orders/OrderTracker";
+import { CancelledNotice } from "@/components/orders/CancelledNotice";
+import { CancelOrderButton } from "@/components/orders/CancelOrderButton";
 import { getCurrentUser, serverGet } from "@/lib/server/session";
 import { formatMoney } from "@/lib/utils/money";
 import type { OrderResponse } from "@/lib/api";
@@ -71,6 +73,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ or
             Placed {new Date(order.createdAt).toLocaleDateString("en-IN", { year: "numeric", month: "long", day: "numeric" })}
           </p>
 
+          <CancelledNotice order={order} />
+
           <div className="mt-8 rounded-[22px] bg-white p-6 shadow-lg">
             <OrderTracker status={order.status} />
           </div>
@@ -127,6 +131,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ or
                   {order.paymentMethod} · {order.paymentStatus}
                 </p>
               </div>
+              {(order.status === "PENDING" || order.status === "PAID") && <CancelOrderButton orderId={order.id} />}
             </aside>
           </div>
         </div>

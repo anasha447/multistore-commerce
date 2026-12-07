@@ -88,23 +88,18 @@ class GuestCheckoutTests {
 	}
 
 	@Test
-	void anAccountOrderCannotBeCancelledAsAGuest() {
+	void anAccountOrderIsTrackedAndCancelledWithTheAccountsEmail() {
 		long variant = variant(10, 5);
 		People.Person shopper = people.customer();
 		Shop.add(api, shopper.accessToken(), variant, 1);
 		String number = api.post(CheckoutTests.ORDERS, CheckoutTests.checkout("COD", null), shopper.accessToken()).json()
 			.get("orderNumber").asString();
-		assertThat(api.post(CANCEL, Map.of("number", number, "email", shopper.email()), null).status()).isEqualTo(404);
-	}
-
-	@Test
-	void accountOrdersCannotBeTracked() {
-		long variant = variant(10, 5);
-		People.Person shopper = people.customer();
-		Shop.add(api, shopper.accessToken(), variant, 1);
-		String number = api.post(CheckoutTests.ORDERS, CheckoutTests.checkout("COD", null), shopper.accessToken()).json()
-			.get("orderNumber").asString();
-		assertThat(api.get(TRACK + "?number=" + number + "&email=" + shopper.email(), null).status()).isEqualTo(404);
+		assertThat(api.get(TRACK + "?number=" + number + "&email=someone-else@example.com", null).status()).isEqualTo(404);
+		assertThat(api.get(TRACK + "?number=" + number + "&email=" + shopper.email().toUpperCase(), null).status()).isEqualTo(200);
+		assertThat(api.post(CANCEL, Map.of("number", number, "email", "someone-else@example.com"), null).status()).isEqualTo(404);
+		var cancelled = api.post(CANCEL, Map.of("number", number, "email", shopper.email()), null);
+		assertThat(cancelled.status()).isEqualTo(200);
+		assertThat(cancelled.json().get("status").asString()).isEqualTo("CANCELLED");
 	}
 
 	@Test

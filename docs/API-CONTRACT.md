@@ -222,7 +222,7 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 - In `POST /api/cart/price`, `cartId` and `userId` are null and a line's `id` is its variant id.
 - `shippingAddress` in `OrderResponse` is a **string containing JSON**. The storefront parses it.
 - `GET /api/orders/payment-methods` answers `{ "methods": ["COD"] }` in production, and `{ "methods": ["COD", "UPI"] }` in the adventure store when UPI is on (ADR-0021).
-- Tracking needs `number` and `email` and finds guest orders only.
+- Tracking needs `number` and `email`: a guest order's own email, or the email of the account an order belongs to.
 - `shippingMethod` is free text, at most 64 characters.
 
 **Analytics**

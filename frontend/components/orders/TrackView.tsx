@@ -9,6 +9,7 @@ import type { OrderResponse } from "@/lib/api";
 import { formatMoney } from "@/lib/utils/money";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 import { OrderTracker } from "./OrderTracker";
+import { CancelledNotice } from "./CancelledNotice";
 
 export function TrackView() {
   const sp = useSearchParams();
@@ -76,16 +77,7 @@ export function TrackView() {
         </button>
       </div>
 
-      {order?.status === "CANCELLED" && (
-        <div role="status" className="mt-8 rounded-[22px] border-l-4 border-orange bg-white p-6 shadow-lg">
-          <p className="font-heading text-xl font-bold text-darkgreen">Your order has been cancelled.</p>
-          {order.paymentStatus === "REFUNDED" && (
-            <p className="mt-2 font-body text-gray-600">
-              You paid {formatMoney(order.total)} online, so we will refund it to the way you paid within 5–7 business days.
-            </p>
-          )}
-        </div>
-      )}
+      {order && <CancelledNotice order={order} />}
 
       {order && (
         <div className="mt-8 rounded-[22px] bg-white p-6 shadow-lg">

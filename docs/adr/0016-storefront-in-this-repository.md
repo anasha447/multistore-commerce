@@ -228,5 +228,10 @@ which takes the same proof as tracking, the order number and the email it was pl
 
 - `lib/api/endpoints/orders.ts`: `cancelTracked(number, email)` calls it, without a token.
 - `components/orders/TrackView.tsx`: a found order that has not shipped has a "Cancel order" button, after a confirm. Once
-  cancelled, the page says "Your order has been cancelled."; if it was paid online, also that the money is refunded to the
-  way it was paid within 5–7 business days. Cash on delivery gets the first sentence only.
+  cancelled, the page shows `CancelledNotice`.
+- `components/orders/CancelledNotice.tsx`: "Your order has been cancelled."; if it was paid online, also that the money is
+  refunded to the way it was paid within 5–7 business days. Cash on delivery gets the first sentence only.
+- `app/orders/[orderNumber]/page.tsx`, `components/orders/CancelOrderButton.tsx`: the signed-in shopper's order page had no
+  way to cancel; it now has the same button until the order ships, and the same notice after.
+- Tracking (and so the guest cancel) also finds an order placed from an account, with that account's email: the owner
+  tracked their own account orders and got "No order found".

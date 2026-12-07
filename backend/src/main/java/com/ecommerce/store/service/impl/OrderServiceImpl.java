@@ -320,9 +320,9 @@ class OrderServiceImpl implements OrderService {
 		return cancel(tracked(orderNumber, email), null);
 	}
 
-	/** The number and the email together are the guest's proof; an account order is never found this way. */
+	/** The number and the email it was placed with (a guest's, or the account's) together are the proof. */
 	private Order tracked(String orderNumber, String email) {
-		return orders.findByOrderNumberAndGuestEmail(orderNumber.strip(), User.normaliseEmail(email))
+		return orders.findTracked(orderNumber.strip(), User.normaliseEmail(email))
 			.orElseThrow(OrderServiceImpl::notFound);
 	}
 

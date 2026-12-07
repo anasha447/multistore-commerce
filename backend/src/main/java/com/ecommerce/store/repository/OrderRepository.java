@@ -14,7 +14,10 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
 	boolean existsByOrderNumber(String orderNumber);
 
-	Optional<Order> findByOrderNumberAndGuestEmail(String orderNumber, String guestEmail);
+	/** The order with this number placed with this email: a guest's own email, or the email of the account it belongs to. */
+	@Query("select o from Order o where o.orderNumber = :number and (o.guestEmail = :email"
+			+ " or o.userId in (select u.id from User u where u.email = :email))")
+	Optional<Order> findTracked(String number, String email);
 
 	Optional<Order> findByOrderNumber(String orderNumber);
 
