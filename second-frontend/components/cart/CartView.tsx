@@ -237,7 +237,7 @@ export function CartView({ initial }: { initial: CartViewData }) {
             <Link className="btn btn-primary btn-block" href={checkoutHref}>
               Checkout
             </Link>
-            <p className="checkout-note">Prices include all taxes. 30-day returns.</p>
+            <p className="checkout-note">Prices include all taxes.</p>
           </div>
         </div>
       </div>

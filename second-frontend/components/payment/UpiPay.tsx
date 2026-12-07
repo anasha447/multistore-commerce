@@ -1,8 +1,8 @@
 "use client";
 
 // How to pay a UPI order (ADR-0021): a QR code to scan from any UPI app and, on a phone, a button that opens one. Both
-// carry the store's UPI ID, the exact order total (the app cannot change it) and the order number as the note. Nothing
-// here says the payment arrived: staff check it, and the order shows "Paid" once they have.
+// carry the store's UPI ID, the exact order total (the app cannot change it) and the order number as the note, so the
+// page says little more than the order number. Staff confirm the payment; the order then shows "Paid".
 
 import { useId, useMemo } from "react";
 import QRCode from "qrcode";
@@ -43,36 +43,16 @@ export function UpiPay({ payee, total, orderNumber }: { payee: UpiPayee; total: 
 
       <div className="upi-body">
         <QrCode text={link} label={`UPI QR code: pay ${amount} to ${payee.name}`} />
-        <ol className="upi-steps">
-          <li>Scan the code with Google Pay, PhonePe, Paytm or any UPI app.</li>
-          <li>
-            The amount is filled in for you: check it reads <b>{amount}</b>.
-          </li>
-          <li>
-            Keep <b className="mono">{orderNumber}</b> in the note, then pay.
-          </li>
-        </ol>
+        <div className="upi-side">
+          <span className="upi-label">Order</span>
+          <b className="upi-order">{orderNumber}</b>
+          <p className="upi-note">Scan with any UPI app to pay. The amount is filled in for you.</p>
+        </div>
       </div>
 
       <a className="btn btn-primary upi-app" href={link}>
         Pay with a UPI app
       </a>
-
-      <dl className="upi-to">
-        <div>
-          <dt>Paying</dt>
-          <dd>{payee.name}</dd>
-        </div>
-        <div>
-          <dt>UPI ID</dt>
-          <dd className="mono">{payee.id}</dd>
-        </div>
-      </dl>
-
-      <p className="upi-note">
-        We check every payment ourselves and then send your order; it shows as paid here once we have. Please pay within 24 hours
-        of ordering: an unpaid order is cancelled and its gear goes back on the shelf.
-      </p>
     </section>
   );
 }

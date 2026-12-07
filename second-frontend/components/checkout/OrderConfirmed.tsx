@@ -75,15 +75,15 @@ export function OrderConfirmed({ upi }: { upi: UpiPayee | null }) {
         </div>
       )}
 
-      <p>
-        {payByUpi ? (
-          <>The email with your order links back here: you can pay from {guest ? "the track page" : "your order"} any time in the next 24 hours.</>
-        ) : guest ? (
-          <>Your confirmation is on its way by email. Keep your order number: with it and your email you can track the order any time.</>
-        ) : (
-          <>Your confirmation is on its way by email, and the order is in your account.</>
-        )}
-      </p>
+      {!payByUpi && (
+        <p>
+          {guest ? (
+            <>Your confirmation is on its way by email. Keep your order number: with it and your email you can track the order any time.</>
+          ) : (
+            <>Your confirmation is on its way by email, and the order is in your account.</>
+          )}
+        </p>
+      )}
 
       {placed?.address && (
         <div className="cko-done-details">
