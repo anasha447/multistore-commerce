@@ -58,11 +58,11 @@ class QikinkClientTests {
 					  "email":"mira@example.com","city":"Bengaluru","zip":"560001","province":"Karnataka","country_code":"IN"}}""", true))
 			.andRespond(withSuccess("{\"message\":\"Order created successfully\",\"order_id\":1234567890,\"status_code\":\"200\"}",
 					MediaType.APPLICATION_JSON));
-		server.expect(requestTo(BASE + "/api/order/list?ids=1234567890&params=order_id,status,shipping"))
+		server.expect(requestTo(BASE + "/api/order?id=1234567890"))
 			.andExpect(header("Accesstoken", "tok-1"))
 			.andRespond(withSuccess("""
-					{"success":true,"data":[{"order_id":1234567890,"status":"In-Transit",
-					 "shipping":{"awb":"AWB1","courier_provider_name":"Delhivery","tracking_link":"https://x"}}]}""",
+					[{"order_id":1234567890,"status":"In-Transit",
+					 "shipping":{"awb":"AWB1","courier_provider_name":"Delhivery","tracking_link":"https://x"}}]""",
 					MediaType.APPLICATION_JSON));
 
 		assertThat(qikink.create(order())).isEqualTo(1234567890L);
@@ -106,11 +106,35 @@ class QikinkClientTests {
 	@Test
 	void anOrderIsFoundByOurNumberWithOrWithoutQikinksPrefix() {
 		server.expect(requestTo(BASE + "/api/token")).andRespond(withSuccess(TOKEN, MediaType.APPLICATION_JSON));
-		server.expect(requestTo(BASE + "/api/order/list?order_reference_no=AD261206_39G97H&params=order_id,number"))
+		server.expect(requestTo(BASE + "/api/order?order_reference_no=AD261206_39G97H"))
 			.andRespond(withSuccess("{\"success\":true,\"data\":[{\"order_id\":99,\"number\":\"42_AD261206_39G97H\"}]}",
 					MediaType.APPLICATION_JSON));
 
 		assertThat(qikink.idOf("AD261206_39G97H")).contains(99L);
+	}
+
+	@Test
+	void aLookupTheSandboxRefusesFindsNothing() {
+		server.expect(requestTo(BASE + "/api/token")).andRespond(withSuccess(TOKEN, MediaType.APPLICATION_JSON));
+		server.expect(requestTo(BASE + "/api/order?order_reference_no=AD261206_39G97H")).andRespond(withStatus(HttpStatus.BAD_REQUEST)
+			.contentType(MediaType.APPLICATION_JSON).body("{\"error\":true,\"message\":\"Invalid parameter: order_reference_no\"}"));
+
+		assertThat(qikink.idOf("AD261206_39G97H")).isEmpty();
+	}
+
+	@Test
+	void theTokenIsReadFromQikinksPrettyPrintedAnswer() {
+		server.expect(requestTo(BASE + "/api/token")).andRespond(withSuccess("""
+				{
+				    "ClientId": 42,
+				    "Accesstoken": "tok-9",
+				    "expires_in": 3600
+				}""", MediaType.APPLICATION_JSON));
+		server.expect(requestTo(BASE + "/api/order?id=5")).andExpect(header("Accesstoken", "tok-9"))
+			.andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+
+		assertThat(qikink.statuses(List.of(5L))).isEmpty();
+		server.verify();
 	}
 
 	@Test

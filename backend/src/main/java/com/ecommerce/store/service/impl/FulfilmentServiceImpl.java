@@ -58,8 +58,8 @@ class FulfilmentServiceImpl implements FulfilmentService {
 	/** Qikink lists at most ten orders a page. */
 	private static final int PAGE = 10;
 
-	/** Sent orders checked in one run; the longest unchecked first. */
-	private static final int RUN = 200;
+	/** Sent orders checked in one run, one call each (Qikink allows 60 a minute); the longest unchecked first. */
+	private static final int RUN = 50;
 
 	private static final int ADDRESS_LINE = 90;
 
@@ -177,7 +177,8 @@ class FulfilmentServiceImpl implements FulfilmentService {
 			externalId = qikink.create(request);
 		}
 		catch (Qikink.Rejected ex) {
-			Optional<Long> there = qikink.idOf(reference);
+			// perhaps an earlier try reached Qikink after all; if that cannot be told, Qikink's reason is what counts
+			Optional<Long> there = lookUp(reference);
 			if (there.isEmpty()) {
 				hold(orderId, "Qikink refused it: " + ex.getMessage());
 				return;
@@ -193,6 +194,16 @@ class FulfilmentServiceImpl implements FulfilmentService {
 		fulfilments.sent(orderId, externalId, clock.instant());
 		meters.counter("store.fulfilment.sent").increment();
 		log.info("Order {} sent to Qikink as {}", order.getOrderNumber(), externalId);
+	}
+
+	private Optional<Long> lookUp(String reference) {
+		try {
+			return qikink.idOf(reference);
+		}
+		catch (RuntimeException ex) {
+			log.warn("Qikink lookup of {} failed ({})", reference, ex.getClass().getSimpleName());
+			return Optional.empty();
+		}
 	}
 
 	private void follow(long orderId, Qikink.Status status) {

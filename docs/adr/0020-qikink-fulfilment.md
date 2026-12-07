@@ -15,7 +15,9 @@ Qikink's API ([documentation](https://documenter.getpostman.com/view/26157218/2s
 - `POST /api/order/create` creates an order: our order number (at most 15 characters, `a–z`, `0–9`, `_`, unique), COD
   or Prepaid, the amount the customer pays, the lines by Qikink SKU, and the address. A number Qikink has seen before is
   refused, so the same order cannot be created twice.
-- `GET /api/order/list` reads orders by id or by our number: status, courier and AWB (tracking number).
+- `GET /api/order/list` reads orders by id or by our number: status, courier and AWB (tracking number). The sandbox
+  does not have it (December 2026): only `GET /api/order?id=…` works there, one order a call, and a lookup by number is
+  refused. The store uses that route on both.
 - No webhooks, no product or stock API, no cancel call. 60 calls a minute. Sandbox and live have the same paths on
   different hosts, and different secrets.
 
@@ -42,7 +44,7 @@ change (BUSINESS-RULES section 2), so a variant's SKU can never be made equal to
    rate limit leaves the event open, and it is delivered again five minutes later.
 5. **Our number at Qikink.** The order number with `-` replaced by `_`: `AD261206-39G97H` becomes `AD261206_39G97H`,
    15 characters.
-6. **Following the order.** Every ten minutes a job asks Qikink about sent orders, ten at a time.
+6. **Following the order.** Every ten minutes a job asks Qikink about up to fifty sent orders, one call each.
    - Picked up, in transit, out for delivery and the courier's other on-the-way states: the order moves to SHIPPED,
      with "Qikink" and the courier as the shipping method and the AWB as the tracking number. The customer gets the
      usual shipped mail.

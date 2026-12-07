@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
@@ -69,11 +68,20 @@ class QikinkClient implements Qikink {
 		throw new Rejected(message(answer));
 	}
 
+	/**
+	 * Through {@code /api/order}, the one order route the sandbox has (its {@code /api/order/list} does not exist).
+	 * The sandbox refuses a lookup by number; then nothing is known.
+	 */
 	@Override
 	public Optional<Long> idOf(String reference) {
-		JsonNode answer = call(HttpMethod.GET, uri -> uri.path("/api/order/list").queryParam("order_reference_no", reference)
-			.queryParam("params", "order_id,number").build(), null);
-		for (JsonNode order : answer.path("data")) {
+		JsonNode answer;
+		try {
+			answer = call(HttpMethod.GET, uri -> uri.path("/api/order").queryParam("order_reference_no", reference).build(), null);
+		}
+		catch (Rejected ex) {
+			return Optional.empty();
+		}
+		for (JsonNode order : orders(answer)) {
 			String number = order.path("number").asString("");
 			if (number.equals(reference) || number.endsWith("_" + reference)) {
 				return Optional.of(order.path("order_id").asLong());
@@ -82,24 +90,30 @@ class QikinkClient implements Qikink {
 		return Optional.empty();
 	}
 
+	/** One call per order: the sandbox fails on {@code ids} and on {@code params}, and plain {@code id} works on both. */
 	@Override
 	public List<Status> statuses(Collection<Long> ids) {
-		if (ids.isEmpty()) {
-			return List.of();
-		}
 		if (ids.size() > MAX_IDS) {
 			throw new IllegalArgumentException("At most " + MAX_IDS + " ids a call");
 		}
-		String list = ids.stream().map(String::valueOf).collect(Collectors.joining(","));
-		JsonNode answer = call(HttpMethod.GET, uri -> uri.path("/api/order/list").queryParam("ids", list)
-			.queryParam("params", "order_id,status,shipping").build(), null);
 		List<Status> found = new ArrayList<>();
-		for (JsonNode order : answer.path("data")) {
-			JsonNode shipping = order.path("shipping");
-			found.add(new Status(order.path("order_id").asLong(), order.path("status").asString(""),
-					text(shipping.path("courier_provider_name")), text(shipping.path("awb"))));
+		for (long id : ids) {
+			JsonNode answer = call(HttpMethod.GET, uri -> uri.path("/api/order").queryParam("id", id).build(), null);
+			for (JsonNode order : orders(answer)) {
+				if (order.path("order_id").asLong() != id) {
+					continue;
+				}
+				JsonNode shipping = order.path("shipping");
+				found.add(new Status(id, order.path("status").asString(""), text(shipping.path("courier_provider_name")),
+						text(shipping.path("awb"))));
+			}
 		}
 		return found;
+	}
+
+	/** {@code /api/order} answers with the list itself; the documented list route wraps it in {@code data}. */
+	private static JsonNode orders(JsonNode answer) {
+		return answer.isArray() ? answer : answer.path("data");
 	}
 
 	/** The request body, field for field as Qikink documents it: an unknown field is refused. */
