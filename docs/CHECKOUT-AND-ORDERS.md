@@ -88,7 +88,8 @@ stateDiagram-v2
 
 - Only these moves are legal; anything else is `400` ("Illegal status transition").
 - Moving to PAID with payment `PENDING` sets payment `COMPLETED`. Moving to SHIPPED or DELIVERED sets the shipping status.
-- Cancelling: the customer (own order) or staff; not after SHIPPED (`409`); twice is `409`. Puts stock back, returns the
+- Cancelling: the customer (own order), a guest (`POST /api/orders/track/cancel` with the order number and the email
+  it was placed with, the same proof as tracking; an account order answers `404` there) or staff; not after SHIPPED (`409`); twice is `409`. Puts stock back, returns the
   coupon use, and sets payment `REFUNDED` if it was `COMPLETED`. All in one transaction.
 - Every move writes `order_status_history`. `@Version` on the order makes simultaneous edits a `409`.
 

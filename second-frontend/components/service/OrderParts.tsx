@@ -118,3 +118,19 @@ export function ServiceHead({ kicker, title, lede, children }: { kicker: string;
     </header>
   );
 }
+
+/** What a cancelled order means for the shopper's money: paid online, it comes back within 5–7 business days; cash on
+ *  delivery (or never paid), nothing to wait for. */
+export function CancelledNotice({ order }: { order: Pick<OrderResponse, "status" | "paymentStatus" | "total"> }) {
+  if (order.status !== "CANCELLED") return null;
+  return (
+    <section className="sv-cancelled" role="status">
+      <h2>Your order has been cancelled.</h2>
+      {order.paymentStatus === "REFUNDED" && (
+        <p>
+          You paid {formatMoney(order.total)} online, so we will refund it to the way you paid within 5–7 business days.
+        </p>
+      )}
+    </section>
+  );
+}

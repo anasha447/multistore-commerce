@@ -58,6 +58,9 @@
 .sv-grid { display: grid; gap: 16px; align-items: start; }
 /* how to pay a UPI order, above the order (ADR-0021) */
 .sv-pay { max-width: 720px; margin-bottom: 16px; }
+.sv-cancelled { max-width: 720px; margin: 0 0 16px; padding: 18px 20px; border: 1px solid var(--sv-line); border-left: 3px solid var(--accent); border-radius: var(--sv-radius); background: var(--bg-raised); }
+.sv-cancelled h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.sv-cancelled p { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--text-secondary); }
 @media (min-width: 900px) {
   .sv-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; }
   .sv-aside { position: sticky; top: 108px; }

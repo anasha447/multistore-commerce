@@ -87,13 +87,17 @@ class NotificationServiceImpl implements NotificationService {
 		recipient(order).ifPresent(to -> send("ORDER_PLACED", "order-placed:" + order.getId(),
 				MailTemplates.orderPlaced(store, to, order, items.findByOrderIdOrderByLineNo(order.getId()))));
 		if (MailTemplates.awaitingUpi(order)) {
-			if (store.staffAlert() == null || store.staffAlert().isBlank()) {
-				log.info("No STAFF_ALERT_EMAIL: UPI order {} not mailed to staff", order.getId());
-			}
-			else {
-				send("UPI_TO_CHECK", "upi-to-check:" + order.getId(), MailTemplates.upiToCheck(store, store.staffAlert(), order));
-			}
+			staffAlert("UPI_TO_CHECK", "upi-to-check:" + order.getId(), order, MailTemplates.upiToCheck(store, store.staffAlert(), order));
 		}
+	}
+
+	/** A mail to the staff alert address, when there is one. */
+	private void staffAlert(String kind, String key, Order order, Mail mail) {
+		if (store.staffAlert() == null || store.staffAlert().isBlank()) {
+			log.info("No STAFF_ALERT_EMAIL: {} for order {} not mailed", kind, order.getId());
+			return;
+		}
+		send(kind, key, mail);
 	}
 
 	@Override
@@ -117,6 +121,9 @@ class NotificationServiceImpl implements NotificationService {
 		Order order = orders.findById(event.orderId()).orElseThrow();
 		recipient(order).ifPresent(to -> send("ORDER_CANCELLED", "order-cancelled:" + order.getId(),
 				MailTemplates.orderCancelled(store, to, order)));
+		if (MailTemplates.upiRefundDue(order)) {
+			staffAlert("UPI_TO_REFUND", "upi-to-refund:" + order.getId(), order, MailTemplates.upiToRefund(store, store.staffAlert(), order));
+		}
 	}
 
 	@Override

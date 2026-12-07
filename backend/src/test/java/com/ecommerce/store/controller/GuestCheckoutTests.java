@@ -25,6 +25,8 @@ class GuestCheckoutTests {
 
 	private static final String TRACK = "/api/orders/track";
 
+	private static final String CANCEL = "/api/orders/track/cancel";
+
 	@Autowired
 	private Api api;
 
@@ -54,6 +56,45 @@ class GuestCheckoutTests {
 		assertThat(wrongEmail.status()).isEqualTo(404);
 		assertThat(wrongEmail.message()).isEqualTo("Order not found.");
 		assertThat(api.get(TRACK + "?number=" + number, null).status()).as("both are needed").isEqualTo(400);
+	}
+
+	@Test
+	void aGuestCancelsWithTheNumberAndEmailUntilItShips() {
+		String staff = people.manager().accessToken();
+		long variant = variant(250, 4);
+		String email = People.email();
+		JsonNode order = api.post(GUEST, guest(email, List.of(line(variant, 2)), null), null).json();
+		String number = order.get("orderNumber").asString();
+		assertThat(Shop.stock(api, variant)).isEqualTo(2);
+
+		Answer wrongEmail = api.post(CANCEL, Map.of("number", number, "email", "someone@example.com"), null);
+		assertThat(wrongEmail.status()).isEqualTo(404);
+		assertThat(api.post(CANCEL, Map.of("number", number), null).status()).as("both are needed").isEqualTo(400);
+
+		Answer cancelled = api.post(CANCEL, Map.of("number", " " + number + " ", "email", email.toUpperCase()), null);
+		assertThat(cancelled.status()).isEqualTo(200);
+		assertShape(cancelled.json(), "OrderResponse");
+		assertThat(cancelled.json().get("status").asString()).isEqualTo("CANCELLED");
+		assertThat(Shop.stock(api, variant)).as("the stock is back").isEqualTo(4);
+		assertThat(api.post(CANCEL, Map.of("number", number, "email", email), null).status()).as("twice").isEqualTo(409);
+
+		JsonNode shipped = api.post(GUEST, guest(email, List.of(line(variant, 1)), null), null).json();
+		long id = shipped.get("id").asLong();
+		api.put("/api/orders/" + id + "/status", Map.of("status", "PAID"), staff);
+		api.put("/api/orders/" + id + "/status", Map.of("status", "SHIPPED"), staff);
+		Answer late = api.post(CANCEL, Map.of("number", shipped.get("orderNumber").asString(), "email", email), null);
+		assertThat(late.status()).isEqualTo(409);
+		assertThat(late.message()).isEqualTo("Order cannot be cancelled after it has shipped");
+	}
+
+	@Test
+	void anAccountOrderCannotBeCancelledAsAGuest() {
+		long variant = variant(10, 5);
+		People.Person shopper = people.customer();
+		Shop.add(api, shopper.accessToken(), variant, 1);
+		String number = api.post(CheckoutTests.ORDERS, CheckoutTests.checkout("COD", null), shopper.accessToken()).json()
+			.get("orderNumber").asString();
+		assertThat(api.post(CANCEL, Map.of("number", number, "email", shopper.email()), null).status()).isEqualTo(404);
 	}
 
 	@Test

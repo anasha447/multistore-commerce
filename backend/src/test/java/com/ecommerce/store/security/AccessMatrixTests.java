@@ -59,7 +59,7 @@ class AccessMatrixTests {
 		callers.put("must change password", people.newManager().accessToken());
 
 		List<Contract.Endpoint> endpoints = Contract.load().endpoints();
-		assertThat(endpoints).hasSize(91);
+		assertThat(endpoints).hasSize(92);
 		List<String> wrong = new ArrayList<>();
 		for (Contract.Endpoint endpoint : endpoints) {
 			check(wrong, endpoint, "guest", null, endpoint.access().equals("public") ? LET_IN : 401);

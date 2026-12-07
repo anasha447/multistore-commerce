@@ -91,6 +91,15 @@ class UpiPaymentTests {
 		clock.advance(Duration.ofHours(25));
 		assertThat(orders.letGo(id)).as("a paid order is never let go").isFalse();
 		assertThat(orders.pastHold(500)).doesNotContain(id);
+
+		int before = mails.to(STAFF_ALERT).size();
+		assertThat(api.post("/api/orders/" + id + "/cancel", null, buyer.accessToken()).json().get("paymentStatus").asString())
+			.isEqualTo("REFUNDED");
+		Mail cancelled = mails.await(buyer.email(), 2).get(1);
+		assertThat(cancelled.text()).contains("You paid ₹1,599.00 online. We will refund it to the way you paid within 5–7 business days.");
+		Mail toRefund = mails.await(STAFF_ALERT, before + 1).getLast();
+		assertThat(toRefund.subject()).isEqualTo("UPI refund to send: " + number + ", ₹1,599.00");
+		assertThat(toRefund.text()).contains("Send the money back from the Google Pay Business app within 5–7 business days");
 	}
 
 	@Test
@@ -119,7 +128,7 @@ class UpiPaymentTests {
 
 		Mail cancelled = mails.await(buyer.email(), 2).get(1);
 		assertThat(cancelled.text()).contains("We had not received your UPI payment", "reply to this mail with the UPI transaction ID")
-			.doesNotContain("will be refunded");
+			.doesNotContain("will refund");
 	}
 
 	@Test

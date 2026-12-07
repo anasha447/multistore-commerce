@@ -17,7 +17,7 @@ const faqs: { group: string; items: [string, string][] }[] = [
     items: [
       ["Where is my order?", "Open My orders and choose the order: you'll see where it is, and its tracking number as soon as it ships. Ordered as a guest? Use Track an order with your order number and email."],
       ["How long does shipping take?", "Shipping is free. Standard delivery takes 3–5 business days."],
-      ["Can I cancel an order?", "Yes, any time before it ships, from the order's page. Once it has shipped, send us a message and we'll set up a return."],
+      ["Can I cancel an order?", "Yes, any time before it ships: from the order's page, or from Track an order with the order number and your email. If you paid online, we refund it within 5–7 business days. Once it has shipped, send us a message and we'll set up a return."],
     ],
   },
   {

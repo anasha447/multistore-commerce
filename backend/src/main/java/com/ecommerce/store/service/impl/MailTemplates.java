@@ -35,6 +35,9 @@ final class MailTemplates {
 
 	private static final String MUTED = "#6B7280";
 
+	/** What the customer is promised for a refund (BUSINESS-RULES section 7). */
+	static final String REFUND_DAYS = "5–7";
+
 	private static final DateTimeFormatter DEADLINE = DateTimeFormatter.ofPattern("d MMM, h:mm a", Locale.ENGLISH);
 
 	private MailTemplates() {
@@ -97,7 +100,8 @@ final class MailTemplates {
 		List<String> says = new ArrayList<>();
 		says.add("Your order " + order.getOrderNumber() + " has been cancelled.");
 		if (order.getPaymentStatus() == PaymentStatus.REFUNDED) {
-			says.add("The " + rupees(order.getTotal()) + " you paid will be refunded.");
+			says.add("You paid " + exact(order.getTotal()) + " online. We will refund it to the way you paid within " + REFUND_DAYS
+					+ " business days.");
 		}
 		if (awaitingUpi(order)) {
 			says.add("We had not received your UPI payment for it. If you did pay, reply to this mail with the UPI transaction ID "
@@ -140,6 +144,23 @@ final class MailTemplates {
 								+ " in the note, then open the order and press Payment received. Unpaid, it is cancelled on its own."),
 				List.of(), "Open the order",
 				store.link("/admin/orders/" + URLEncoder.encode(order.getOrderNumber(), StandardCharsets.UTF_8).replace("+", "%20"))));
+	}
+
+	/** To the staff alert address: a cancelled UPI order whose money must be sent back by hand (ADR-0021). */
+	static Mail upiToRefund(MailSettings store, String to, Order order) {
+		return render(store, to, new Message("UPI refund to send: " + order.getOrderNumber() + ", " + exact(order.getTotal()),
+				"UPI refund to send",
+				List.of("Order " + order.getOrderNumber() + " was cancelled after its UPI payment of " + exact(order.getTotal())
+						+ " was received.",
+						"Send the money back from the Google Pay Business app within " + REFUND_DAYS
+								+ " business days: the customer has been told it will arrive by then."),
+				List.of(), "Open the order",
+				store.link("/admin/orders/" + URLEncoder.encode(order.getOrderNumber(), StandardCharsets.UTF_8).replace("+", "%20"))));
+	}
+
+	/** A cancelled UPI order that had been paid: the site moves no money, so staff send it back. */
+	static boolean upiRefundDue(Order order) {
+		return order.getPaymentMethod() == PaymentMethod.UPI && order.getPaymentStatus() == PaymentStatus.REFUNDED;
 	}
 
 	/** A UPI order still waiting for its money. */
