@@ -70,7 +70,7 @@ export default async function HomePage() {
   const blends = await getBlends();
   return (
     <>
-      <SiteHeader variant="overlay" />
+      <SiteHeader variant="overlay" afterHero />
       <main>
         <HeroFlavorCycler />
         <CurvedMarquee />

@@ -26,9 +26,8 @@ import { HERO_FLAVORS, HERO_SPRITES, PACK_ASPECT } from "./hero/flavors";
 const loadPouchScene = () => import("./hero/PouchScene");
 const PouchScene = dynamic(loadPouchScene, { ssr: false });
 
-const AUTOPLAY_MS = 7000;
-/** After the visitor touches the pouch, leave them alone for this long. */
-const QUIET_MS = 10000;
+/** Each blend stays this long, then the next one comes in; after the last, the first again. */
+const AUTOPLAY_MS = 5000;
 const INK = "#2F3B28";
 const CREAM = "#FDF5E6";
 
@@ -97,9 +96,7 @@ export function HeroFlavorCycler() {
   const [wantBack, setWantBack] = useState(false);
   const [turns, setTurns] = useState(0);
 
-  const hover = useRef(false);
   const busy = useRef(false);
-  const lastTouch = useRef(0);
   const reduced = useRef(false);
 
   const flavor = HERO_FLAVORS[active];
@@ -140,22 +137,28 @@ export function HeroFlavorCycler() {
     });
   }, []);
 
-  // Autoplay — never under reduced motion, and it stays out of the way while the visitor is
-  // hovering, reading the back, inspecting an ingredient, or has just turned the pouch.
+  // Autoplay: every blend gets AUTOPLAY_MS from the moment it is shown (also when the visitor picked it), then
+  // the next, round and round. Never under reduced motion; it waits while the visitor reads the back or an
+  // ingredient, and while the tab is hidden. Touching the pouch starts the blend's time again.
+  const [clock, setClock] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (HERO_FLAVORS.length < 2) return;
-    const id = setInterval(() => {
-      if (document.hidden || hover.current || busy.current) return;
-      if (Date.now() - lastTouch.current < QUIET_MS) return;
+    const id = setTimeout(function next() {
+      if (document.hidden || busy.current) {
+        setClock((c) => c + 1);
+        return;
+      }
+      setSelected(null);
+      setFlipped(false);
       setActive((a) => (a + 1) % HERO_FLAVORS.length);
       setTurns((t) => t + 1);
     }, AUTOPLAY_MS);
-    return () => clearInterval(id);
-  }, []);
+    return () => clearTimeout(id);
+  }, [active, clock]);
 
   const touched = useCallback(() => {
-    lastTouch.current = Date.now();
+    setClock((c) => c + 1);
   }, []);
   const onSceneReady = useCallback(() => setSceneReady(true), []);
   const onSceneError = useCallback(() => {
@@ -190,8 +193,11 @@ export function HeroFlavorCycler() {
     >
       {/* Desktop: full-bleed color-field circle anchored to the right edge, bleeding
           off-screen so only the left half (reaching centre) shows; the section's
-          overflow-x clips the off-screen part. (Mobile circle lives inside the stage.) */}
-      <div aria-hidden="true" className="mtsa-hero-circle mtsa-hero-circle--desk" style={{ background: flavor.circle }} />
+          overflow-x clips the off-screen part. (Mobile circle lives inside the stage.)
+          Both carry the leaf line pattern, faint and in the shown blend's colour. */}
+      <div aria-hidden="true" className="mtsa-hero-circle mtsa-hero-circle--desk" style={{ background: flavor.circle }}>
+            <span className="mtsa-hero-leaves" style={{ backgroundColor: flavor.deepText }} />
+          </div>
 
       <div className="mtsa-hero-inner">
         {/* Left: copy (design shows only the H1) */}
@@ -216,12 +222,10 @@ export function HeroFlavorCycler() {
         </div>
 
         {/* Right: pouch stage + controls */}
-        <div
-          className="mtsa-hero-stagecol"
-          onMouseEnter={() => (hover.current = true)}
-          onMouseLeave={() => (hover.current = false)}
-        >
-          <div aria-hidden="true" className="mtsa-hero-circle mtsa-hero-circle--mob" style={{ background: flavor.circle }} />
+        <div className="mtsa-hero-stagecol">
+          <div aria-hidden="true" className="mtsa-hero-circle mtsa-hero-circle--mob" style={{ background: flavor.circle }}>
+            <span className="mtsa-hero-leaves" style={{ backgroundColor: flavor.deepText }} />
+          </div>
 
           {/* ── Stage ─────────────────────────────────────────────────────────── */}
           <div className="mtsa-hero-stage">
