@@ -138,13 +138,47 @@ class QikinkClientTests {
 	}
 
 	@Test
+	void aPlainLineIsACatalogueSkuWithPrintTypeOneAndNoDesigns() {
+		server.expect(requestTo(BASE + "/api/token")).andRespond(withSuccess(TOKEN, MediaType.APPLICATION_JSON));
+		server.expect(requestTo(BASE + "/api/order/create"))
+			.andExpect(content().json("""
+					{"line_items":[{"search_from_my_products":0,"print_type_id":"1","quantity":"1","sku":"MRnHs-Bk-L","price":"500.00"}]}"""))
+			.andExpect(request -> assertThat(((org.springframework.mock.http.client.MockClientHttpRequest) request).getBodyAsString()).doesNotContain("designs"))
+			.andRespond(withSuccess("{\"message\":\"Order created successfully\",\"order_id\":50027040,\"status_code\":\"200\"}",
+					MediaType.APPLICATION_JSON));
+
+		Qikink.Line plain = Qikink.Line.of("plain:MRnHs-Bk-L", 1, new BigDecimal("500"));
+		assertThat(plain).isEqualTo(new Qikink.Line("MRnHs-Bk-L", 1, new BigDecimal("500"), true));
+		assertThat(qikink.create(new Qikink.NewOrder("AD261207_ZBTNJK", true, new BigDecimal("500"), List.of(plain), order().address())))
+			.isEqualTo(50027040L);
+		server.verify();
+	}
+
+	@Test
+	void aOneWordNameIsSentWithAnEmptyLastName() {
+		server.expect(requestTo(BASE + "/api/token")).andRespond(withSuccess(TOKEN, MediaType.APPLICATION_JSON));
+		server.expect(requestTo(BASE + "/api/order/create"))
+			.andExpect(content().json("""
+					{"shipping_address":{"first_name":"Mira","last_name":""}}"""))
+			.andRespond(withSuccess("{\"message\":\"Order created successfully\",\"order_id\":51268896,\"status_code\":\"200\"}",
+					MediaType.APPLICATION_JSON));
+
+		Qikink.Address to = order().address();
+		Qikink.Address oneWord = new Qikink.Address("Mira", null, to.line1(), null, to.phone(), to.email(), to.city(), to.zip(),
+				to.province(), to.countryCode());
+		assertThat(qikink.create(new Qikink.NewOrder("AD261207_ZBTNJK", true, new BigDecimal("1598"), order().lines(), oneWord)))
+			.isEqualTo(51268896L);
+		server.verify();
+	}
+
+	@Test
 	void noSecretInTheSettingsText() {
 		assertThat(new QikinkProperties(true, BASE, "42", "s3cret", "A=B").toString()).doesNotContain("s3cret");
 	}
 
 	private static Qikink.NewOrder order() {
 		return new Qikink.NewOrder("AD261206_39G97H", true, new BigDecimal("1598"),
-				List.of(new Qikink.Line("QK-TEE", 2, new BigDecimal("799"))), new Qikink.Address("Mira", "Das", "12 MG Road", null,
+				List.of(Qikink.Line.of("QK-TEE", 2, new BigDecimal("799"))), new Qikink.Address("Mira", "Das", "12 MG Road", null,
 						"9876543210", "mira@example.com", "Bengaluru", "560001", "Karnataka", "IN"));
 	}
 

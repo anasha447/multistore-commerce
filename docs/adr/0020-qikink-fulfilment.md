@@ -14,7 +14,8 @@ Qikink's API ([documentation](https://documenter.getpostman.com/view/26157218/2s
   token and voids the last one.
 - `POST /api/order/create` creates an order: our order number (at most 15 characters, `a–z`, `0–9`, `_`, unique), COD
   or Prepaid, the amount the customer pays, the lines by Qikink SKU, and the address. A number Qikink has seen before is
-  refused, so the same order cannot be created twice.
+  refused, so the same order cannot be created twice. `last_name` must be present (the sandbox answers 500 without
+  it) but may be empty, which is what a one-word name sends.
 - `GET /api/order/list` reads orders by id or by our number: status, courier and AWB (tracking number). The sandbox
   does not have it (December 2026): only `GET /api/order?id=…` works there, one order a call, and a lookup by number is
   refused. The store uses that route on both.
@@ -33,7 +34,9 @@ change (BUSINESS-RULES section 2), so a variant's SKU can never be made equal to
    (`OUR-SKU=QIKINK-SKU,…`). Lines are sent with `search_from_my_products = 1`, so designs live in the Qikink
    dashboard and never travel through the API. An order with no mapped line is not Qikink's and nothing happens. An
    order with some mapped lines and some not is held for staff: one cash-on-delivery amount cannot be split between
-   two parcels.
+   two parcels. A Qikink catalogue SKU written `OUR-SKU=plain:QIKINK-SKU` is sent unprinted
+   (`search_from_my_products = 0`, `print_type_id = 1`, no designs). The sandbox has no "My Products", so this is how
+   the sandbox is tested; live uses My Products SKUs.
 3. **When an order goes.** When it reaches PAID: for cash on delivery that is staff's "Mark dispatched" (PENDING to
    PAID), which gives staff a look at a COD order before it costs money; an order paid online at checkout goes at
    once. No new endpoint, no screen change.

@@ -170,7 +170,7 @@ class FulfilmentServiceImpl implements FulfilmentService {
 			return;
 		}
 		Qikink.NewOrder request = new Qikink.NewOrder(reference, order.getPaymentMethod() == PaymentMethod.COD, order.getTotal(),
-				lines.stream().map(line -> new Qikink.Line(skus.get(line.getSku()), line.getQuantity(), line.getUnitPrice())).toList(),
+				lines.stream().map(line -> Qikink.Line.of(skus.get(line.getSku()), line.getQuantity(), line.getUnitPrice())).toList(),
 				address.get());
 		long externalId;
 		try {

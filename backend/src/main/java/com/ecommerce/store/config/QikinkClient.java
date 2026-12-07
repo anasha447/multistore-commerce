@@ -121,9 +121,8 @@ class QikinkClient implements Qikink {
 		Map<String, Object> address = new LinkedHashMap<>();
 		Address to = order.address();
 		address.put("first_name", to.firstName());
-		if (to.lastName() != null && !to.lastName().isBlank()) {
-			address.put("last_name", to.lastName());
-		}
+		// Always present: Qikink answers 500 when last_name is missing, and accepts it empty.
+		address.put("last_name", to.lastName() == null ? "" : to.lastName().strip());
 		address.put("address1", to.line1());
 		if (to.line2() != null && !to.line2().isBlank()) {
 			address.put("address2", to.line2());
@@ -137,7 +136,11 @@ class QikinkClient implements Qikink {
 
 		List<Map<String, Object>> lines = order.lines().stream().map(line -> {
 			Map<String, Object> item = new LinkedHashMap<>();
-			item.put("search_from_my_products", 1);
+			// plain: print type 1 and no designs field at all (the sandbox refuses an empty one, despite the docs)
+			item.put("search_from_my_products", line.plain() ? 0 : 1);
+			if (line.plain()) {
+				item.put("print_type_id", "1");
+			}
 			item.put("quantity", String.valueOf(line.quantity()));
 			item.put("sku", line.sku());
 			item.put("price", money(line.unitPrice()));

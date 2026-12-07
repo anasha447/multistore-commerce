@@ -21,8 +21,20 @@ public interface Qikink {
 	record NewOrder(String reference, boolean cashOnDelivery, BigDecimal total, List<Line> lines, Address address) {
 	}
 
-	/** @param sku Qikink's "My Products" SKU; its design is Qikink's */
-	record Line(String sku, int quantity, BigDecimal unitPrice) {
+	/**
+	 * @param sku Qikink's "My Products" SKU, whose design is Qikink's; or, when {@code plain}, a catalogue SKU sent
+	 * unprinted (the only kind the sandbox knows: it has no "My Products")
+	 */
+	record Line(String sku, int quantity, BigDecimal unitPrice, boolean plain) {
+
+		/** {@code plain:MRnHs-Bk-L} in QIKINK_SKUS is the catalogue SKU sent unprinted. */
+		public static final String PLAIN = "plain:";
+
+		public static Line of(String mapped, int quantity, BigDecimal unitPrice) {
+			boolean plain = mapped.startsWith(PLAIN);
+			return new Line(plain ? mapped.substring(PLAIN.length()).strip() : mapped, quantity, unitPrice, plain);
+		}
+
 	}
 
 	record Address(String firstName, String lastName, String line1, String line2, String phone, String email,
