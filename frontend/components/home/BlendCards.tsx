@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Reveal } from "@/components/Reveal";
+import { blendKey, type BlendKey } from "@/lib/utils/blend";
 
 function useIsMobile() {
   const [mobile, setMobile] = useState(false);
@@ -40,11 +41,12 @@ interface Skin {
   restRotate: string;
 }
 
-// Per-slug visual config verbatim from the design; neutral fallback for future products.
-const SKINS: Record<string, Skin> = {
-  "masala-mate": { bg: "#F7E3CF", overlay: "#F26323", label: "Cinnamon · Cardamom · Clove", labelColor: "#C2500F", restRotate: "-2.5deg" },
-  "lemon-ginger-mate": { bg: "#F9EDC6", overlay: "#F3CB57", label: "Lemon Peel · Ginger Root", labelColor: "#A58114", restRotate: "1.5deg" },
-  "raw-mate": { bg: "#EFE7CD", overlay: "#EADBA2", label: "Pure Loose Leaf", labelColor: "#8F7A33", restRotate: "-1.5deg" },
+// Per-blend visual config verbatim from the design: the leaf pattern behind the pouch is tinted orange for Masala,
+// yellow for Lemon & Ginger and cream for Raw. Neutral fallback for future products.
+const SKINS: Record<BlendKey, Skin> = {
+  masala: { bg: "#F7E3CF", overlay: "#F26323", label: "Cinnamon · Cardamom", labelColor: "#C2500F", restRotate: "-2.5deg" },
+  lemon: { bg: "#F9EDC6", overlay: "#F3CB57", label: "Lemon Peel · Ginger Root", labelColor: "#A58114", restRotate: "1.5deg" },
+  raw: { bg: "#EFE7CD", overlay: "#EADBA2", label: "Pure Loose Leaf", labelColor: "#8F7A33", restRotate: "-1.5deg" },
 };
 const FALLBACK_SKIN: Skin = { bg: "#EFE7CD", overlay: "#EADBA2", label: "Small-Batch Blend", labelColor: "#8F7A33", restRotate: "-1.5deg" };
 
@@ -93,7 +95,8 @@ export function BlendCards({ blends }: { blends: BlendCardData[] }) {
           }
         >
           {blends.map((b, i) => {
-            const skin = SKINS[b.slug] ?? FALLBACK_SKIN;
+            const key = blendKey(b.slug, b.name);
+            const skin = key ? SKINS[key] : FALLBACK_SKIN;
             // Desktop: reveal only on real hover. Mobile: the centered carousel card
             // is "active". Keeping them separate stops the first card from showing its
             // background at rest on desktop (centered defaults to 0).
@@ -108,7 +111,8 @@ export function BlendCards({ blends }: { blends: BlendCardData[] }) {
                     overflow: "hidden",
                     background: skin.bg,
                     borderRadius: 22,
-                    padding: "clamp(24px, 2.6vw, 36px)",
+                    // phones: a standard 16px between the card edge and its content, and a little more (24px) under the button
+                    padding: isMobile ? "16px 16px 24px" : "clamp(24px, 2.6vw, 36px)",
                     display: "flex",
                     flexDirection: "column",
                     alignItems: "flex-start",
@@ -124,7 +128,7 @@ export function BlendCards({ blends }: { blends: BlendCardData[] }) {
                       top: 0,
                       left: 0,
                       right: 0,
-                      height: `calc(clamp(24px, 2.6vw, 36px) + ${isMobile ? 356 : 388}px)`,
+                      height: isMobile ? "372px" : "calc(clamp(24px, 2.6vw, 36px) + 388px)",
                       backgroundImage: "url('/brand/leaf-pattern-light.webp')",
                       backgroundSize: "320px",
                       backgroundColor: skin.overlay,
@@ -159,7 +163,8 @@ export function BlendCards({ blends }: { blends: BlendCardData[] }) {
                     {skin.label}
                   </div>
                   <div style={{ position: "relative", alignSelf: "stretch", display: "flex", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", gap: "6px 16px" }}>
-                    <h3 className="font-heading" style={{ margin: 0, fontWeight: 700, fontSize: 26, color: "#2F3B28" }}>
+                    <h3 className="font-heading" // phones: small enough that the longest name ("Matessa Lemon & Ginger") stays on one line
+                      style={{ margin: 0, fontWeight: 700, fontSize: isMobile ? "clamp(17px, 5vw, 21px)" : 26, whiteSpace: isMobile ? "nowrap" : undefined, color: "#2F3B28" }}>
                       <Link href={`/product/${b.slug}`}>{b.name}</Link>
                     </h3>
                   </div>
