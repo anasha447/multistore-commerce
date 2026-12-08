@@ -121,9 +121,10 @@ export function SiteFooter({
         <div style={{ padding: "0 clamp(20px, 4vw, 48px) 32px" }}>
           <div style={{ maxWidth: 1280, margin: "0 auto", display: "flex", flexDirection: "column", gap: "clamp(44px, 6vw, 64px)" }}>
             {/* Mobile: logo centered on top, then Quick Links | Customer Service (2 cols),
-                then Contact full-width. Desktop: four even columns. */}
+                then Contact full-width and centred. Desktop: four even columns; the line under
+                the logo stays centred on it. */}
             <div className="grid grid-cols-2 gap-x-8 gap-y-11 border-t border-white/10 pt-9 nav:grid-cols-4 nav:gap-9 nav:pt-12">
-              <div className="col-span-2 flex flex-col items-center gap-3 text-center nav:col-span-1 nav:items-start nav:text-left">
+              <div className="col-span-2 flex flex-col items-center gap-3 text-center nav:col-span-1 nav:justify-self-start">
                 <Image src="/brand/full-logo.webp" alt="Matessa mate gourd logo" width={220} height={110} className="h-[92px] w-auto nav:h-[104px]" />
                 <p style={{ fontFamily: "var(--font-body)", fontSize: 13.5, lineHeight: 1.5, color: "#AEB89E", maxWidth: 220 }}>
                   Yerba mate for a naturally focused, better lifestyle.
@@ -143,9 +144,10 @@ export function SiteFooter({
                 links={[
                   { label: "Privacy Policy", href: "/privacy-policy" },
                   { label: "Track Order", href: "/track" },
+                  { label: "My Orders", href: "/orders" },
                 ]}
               />
-              <ContactCol className="col-span-2 nav:col-span-1" />
+              <ContactCol className="col-span-2 items-center text-center nav:col-span-1 nav:items-start nav:text-left" />
             </div>
             <BottomBar bordered />
           </div>
@@ -233,13 +235,13 @@ function PinIcon() {
   );
 }
 
-/** Contact column: email / phone / location with orange icons. */
+/** Contact column: email / phone / location with orange icons. `className` sets its alignment (centred on phones). */
 function ContactCol({ className }: { className?: string }) {
   const row: React.CSSProperties = { display: "flex", alignItems: "center", gap: 12 };
   return (
-    <div className={className} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className={`flex flex-col ${className ?? ""}`} style={{ gap: 16 }}>
       <h3 style={colTitleStyle}>Contact Us</h3>
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <div className="flex flex-col items-center nav:items-start" style={{ gap: 12 }}>
         <a href="mailto:support@matessa.in" style={{ ...row, ...linkStyle }} className="transition-colors duration-300 hover:!text-orange-hover">
           <MailIcon />
           support@matessa.in
@@ -250,7 +252,7 @@ function ContactCol({ className }: { className?: string }) {
         </a>
         <span style={{ ...row, ...linkStyle }}>
           <PinIcon />
-          Lucknow, India
+          Rajasthan, India
         </span>
       </div>
     </div>
@@ -272,7 +274,7 @@ function BottomBar({ bordered = false }: { bordered?: boolean }) {
       }}
     >
       <div style={{ fontFamily: "var(--font-body)", fontSize: 13, fontWeight: 500, color: "rgba(209,213,219,0.7)" }}>
-        © 2026 Matessa · matessa.in
+        © 2027 Matessa
       </div>
       <div style={{ display: "flex", gap: 14 }}>
         {SOCIALS.map((s) => (

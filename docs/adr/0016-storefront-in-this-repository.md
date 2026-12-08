@@ -246,3 +246,15 @@ The owner asked for a few account and page fixes.
   letter when there is none (Gravatar answers a transparent image, `d=blank`, so the letter shows through).
 - `components/layout/SiteFooter.tsx`, `app/matessa.css`: a page with the slim footer that is shorter than the window fills
   it, so no strip of page colour shows under the footer (seen on My Orders).
+
+## Twentieth amendment, 8 December 2026
+
+The owner's last edits before launch.
+
+- `components/layout/SiteFooter.tsx`: on phones the Contact Us column is centred under the two link columns instead of
+  sitting at the left. Customer Service gains "My Orders" (`/orders`). The location reads "Rajasthan, India". The bottom
+  bar keeps only "© 2027 Matessa" and the social links ("matessa.in" is removed). On desktop the line under the logo is
+  centred on it.
+- `components/what-is-mate/StackGallery.tsx`: the card shown first (on top of the stack) is `matee5`.
+- `components/what-is-mate/WhatIsMateSections.tsx`: the timeline's last step, Modern Fusion, is 2027.
+- `public/brand/story-branding.webp`: the owner's new picture for "The Birth of Matessa" on Our Story.

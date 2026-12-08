@@ -58,7 +58,7 @@ const TIMELINE = [
   { year: "1800s", title: "National Icon", event: "Becomes the national drink of Argentina, Uruguay and Paraguay." },
   { year: "1900s", title: "Expansion", event: "Mate culture crosses into Chile, Brazil and the Middle East." },
   { year: "2000s", title: "Global Reach", event: "Exports surge worldwide; mate becomes a hit in Europe & the USA." },
-  { year: "2026", title: "Modern Fusion", event: "New blends like Masala & Lemon gain popularity in India and beyond." },
+  { year: "2027", title: "Modern Fusion", event: "New blends like Masala & Lemon gain popularity in India and beyond." },
 ];
 
 export function MateTimeline() {
