@@ -24,7 +24,7 @@ Conventions: `timestamptz` in UTC, `numeric(12,2)` money, enum values as `varcha
 |---|---|---|
 | `categories` | id, parent_id FK, name, slug, description, image_url, display_order, active | unique slug; no cycles (checked on write) |
 | `products` | id, category_id FK, name, slug, description (4000), base_price, brand, active, created_at | unique slug; base_price ≥ 0; index (category_id, active), (active, created_at desc) |
-| `product_variants` | id, product_id FK, sku, size, color, price_override, restock_level, active, is_default, created_at, version | unique sku; one default per product (partial unique index); `@Version` |
+| `product_variants` | id, product_id FK, sku, size, color, description (4000), price_override, restock_level, active, is_default, created_at, version | unique sku; one default per product (partial unique index); `@Version` |
 | `product_images` | id, product_id FK, variant_id FK null, url, alt_text, display_order, is_primary | |
 
 Unlike the old schema, the stock number is **not** in `product_variants`, so catalog edits and sales don't fight for one row.
@@ -124,7 +124,7 @@ Demo products are loaded only with profile `demo`.
 | names, slugs, address lines, city, state, country, SKU snapshot name | `varchar(255)` |
 | postal code, phone, size, color | `varchar(50)` |
 | SKU | `varchar(100)` |
-| product description, review text | `varchar(4000)`; category description, image address `varchar(1000)` |
+| product and variant description, review text | `varchar(4000)`; category description, image address `varchar(1000)` |
 | coupon code | `varchar(64)`; order number `varchar(40)`; shipping state `varchar(80)`; shipping method, tracking number, transaction id `varchar(100)` |
 | customer key and requester (`u:<id>` or `e:<email>`) | `varchar(330)` |
 | idempotency key | `varchar(80)`; request hash, token hash `varchar(64)`; family id `varchar(36)` |

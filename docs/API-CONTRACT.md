@@ -201,6 +201,7 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 - `GET /api/products/{id}/variants` lists active variants, including an active default variant, in creation order, with `listPrice` and `effectivePrice`.
 - `GET /api/variants/{id}`: `available` is true when product and variant are active. It does **not** depend on stock.
 - SKUs are generated, never taken from the request, and never change. `DELETE` on the default variant is `400`.
+- A variant's `description` (at most 4000 characters, the product description's marks) is shown when a customer picks that variant; null means the product's own description is shown. The default variant never keeps one. Like `size` and `color`, a `PUT` without it clears it. An addition (ADR-0022): no existing call changes.
 - `stockQuantity` in the product request matters only on create.
 - Saving a product, variant or category makes it active again.
 - Image upload: multipart field `file`, at most 8 MB and 4096 px per side, any readable format, stored as WebP. Path: `/media/<store>/<32 hex>.webp`.

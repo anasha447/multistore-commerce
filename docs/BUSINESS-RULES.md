@@ -43,7 +43,10 @@ Refresh token: 32 random bytes, base64url without padding; only its SHA-256 hex 
 **Variants**
 - List: active only, in creation order.
 - Create: generated SKU; deactivates the default variant if it was active.
-- Update: SKU never changes; the default variant keeps size and colour empty; saving makes it active.
+- Update: SKU never changes; the default variant keeps size, colour and description empty; saving makes it active.
+- Description: a variant may have its own (blank is none). The product page shows the chosen variant's description, or the
+  product's when it has none. While a product has no variations its default variant is its only form, so the product's
+  description is the one shown (ADR-0022).
 - Delete: inactive. On the default variant: 400 "This is the product's own stock; set it to 0 instead, or delete the product." Removing the last real variant reactivates the default variant with stock 0, creating it if missing.
 - `listPrice` = override or base price. `effectivePrice` = after the best discount.
 

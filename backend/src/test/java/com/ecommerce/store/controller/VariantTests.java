@@ -89,6 +89,38 @@ class VariantTests {
 	}
 
 	@Test
+	void eachVariationKeepsItsOwnDescriptionButTheDefaultNone() {
+		String staff = people.manager().accessToken();
+		long product = product(staff, "Masala Mate", "500");
+		long own = api.get(variants(product), null).json().get(0).get("id").asLong();
+		Map<String, Object> ownBody = variant(null, null, null, 5);
+		ownBody.put("description", "Not kept: the product's own description is the one shown.");
+		Answer ownSaved = api.put("/api/variants/" + own, ownBody, staff);
+		assertThat(ownSaved.json().get("description").isNull()).as("the default keeps no description").isTrue();
+
+		Map<String, Object> small = variant("100g", null, null, 3);
+		small.put("description", "  **About 40 cups.**\n- one gourd a day  ");
+		Answer created = api.post(variants(product), small, staff);
+		assertThat(created.status()).as(created.text()).isEqualTo(201);
+		long id = created.json().get("id").asLong();
+		assertThat(created.json().get("description").asString()).isEqualTo("**About 40 cups.**\n- one gourd a day");
+		Answer blankBig = api.post(variants(product), variant("250g", null, null, 3), staff);
+		assertThat(blankBig.json().get("description").isNull()).as("a variant without one is sent as null").isTrue();
+
+		JsonNode listed = api.get(variants(product), null).json();
+		assertThat(listed.get(0).get("description").asString()).isEqualTo("**About 40 cups.**\n- one gourd a day");
+		assertShape(listed.get(1), "ProductVariantResponse");
+
+		Map<String, Object> blank = variant("100g", null, null, 3);
+		blank.put("description", "   ");
+		assertThat(api.put("/api/variants/" + id, blank, staff).json().get("description").isNull()).as("blank is none").isTrue();
+
+		Map<String, Object> tooLong = variant("100g", null, null, 3);
+		tooLong.put("description", "x".repeat(4001));
+		assertThat(api.put("/api/variants/" + id, tooLong, staff).status()).isEqualTo(400);
+	}
+
+	@Test
 	void availabilityFollowsProductAndVariantNotStock() {
 		String staff = people.manager().accessToken();
 		long product = product(staff, "Yerba Classic", "8.5");
