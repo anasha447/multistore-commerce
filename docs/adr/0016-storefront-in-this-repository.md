@@ -132,3 +132,10 @@ The owner chose to launch Adventure before the production sprint, and added its 
 - `lib/server/catalog.ts` no longer falls back to the design's sample helmets when the shop is empty or unreachable: a
   shopper could not buy them.
 - The local stack builds Adventure's own image (port 3000) instead of borrowing Matessa's, and the checks call its storefront.
+
+## Eleventh amendment, 5 December 2026
+
+The owner replaced the culture section's video with a lighter encode of the same film (5.9 MB to 3.5 MB), so the page loads
+faster on phones.
+
+- `public/wim/culture.mp4`: the lighter file. No code change.

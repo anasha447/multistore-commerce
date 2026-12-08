@@ -1,0 +1,285 @@
+/* The flight log. Tokens: docs/adventure-dose/brand-guidelines.md (ink #14171c, light #eef1f4, accent #FF6B1A).
+   Two modes on the same markup: a still gallery (no JS, reduced motion) and the scrubbed flight (.is-live). */
+
+.fl {
+  --fl-ink: #14171c;
+  --fl-light: #eef1f4;
+  --fl-dim: rgba(238, 241, 244, 0.62);
+  --fl-accent: #ff6b1a;
+  position: relative;
+  background: var(--fl-ink);
+  color: var(--fl-light);
+  padding: 72px 20px 88px;
+}
+.dk .fl { --fl-top: 73px; padding-inline: clamp(20px, 5vw, 64px); }
+
+/* ---------- shared type ---------- */
+.fl-eyebrow,
+.fl-hud,
+.fl-cap-meta,
+.fl-figcap-meta,
+.fl-cue,
+.fl-sign-role,
+.fl-stamp {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 11px;
+}
+.fl-eyebrow { color: var(--fl-accent); margin: 0 0 18px; }
+.fl-title {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  font-size: clamp(38px, 7.2vw, 104px);
+  margin: 0;
+}
+.fl-title span { display: block; }
+.fl-title em { font-style: normal; color: var(--fl-accent); }
+.fl-lede {
+  font-family: var(--font-body);
+  color: var(--fl-dim);
+  font-size: clamp(15px, 1.25vw, 18px);
+  max-width: 34ch;
+  margin: 22px 0 0;
+}
+
+/* ---------- still gallery (default) ---------- */
+.fl-stage { display: flex; flex-direction: column; gap: 48px; }
+.fl-intro { order: -1; }
+.fl-world { position: relative; }
+.fl-stops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 28px 20px;
+  align-items: start;
+}
+.fl-stop figure { margin: 0; }
+.fl-frame { position: relative; overflow: hidden; border-radius: 4px; background: #1d2228; }
+.fl-frame img { display: block; width: 100%; height: auto; }
+.fl-figcap { display: grid; gap: 4px; margin-top: 12px; }
+.fl-figcap-meta { color: var(--fl-accent); }
+.fl-figcap strong {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-weight: 400;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+}
+.fl-figcap span:last-child { color: var(--fl-dim); font-size: 15px; }
+.fl-stamp {
+  position: absolute;
+  right: 8%;
+  bottom: 10%;
+  padding: 7px 10px;
+  border: 2px solid var(--fl-accent);
+  color: var(--fl-accent);
+  background: rgba(20, 23, 28, 0.55);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  rotate: -10deg;
+}
+.fl:not(.is-live) :is(.fl-route, .fl-glider, .fl-hud, .fl-caps, .fl-cue, .fl-signature-pen) { display: none; }
+.fl-landing { display: grid; justify-items: center; text-align: center; gap: 18px; padding-top: 24px; }
+.fl-quote {
+  margin: 0;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-weight: 400;
+  line-height: 1.1;
+  font-size: clamp(26px, 4.4vw, 60px);
+  max-width: 18ch;
+}
+.fl-signature { position: relative; width: min(360px, 74vw); aspect-ratio: 888 / 393; }
+.fl-signature > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fl-sign-role { color: var(--fl-dim); }
+
+/* ---------- the flight (.is-live) ---------- */
+.fl.is-live { height: 760svh; padding: 0; }
+.fl.is-live .fl-stage {
+  position: sticky;
+  top: var(--fl-top, 0px);
+  height: calc(100svh - var(--fl-top, 0px));
+  min-height: 480px;
+  overflow: hidden;
+  display: block;
+  isolation: isolate;
+  background: radial-gradient(120% 90% at 50% 40%, #1b2027 0, var(--fl-ink) 70%);
+}
+
+/* the map: faint contour rings that travel with the camera */
+.fl.is-live .fl-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+/* the map: the brand's mountain contour pattern, #EEF1F4 at 7 % on the dark (brand guidelines §5) */
+.fl-terrain { display: none; }
+.fl.is-live .fl-terrain {
+  display: block;
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  background: url("/flight/contour-pattern.webp") center 0 / 100% auto repeat-y;
+  pointer-events: none;
+}
+.fl-route { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.fl-route path { fill: none; stroke-linecap: round; }
+.fl-route-ghost { stroke: rgba(238, 241, 244, 0.22); stroke-width: 1.5; stroke-dasharray: 2 9; }
+.fl-route-line { stroke: var(--fl-accent); stroke-width: 3; filter: drop-shadow(0 0 6px rgba(255, 107, 26, 0.45)); }
+.fl-wp { fill: var(--fl-ink); stroke: rgba(238, 241, 244, 0.45); stroke-width: 1.5; transition: fill 0.4s, stroke 0.4s; }
+.fl-wp.is-seen { fill: var(--fl-accent); stroke: var(--fl-accent); }
+
+.fl.is-live .fl-stops { display: block; }
+.fl.is-live .fl-stop { position: absolute; }
+.fl.is-live .fl-stop figure,
+.fl.is-live .fl-frame { width: 100%; height: 100%; }
+.fl.is-live .fl-frame {
+  border-radius: 3px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  outline: 1px solid rgba(238, 241, 244, 0.08);
+  transform-origin: left center;
+  transition: scale 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), outline-color 0.5s, box-shadow 0.8s;
+}
+.fl.is-live .fl-stop[data-side="right"] .fl-frame { transform-origin: right center; }
+.fl.is-live .fl-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) brightness(0.42) contrast(1.05);
+  transition: filter 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.fl.is-live .fl-stop.is-seen .fl-frame img { filter: grayscale(1) brightness(0.68) contrast(1.05); }
+.fl.is-live .fl-stop.is-active { z-index: 2; }
+.fl.is-live .fl-stop.is-active .fl-frame {
+  scale: 1.5;
+  outline-color: rgba(255, 107, 26, 0.9);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+}
+.fl.is-live .fl-stop.is-active .fl-frame img { filter: none; }
+.fl.is-live .fl-stamp { opacity: 0; scale: 1.8; transition: opacity 0.35s, scale 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.fl.is-live .fl-stop.is-active .fl-stamp { opacity: 1; scale: 1; transition-delay: 0.45s; }
+/* the captions in the map stay for screen readers; the eye reads the panel */
+.fl.is-live .fl-figcap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.fl-glider {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  height: auto;
+  pointer-events: none;
+  transform-origin: 50% 88.6%;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+}
+
+/* the title card, over the start of the map */
+.fl.is-live .fl-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 clamp(20px, 7vw, 120px);
+  background: radial-gradient(110% 90% at 30% 50%, #1b2027 0, var(--fl-ink) 75%);
+  will-change: opacity, transform;
+}
+.fl-cue { margin-top: 40px; color: var(--fl-dim); display: inline-flex; align-items: center; gap: 12px; }
+.fl-cue::before { content: ""; width: 36px; height: 1px; background: var(--fl-accent); }
+
+/* the instruments */
+.fl-hud {
+  position: absolute;
+  top: 20px;
+  right: clamp(16px, 4vw, 56px);
+  z-index: 4;
+  display: flex;
+  gap: 18px;
+  align-items: baseline;
+  color: var(--fl-dim);
+}
+.fl-hud-wp { color: var(--fl-light); }
+.fl-hud-date { color: var(--fl-accent); }
+
+/* the caption panel: the current stop's words, bottom left, over a scrim */
+.fl-caps {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 4;
+  height: 46%;
+  pointer-events: none;
+  background: radial-gradient(60% 100% at 0% 100%, rgba(20, 23, 28, 0.9), rgba(20, 23, 28, 0));
+}
+@media (min-width: 761px) {
+  .fl-caps { inset: 0; height: auto; background: none; }
+  .fl-cap { isolation: isolate; bottom: auto; top: 47%; translate: 0 calc(-50% + 18px); max-width: min(400px, 32vw); }
+  .fl-cap.is-active { translate: 0 -50%; }
+  .fl-caps[data-side="right"] .fl-cap { left: auto; right: clamp(24px, 7vw, 120px); text-align: right; justify-items: end; }
+  .fl-caps[data-side="left"] .fl-cap { left: clamp(24px, 7vw, 120px); }
+  .fl-cap::before {
+    content: "";
+    position: absolute;
+    inset: -40px -60px;
+    z-index: -1;
+    background: radial-gradient(closest-side, rgba(20, 23, 28, 0.85), rgba(20, 23, 28, 0));
+  }
+}
+.fl-cap {
+  position: absolute;
+  left: clamp(20px, 5vw, 72px);
+  bottom: clamp(24px, 6vh, 64px);
+  max-width: min(420px, 34vw);
+  display: grid;
+  gap: 8px;
+  opacity: 0;
+  translate: 0 18px;
+  transition: opacity 0.45s ease-out, translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.fl-cap.is-active { opacity: 1; translate: 0 0; transition-delay: 0.12s; }
+.fl-cap-meta { color: var(--fl-accent); }
+.fl-cap-title {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  font-size: clamp(30px, 3.6vw, 54px);
+}
+.fl-cap-line { font-family: var(--font-body); color: var(--fl-dim); font-size: clamp(15px, 1.2vw, 18px); line-height: 1.45; }
+
+/* the landing */
+.fl.is-live .fl-landing {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  align-content: center;
+  padding: 0 24px;
+  visibility: hidden;
+  background: radial-gradient(70% 60% at 50% 50%, rgba(20, 23, 28, 0.92), rgba(20, 23, 28, 0.7));
+}
+.fl.is-live .fl-quote { translate: 0 calc((1 - var(--fl-land, 0)) * 30px); }
+.fl.is-live .fl-signature-still { visibility: hidden; }
+.fl-signature-pen { filter: drop-shadow(0 0 10px rgba(255, 107, 26, 0.35)); }
+
+/* phones: the panel spans the width, the photos weave down the screen */
+@media (max-width: 760px) {
+  .fl-cap { max-width: none; right: 20px; bottom: 28px; }
+  .fl-caps { height: 40%; background: linear-gradient(to top, rgba(20, 23, 28, 0.92), rgba(20, 23, 28, 0)); }
+  .fl-hud { top: 18px; gap: 12px; }
+  .fl-hud-label { display: none; }
+}

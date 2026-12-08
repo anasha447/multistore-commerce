@@ -151,6 +151,28 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   padding-bottom: 76px;
   transition: background .2s ease-out;
 }
+.shell.shell-no-tabbar { padding-bottom: 0; }
+/* home on a phone: no top bar over the hero, only the menu, floating at the top left of the 430px column */
+.topbar-float {
+  position: fixed; z-index: 40;
+  top: 12px; left: max(12px, calc(50vw - 215px + 12px));
+}
+.topbar-float .topbar-action {
+  color: #EEF1F4; border-radius: 999px;
+  background: rgba(20, 23, 28, .35);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.topbar-float .topbar-action:active { background: rgba(20, 23, 28, .55); }
+.shell-hero-top .ad-drop { --ad-hero-offset: 0px; }
+/* home on desktop: the hero starts at the very top; the nav waits off screen until the hero's scroll has finished */
+.dk-topbar.dk-topbar-after-hero {
+  position: fixed; left: 0; right: 0;
+  translate: 0 -100%; visibility: hidden;
+  transition: translate .35s cubic-bezier(.2, .7, .2, 1), visibility 0s linear .35s;
+}
+.ad-hero-done .dk-topbar.dk-topbar-after-hero { translate: 0 0; visibility: visible; transition-delay: 0s; }
+.dk:has(.dk-topbar-after-hero) .ad-drop { --ad-hero-offset: 0px; }
+@media (prefers-reduced-motion: reduce) { .dk-topbar.dk-topbar-after-hero { transition: none; } }
 
 /* ============ TYPE ============ */
 .display { font-family: var(--font-display); text-transform: uppercase; line-height: 1.1; letter-spacing: .01em; }

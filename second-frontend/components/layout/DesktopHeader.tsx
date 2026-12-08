@@ -3,10 +3,11 @@ import { HeartIcon, SearchIcon, UserIcon } from "@/components/ui/icons";
 import { CartButton } from "@/components/cart/CartButton";
 import { desktopNav } from "@/lib/stubs/home-desktop";
 
-/** Desktop top bar: primary nav (left) · centered logo · actions (right). */
-export function DesktopHeader() {
+/** Desktop top bar: primary nav (left) · centered logo · actions (right). `afterHero` (the home page): hidden while the
+ *  campaign hero plays, it slides in once the hero's scroll has run to the end (HeroExperience sets `ad-hero-done`). */
+export function DesktopHeader({ afterHero = false }: { afterHero?: boolean }) {
   return (
-    <header className="dk-topbar">
+    <header className={`dk-topbar${afterHero ? " dk-topbar-after-hero" : ""}`}>
       <nav className="dk-nav" aria-label="Primary">
         {desktopNav.map((item) => (
           <Link key={item.label} href={item.href}>
