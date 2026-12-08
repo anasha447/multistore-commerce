@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Modal } from "./Modal";
 import { Field } from "./ui";
+import { DescriptionEditor } from "./DescriptionEditor";
 import { api, ApiError } from "@/lib/api";
 import type { CategoryResponse, ProductRequest, ProductResponse } from "@/lib/api";
 
@@ -111,8 +112,8 @@ export function ProductModal({
           <input className="text-input" type="number" min="0" step="1" value={form.stock} onChange={(e) => setForm((f) => ({ ...f, stock: e.target.value }))} />
         </Field>
       )}
-      <Field label="Description">
-        <input className="text-input" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
+      <Field label="Description" hint="Select words and use B, I or S to make them bold, italic or struck through; • makes the selected lines a bullet list.">
+        <DescriptionEditor value={form.description} onChange={(description) => setForm((f) => ({ ...f, description }))} />
       </Field>
     </Modal>
   );
