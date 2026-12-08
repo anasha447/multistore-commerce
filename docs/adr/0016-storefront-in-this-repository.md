@@ -258,3 +258,10 @@ The owner's last edits before launch.
 - `components/what-is-mate/StackGallery.tsx`: the card shown first (on top of the stack) is `matee5`.
 - `components/what-is-mate/WhatIsMateSections.tsx`: the timeline's last step, Modern Fusion, is 2027.
 - `public/brand/story-branding.webp`: the owner's new picture for "The Birth of Matessa" on Our Story.
+- `app/product/[slug]/page.tsx`, `components/product/CultureBand.tsx`: the culture band ("Good Things Are Growing In The
+  Shade", with `culture.mp4`) shows under every product's description, not only on three slugs that the live catalogue
+  does not use. Its text is unchanged; the card gains a thin gold hairline, a soft shadow and a short gold rule above the
+  heading, the text is centred beside the video, and the video fades into the green on its inner edge.
+- `app/product/[slug]/page.tsx`: until a product has a review, its page shows no stars, no "No reviews yet" and no
+  "Customers Reviews" testimonials. A customer who has received it can still write the first one.
+- `components/product/ProductCard.tsx`: the card no longer shows the category above the name (shop, search, wishlist).

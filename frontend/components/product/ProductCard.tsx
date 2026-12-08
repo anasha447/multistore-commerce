@@ -9,9 +9,9 @@ export type { ProductCardData };
 
 /** Product card (DESIGN-SYSTEM.md §5): white card, 2rem image tile with a cover-fit
  *  photo that fills the tile, thin gray border → orange on hover, shadow lift +
- *  slight scale, Asul name, ₹ price in green. */
+ *  slight scale, Asul name, ₹ price in green. No category line: the shop's tabs already say which one. */
 export function ProductCard({ product }: { product: ProductCardData }) {
-  const { name, category, price, image, alt, href, badge } = product;
+  const { name, price, image, alt, href, badge } = product;
   return (
     <Link
       href={href}
@@ -32,8 +32,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         />
       </div>
       <div className="px-4 pb-4 pt-3.5">
-        <p className="font-body text-[11px] font-bold uppercase tracking-[0.18em] text-gray-400">{category}</p>
-        <h3 className="mt-0.5 font-heading text-xl font-bold text-darkgreen">{name}</h3>
+        <h3 className="font-heading text-xl font-bold text-darkgreen">{name}</h3>
         <p className="mt-1 font-body text-lg font-bold text-green">{formatMoney(price)}</p>
       </div>
     </Link>

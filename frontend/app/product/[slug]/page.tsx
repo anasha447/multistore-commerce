@@ -38,7 +38,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const jar = await cookies();
   const authed = jar.has(ACCESS_COOKIE) || jar.has(REFRESH_COOKIE);
   const note = INGREDIENT_NOTE[product.slug];
-  const isBlend = product.slug in INGREDIENT_NOTE;
+  // Reviews show once the product has one: until then no empty stars, no "No reviews yet", no testimonials.
+  const reviewed = (product.reviewCount ?? 0) > 0;
 
   // A customer may review only a product they've received: find a DELIVERED order that
   // contains one of this product's variants. (Verified-purchase gate.) Summaries don't
@@ -76,15 +77,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               )}
               <h1 className="mt-1 font-heading text-4xl font-bold text-darkgreen">{product.name}</h1>
 
-              {/* rating */}
-              <div className="mt-2 flex items-center gap-2">
-                <Stars value={product.rating ?? 0} />
-                <span className="font-body text-sm text-gray-500">
-                  {product.rating != null
-                    ? `${product.rating.toFixed(1)} · ${product.reviewCount} review${product.reviewCount === 1 ? "" : "s"}`
-                    : "No reviews yet"}
-                </span>
-              </div>
+              {/* rating, once there is one */}
+              {reviewed && product.rating != null && (
+                <div className="mt-2 flex items-center gap-2">
+                  <Stars value={product.rating} />
+                  <span className="font-body text-sm text-gray-500">
+                    {`${product.rating.toFixed(1)} · ${product.reviewCount} review${product.reviewCount === 1 ? "" : "s"}`}
+                  </span>
+                </div>
+              )}
 
               <ProductBuyPanel
                 slug={product.slug}
@@ -103,10 +104,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
 
-        {isBlend && <CultureBand />}
+        <CultureBand />
+        {/* a buyer who received it may still write the first review; nobody else sees an empty review area */}
         <ReviewsSection productId={product.id} authed={authed} canReview={canReview} />
         <FaqAccordion />
-        <CustomerReviews />
+        {reviewed && <CustomerReviews />}
       </main>
       <SiteFooter variant="full" />
     </>
