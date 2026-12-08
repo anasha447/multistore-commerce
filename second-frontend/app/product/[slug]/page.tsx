@@ -12,6 +12,8 @@ import { getGearPage, type GearTileData } from "@/lib/server/catalog";
 import { DEFAULT_SHARE_IMAGE, SHARE_DEFAULTS } from "@/lib/seo";
 import "@/components/gear/gear.css";
 import "@/components/product/pdp.css";
+import { VariantChoiceProvider, VariantStory } from "@/components/product/VariantChoice";
+import { firstChoice } from "@/lib/utils/variantChoice";
 
 // The product page, in the dark world: the framed gallery, then who it is, its price and sizes, the buttons, the
 // story from the catalog, and more from the same category. Nothing about the product is written here.
@@ -52,16 +54,6 @@ function Assurance() {
   );
 }
 
-function Story({ product }: { product: ProductDetail }) {
-  if (!product.description) return null;
-  return (
-    <section className="pdp-story">
-      <h2 className="pdp-label">The story</h2>
-      <p>{product.description}</p>
-    </section>
-  );
-}
-
 function MoreFrom({ product, tiles }: { product: ProductDetail; tiles: GearTileData[] }) {
   if (tiles.length === 0) return null;
   return (
@@ -93,7 +85,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const basePrice = product.price;
 
   return (
-    <>
+    <VariantChoiceProvider initial={firstChoice(product.variants)}>
       {/* Mobile (< lg): the gallery full width, the details below, Add to cart fixed at the bottom */}
       <div className="lg:hidden">
         <div className="shell pdp-page">
@@ -103,7 +95,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <ProductInfo product={product} />
             <ProductBuyPanel variants={product.variants} basePrice={basePrice} />
             <Assurance />
-            <Story product={product} />
+            <VariantStory productDescription={product.description} variants={product.variants} />
           </div>
           <MoreFrom product={product} tiles={more} />
         </div>
@@ -120,12 +112,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <ProductInfo product={product} />
             <ProductBuyPanel variants={product.variants} basePrice={basePrice} sticky={false} />
             <Assurance />
-            <Story product={product} />
+            <VariantStory productDescription={product.description} variants={product.variants} />
           </div>
         </div>
         <MoreFrom product={product} tiles={more} />
         <DesktopFooter />
       </div>
-    </>
+    </VariantChoiceProvider>
   );
 }

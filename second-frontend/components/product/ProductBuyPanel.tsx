@@ -4,10 +4,12 @@
 // (a product sold without sizes shows none). A sold-out size stays visible, crossed out. The price is the chosen
 // size's, with the list price struck through when a discount lowers it, and a few left says so (5 or fewer).
 // On a phone the buttons are a bar fixed at the bottom (sticky); on a computer they sit in the column.
-import { useId, useState } from "react";
+import { useId } from "react";
 import { AddToCart } from "./AddToCart";
 import type { ProductVariantView } from "@/lib/server/product";
 import { formatMoney } from "@/lib/utils/money";
+import { choosableVariants, firstChoice } from "@/lib/utils/variantChoice";
+import { useVariantChoice } from "./VariantChoice";
 
 const LOW_STOCK = 5;
 
@@ -24,12 +26,9 @@ export function ProductBuyPanel({
   const sizeTitle = useId();
   const sized = variants.filter((v) => v.size);
   // without sizes there is one thing to buy: the hidden default variant, else the first one in stock
-  const unsized = variants.filter((v) => v.defaultVariant);
-  const pool = unsized.length > 0 ? unsized : variants;
-  const choosable = sized.length > 0 ? sized : [pool.find((v) => v.available) ?? pool[0]].filter((v) => v !== undefined);
-  const [selected, setSelected] = useState<number | null>(
-    (choosable.find((v) => v.available) ?? choosable[0])?.id ?? null,
-  );
+  const choosable = choosableVariants(variants);
+  // shared with the story under the panel (VariantChoice), so it tells the chosen size's own description
+  const { chosen: selected, choose: setSelected } = useVariantChoice(firstChoice(variants));
   const chosen = choosable.find((v) => v.id === selected) ?? null;
   const soldOut = choosable.length > 0 && !choosable.some((v) => v.available);
   const price = chosen?.price ?? (choosable.length ? Math.min(...choosable.map((v) => v.price)) : basePrice);
