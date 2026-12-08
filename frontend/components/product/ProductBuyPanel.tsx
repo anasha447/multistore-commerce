@@ -115,9 +115,10 @@ export function ProductBuyPanel({
         </div>
       )}
 
-      {/* Quantity + CTAs */}
+      {/* Quantity + CTAs. On phones Buy Now leads the first row with Add to Cart, and the stepper wraps below them;
+          on desktop the order is stepper, Add to Cart, Buy Now. */}
       <div className="mt-6 flex flex-wrap items-center gap-3">
-        <div className="flex items-center rounded-full border-2 border-gray-300">
+        <div className="order-3 flex items-center rounded-full border-2 border-gray-300 nav:order-none">
           <button
             type="button"
             aria-label="Decrease quantity"
@@ -152,7 +153,7 @@ export function ProductBuyPanel({
               open();
             }
           }}
-          className="rounded-full bg-green px-7 py-3 font-body font-bold text-white transition-all duration-300 hover:bg-orange disabled:opacity-40"
+          className="order-2 rounded-full bg-green px-7 py-3 font-body font-bold text-white transition-all duration-300 hover:bg-orange disabled:opacity-40 nav:order-none"
         >
           {busy === "add" ? "Adding…" : "Add to Cart"}
         </button>
@@ -167,7 +168,7 @@ export function ProductBuyPanel({
             setBusy(null);
             if (ok) router.push("/checkout");
           }}
-          className="rounded-full bg-orange px-7 py-3 font-body font-bold text-white transition-all duration-300 hover:bg-orange-hover disabled:opacity-40"
+          className="order-1 rounded-full bg-orange px-7 py-3 font-body font-bold text-white transition-all duration-300 hover:bg-orange-hover disabled:opacity-40 nav:order-none"
         >
           {busy === "buy" ? "One moment…" : "Buy Now"}
         </button>

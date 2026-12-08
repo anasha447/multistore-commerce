@@ -10,6 +10,7 @@ import { CultureBand } from "@/components/product/CultureBand";
 import { FaqAccordion } from "@/components/product/FaqAccordion";
 import { ReviewsSection, Stars } from "@/components/product/ReviewsSection";
 import { CustomerReviews } from "@/components/product/CustomerReviews";
+import { RichText } from "@/components/ui/RichText";
 import { getProductDetailBySlug } from "@/lib/server/product";
 import { serverGet } from "@/lib/server/session";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/lib/session/cookies";
@@ -96,19 +97,21 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               />
 
               {product.description && (
-                <p className="mt-7 border-t border-gray-200 pt-6 font-body leading-relaxed text-gray-600">
-                  {product.description}
-                </p>
+                <RichText
+                  text={product.description}
+                  className="mt-7 space-y-3 border-t border-gray-200 pt-6 font-body leading-relaxed text-gray-600 [&_strong]:font-bold [&_strong]:text-darkgreen"
+                  listClassName="list-disc space-y-1 pl-5 marker:text-lightgreen"
+                />
               )}
             </div>
           </div>
         </div>
 
         <CultureBand />
+        <CustomerReviews />
         {/* a buyer who received it may still write the first review; nobody else sees an empty review area */}
         <ReviewsSection productId={product.id} authed={authed} canReview={canReview} />
         <FaqAccordion />
-        {reviewed && <CustomerReviews />}
       </main>
       <SiteFooter variant="full" />
     </>

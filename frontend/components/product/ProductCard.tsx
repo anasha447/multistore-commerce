@@ -7,8 +7,8 @@ import { BrandBadge } from "@/components/ui/brand";
 
 export type { ProductCardData };
 
-/** Product card (DESIGN-SYSTEM.md §5): white card, 2rem image tile with a cover-fit
- *  photo that fills the tile, thin gray border → orange on hover, shadow lift +
+/** Product card (DESIGN-SYSTEM.md §5): white card, 2rem image tile with the photo
+ *  shown whole at its own proportions (contained, never cropped), thin gray border → orange on hover, shadow lift +
  *  slight scale, Asul name, ₹ price in green. No category line: the shop's tabs already say which one. */
 export function ProductCard({ product }: { product: ProductCardData }) {
   const { name, price, image, alt, href, badge } = product;
@@ -28,11 +28,11 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           alt={alt}
           width={420}
           height={420}
-          className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-110"
+          className="aspect-square w-full object-contain p-3 transition-transform duration-500 group-hover:scale-105"
         />
       </div>
       <div className="px-4 pb-4 pt-3.5">
-        <h3 className="font-heading text-xl font-bold text-darkgreen">{name}</h3>
+        <h3 className="font-heading text-lg font-bold text-darkgreen">{name}</h3>
         <p className="mt-1 font-body text-lg font-bold text-green">{formatMoney(price)}</p>
       </div>
     </Link>
