@@ -265,3 +265,41 @@ The owner's last edits before launch.
 - `app/product/[slug]/page.tsx`: until a product has a review, its page shows no stars, no "No reviews yet" and no
   "Customers Reviews" testimonials. A customer who has received it can still write the first one.
 - `components/product/ProductCard.tsx`: the card no longer shows the category above the name (shop, search, wishlist).
+
+## Twenty-first amendment, 8 December 2026
+
+More of the owner's edits before launch.
+
+- `app/page.tsx`, `components/home/BlendCards.tsx`, `lib/utils/blend.ts`: Our Blends lists only the products of the
+  category named "Mate" (none when it is missing), in the order Masala, Lemon & Ginger, Raw. The blend is told by its slug
+  or name ("raw", or "row" as the catalogue spells it), and its card always shows the brand's pouch photo, not the
+  product's own pictures, which the shop and the product page still show. The pattern behind Masala is orange, behind
+  Lemon yellow; Raw keeps the cream one.
+- `components/product/ProductCard.tsx`, `app/admin/admin.css`: product pictures in the shop and in the console's catalogue
+  show whole, at their own proportions, instead of cropped to fill the square.
+- `components/product/ProductBuyPanel.tsx`: on phones Buy Now comes first, then Add to Cart, then the quantity. Desktop is
+  unchanged.
+- `components/admin/DescriptionEditor.tsx`, `components/admin/ProductModal.tsx`, `app/admin/admin.css`: the product
+  description is edited in a box that grows with the text, with buttons for bold, italic, struck-through and bullet lines,
+  and a character count against the 4000 limit.
+- `lib/utils/richText.ts`, `components/ui/RichText.tsx`, `app/product/[slug]/page.tsx`: the product page draws those
+  marks (`**bold**`, `*italic*`, `~~struck~~`, lines starting "- ", a blank line between paragraphs) as React elements,
+  never as HTML. A description without marks reads as before. The API still stores plain text.
+- `components/product/CustomerReviews.tsx`, `app/page.tsx`, `app/product/[slug]/page.tsx`: the three customer
+  testimonials (with the photos in `public/brand`) are restyled and shown on the home page before the footer and on every
+  product page under the culture band. This replaces the twentieth amendment's rule that they wait for a first review;
+  the stars and the review list still do.
+- `components/admin/ProductEditor.tsx`, `app/admin/admin.css`: on phones the console's product page no longer runs off
+  the right edge; its buttons (Catalog, Edit product, Deactivate) wrap under the title and share the width.
+- `app/about/page.tsx`: "The Birth of Matessa" on Our Story shows the owner's new picture, `public/brand/story-brand.webp`,
+  which replaces `story-branding.webp` (removed).
+- `components/home/BlendCards.tsx`: on phones a blend's name is smaller, so "Matessa Lemon & Ginger" fits on one line,
+  and the card's content (the Explore Blend button included) sits 16px from its sides and top, with 24px under
+  the button so it does not sit on the card's edge.
+- `components/product/CultureBand.tsx`: the gold hairline around the card and the short gold rule above the heading,
+  added in the twentieth amendment, are removed.
+- `components/layout/SiteFooter.tsx`: the Quick Links column is removed (the header has the same links). Desktop: the
+  logo at the left, Customer Service in the middle, Contact at the right. Phones: the logo centred on top, then
+  Customer Service and Contact Us side by side, their titles and the contact lines a little smaller to fit.
+- `components/product/ProductCard.tsx`: the product name on the card is a size smaller.
+- `components/home/BlendCards.tsx`: Masala's line reads "Cinnamon · Cardamom", two ingredients like the other blends.
