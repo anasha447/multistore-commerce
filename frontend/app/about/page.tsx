@@ -27,7 +27,7 @@ const CHAPTERS = [
   {
     n: "03",
     title: "The Birth of Matessa",
-    image: "/brand/story-branding.webp",
+    image: "/brand/story-brand.webp",
     alt: "Matessa brand mark over a field of green mate leaves",
     body: "Matessa was inspired by the magic of Indian herbs, creating a unique harmony with South American yerba mate. Matessa is not just a drink — it's a bridge connecting nature, cultures, and communities.",
   },

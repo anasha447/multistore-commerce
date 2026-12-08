@@ -2,12 +2,12 @@ import { LazyVideo } from "@/components/media/LazyVideo";
 
 /** PDP culture band (design: Product Page.dc.html §Culture), shown under every product's description: a dark-green
  *  card with the matessa-pattern texture, yellow Asul heading + copy, and a looping culture video. The card has a
- *  thin gold hairline and a soft shadow; the text sits centred beside the video, under a short gold rule; the video
+ *  soft shadow; the text sits centred beside the video; the video
  *  melts into the green on its inner edge (top on phones, left on desktop) instead of meeting it in a hard line. */
 export function CultureBand() {
   return (
     <section className="mx-auto max-w-[1200px] px-5 py-12 nav:px-8 nav:py-16">
-      <div className="relative overflow-hidden rounded-[2rem] bg-darkgreen shadow-[0_40px_80px_-40px_rgba(31,45,25,0.6)] ring-1 ring-inset ring-yellow/20">
+      <div className="relative overflow-hidden rounded-[2rem] bg-darkgreen shadow-[0_40px_80px_-40px_rgba(31,45,25,0.6)]">
         <div
           aria-hidden="true"
           className="absolute inset-0 opacity-15"
@@ -20,7 +20,6 @@ export function CultureBand() {
         {/* video is flush to the card edges — padding lives on the text column only */}
         <div className="relative flex flex-col-reverse items-stretch nav:flex-row">
           <div className="flex flex-1 flex-col justify-center p-8 nav:p-14 nav:pr-10">
-            <span aria-hidden="true" className="mb-6 block h-[3px] w-14 rounded-full bg-yellow" />
             <h2 className="font-heading font-bold text-yellow [font-size:clamp(30px,3.6vw,50px)] leading-[1.14] [text-wrap:balance]">
               Good Things Are Growing In The Shade
             </h2>
