@@ -10,23 +10,19 @@ export const desktopNav = [
 
 export const footerColumns = [
   {
-    title: "Shop",
-    links: [{ label: "All gear", href: "/shop" }],
-  },
-  {
     title: "Company",
     links: [
       { label: "About us", href: "/about" },
       { label: "Contact", href: "/contact" },
-      { label: "Track an order", href: "/track" },
       { label: "Privacy", href: "/privacy" },
     ],
   },
   {
-    title: "Account",
+    title: "Your orders",
     links: [
       { label: "My account", href: "/account" },
       { label: "My orders", href: "/orders" },
+      { label: "Track an order", href: "/track" },
     ],
   },
 ];
