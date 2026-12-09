@@ -29,7 +29,7 @@ const CARDS = [
 
 export function EnergyComparison() {
   return (
-    <section id="energy" aria-label="Energy Comparison" style={{ background: "#F9F7F3", padding: "clamp(60px, 8vw, 110px) clamp(20px, 4vw, 48px)" }}>
+    <section id="energy" aria-label="Energy Comparison" style={{ background: "#F9F7F3", padding: "clamp(40px, 4.5vw, 64px) clamp(20px, 4vw, 48px) clamp(60px, 8vw, 110px)" }}>
       <div style={{ maxWidth: 1160, margin: "0 auto", display: "flex", flexDirection: "column", gap: "clamp(36px, 4.5vw, 52px)" }}>
         <Reveal>
           <h2

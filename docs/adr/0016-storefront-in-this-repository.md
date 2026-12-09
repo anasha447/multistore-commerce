@@ -203,3 +203,19 @@ order's details on it.
 - `components/checkout/CheckoutView.tsx`, `components/checkout/OrderConfirmed.tsx`: the checkout leaves the customer's name,
   email and phone, the shipping address, the lines and the money in this tab's storage, and the confirmation shows them in
   cards (customer, shipping to, the order). Opened without them, it still shows only the order number.
+
+## Seventeenth amendment, 7 December 2026
+
+The owner asked for a calmer, tighter home page.
+
+- `components/home/HeroFlavorCycler.tsx`: each blend stays five seconds, then the next, in a loop. Hovering no longer stops
+  it; it still waits while the visitor reads the pouch's back or an ingredient, and touching the pouch starts the blend's
+  five seconds again.
+- `app/matessa.css`, `public/brand/hero-leaf-mask.webp`: the brand's leaf lines lie over the hero's colour field, faint
+  (15%), drifting slowly, and in the shown blend's colour, so they change with it. The mask is the footer pattern with its
+  logo mark taken out.
+- `components/layout/SiteHeader.tsx`, `components/layout/HeaderAfterHero.tsx`, `app/page.tsx`: on the home page the solid
+  header slides in once the hero has scrolled away and out again when it comes back. One session read serves both headers.
+- `components/home/WhyDrinkMate.tsx`, `components/home/BlendCards.tsx`, `components/home/EnergyComparison.tsx`: "Why Drink
+  Mate?" pins only its panel, centred under the header, instead of a full-window box, for the same length of scrolling.
+  The gaps from "Our Blends" to it and from it to "Better Than Tea" fall from about 375 and 200 pixels to about 130.

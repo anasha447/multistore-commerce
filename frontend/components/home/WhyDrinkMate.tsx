@@ -2,9 +2,10 @@
 
 // "Why Drink Mate?" — Matessa Landing v4 §Why Drink Mate, refined.
 //
-// Same six reasons, copy, palette and sticky-scroll mechanics as the design: a tall wrapper
-// (100 + 6×55 svh) with a sticky full-viewport inner, scroll progress picking the active
-// reason. The refinement gives the walk a shape:
+// Same six reasons, copy, palette and sticky-scroll mechanics as the design: the panel pins
+// in the middle of the window (below the header) for 6×55 svh of scrolling, scroll progress
+// picking the active reason. Only the panel pins, not a full-window box, so the section sits
+// as close to its neighbours as the others do. The refinement gives the walk a shape:
 //
 //  - A stem runs down beside the titles and grows continuously with scroll; a pair of leaves
 //    unfurls on the stem as each reason is reached. (Progress is written to the DOM directly,
@@ -19,6 +20,11 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
 const PER_SVH = 55;
+
+/** Scroll distance the panel stays pinned for: the spacer after it. */
+const pinned = (section: HTMLElement) => (section.lastElementChild as HTMLElement | null)?.offsetHeight ?? 0;
+/** The section's top padding: the panel pins only after scrolling past it. */
+const padTop = (section: HTMLElement) => parseFloat(getComputedStyle(section).paddingTop) || 0;
 const INK = "#2F3B28";
 const GREEN = "#3E5F2D";
 const BODY = "#4A5545";
@@ -173,6 +179,9 @@ export function WhyDrinkMate() {
   const stemFill = useRef<HTMLSpanElement>(null);
   const dotFill = useRef<HTMLSpanElement>(null);
   const texture = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  /** Where the panel pins: centred in the window, never under the header. */
+  const pinTop = useRef(0);
   const [active, setActive] = useState(0);
   const reduced = useMedia("(prefers-reduced-motion: reduce)", false);
   const phone = useMedia("(max-width: 719px)", false);
@@ -185,9 +194,18 @@ export function WhyDrinkMate() {
       ticking = false;
       const el = wrap.current;
       if (!el) return;
+      const box = panel.current;
+      if (box) {
+        const header = window.matchMedia("(min-width: 840px)").matches ? 80 : 56;
+        const top = Math.max(header + 12, Math.round((window.innerHeight - box.offsetHeight) / 2));
+        if (top !== pinTop.current) {
+          pinTop.current = top;
+          box.style.top = `${top}px`;
+        }
+      }
       const r = el.getBoundingClientRect();
-      const total = r.height - window.innerHeight;
-      const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+      const total = pinned(el);
+      const p = total > 0 ? Math.min(1, Math.max(0, (pinTop.current - r.top - padTop(el)) / total)) : 1;
       const idx = Math.min(N - 1, Math.max(0, Math.floor(p * N)));
       setActive(idx); // React bails out when the reason hasn't changed
 
@@ -230,9 +248,8 @@ export function WhyDrinkMate() {
   const goTo = (i: number) => {
     const el = wrap.current;
     if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY;
-    const total = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: top + ((i + 0.5) / N) * total, behavior: "smooth" });
+    const top = el.getBoundingClientRect().top + window.scrollY + padTop(el) - pinTop.current;
+    window.scrollTo({ top: top + ((i + 0.5) / N) * pinned(el), behavior: "smooth" });
   };
 
   const heading = (
@@ -270,13 +287,13 @@ export function WhyDrinkMate() {
       id="benefits"
       ref={wrap}
       aria-labelledby="benefits-heading"
-      style={{ position: "relative", background: PAGE, height: `${100 + N * PER_SVH}svh` }}
+      style={{ position: "relative", background: PAGE, paddingBlock: "clamp(20px, 3vw, 40px)" }}
     >
       <div
+        ref={panel}
         style={{
           position: "sticky",
-          top: 0,
-          minHeight: "100svh",
+          top: "max(92px, 18svh)", // until the first measure sets it
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
@@ -460,6 +477,8 @@ export function WhyDrinkMate() {
           </div>
         </div>
       </div>
+      {/* the scrolling the panel stays pinned for */}
+      <div aria-hidden="true" style={{ height: `${N * PER_SVH}svh` }} />
     </section>
   );
 }

@@ -6,6 +6,7 @@ import { AccountIcon } from "@/components/ui/icons";
 import { CartButton } from "@/components/cart/CartButton";
 import { NavLinks } from "./NavLinks";
 import { MobileDrawer, type DrawerUser } from "./MobileDrawer";
+import { HeaderAfterHero } from "./HeaderAfterHero";
 
 
 /** Gravatar avatar for the drawer auth block: SHA-256 of the normalized email,
@@ -17,9 +18,17 @@ function gravatarUrl(email: string): string {
 
 /** The v4 header: 3-column grid (nav · centered logo · account/cart), max-w 1360px.
  *  `overlay` floats transparent over a hero (home + Our Story); `solid` sits in flow on
- *  every other page as a dark-green band with cream nav + the cream logo. Server
- *  component — resolves the session itself so the drawer auth block is correct. */
-export async function SiteHeader({ variant = "solid" }: { variant?: "overlay" | "solid" }) {
+ *  every other page as a dark-green band with cream nav + the cream logo. With `afterHero`
+ *  (home), the solid band also slides in at the top once the hero has scrolled away, and out
+ *  again when it comes back. Server component — resolves the session itself so the drawer
+ *  auth block is correct. */
+export async function SiteHeader({
+  variant = "solid",
+  afterHero = false,
+}: {
+  variant?: "overlay" | "solid";
+  afterHero?: boolean;
+}) {
   const me = await getCurrentUser();
   const user: DrawerUser | null = me
     ? {
@@ -29,53 +38,64 @@ export async function SiteHeader({ variant = "solid" }: { variant?: "overlay" | 
       }
     : null;
 
-  // Off-home pages get the dark-green header; overlay pages (home, Our Story) keep the
-  // transparent header floating over their hero.
-  const dark = variant === "solid";
-
-  return (
+  const header = (kind: "overlay" | "solid") => (
     <header
       className={
-        variant === "overlay"
+        kind === "overlay"
           ? "absolute inset-x-0 top-0 z-40 bg-transparent"
           : "relative z-40 bg-darkgreen shadow-[0_1px_0_rgba(234,219,162,0.12)]"
       }
     >
-      <div className="mx-auto grid h-14 nav:h-20 max-w-[1360px] grid-cols-[1fr_auto_1fr] items-center px-4 nav:px-6">
-        {/* Left: desktop links / mobile hamburger */}
-        <div className="flex items-center">
-          <NavLinks dark={dark} />
-          <MobileDrawer user={user} dark={dark} />
-        </div>
-
-        {/* Center: logo — cream mark on the dark header, gold-tinted-green on overlay */}
-        <Link href="/" aria-label="Matessa home" className="justify-self-center">
-          <Image
-            src={dark ? "/brand/logo-cream.webp" : "/brand/logo.webp"}
-            alt="Matessa"
-            width={160}
-            height={56}
-            priority
-            className={`h-[46px] nav:h-[56px] w-auto transition-transform duration-500 hover:scale-105 ${
-              dark ? "" : "[filter:brightness(0.62)_sepia(0.35)]"
-            }`}
-          />
-        </Link>
-
-        {/* Right: account + cart */}
-        <div className="flex items-center justify-end gap-1 nav:gap-2">
-          <Link
-            href={user ? (user.staff ? "/admin" : "/account") : "/login"}
-            aria-label={user ? "My account" : "Sign in"}
-            className={`hidden nav:grid h-10 w-10 place-items-center rounded-full transition-colors duration-300 hover:text-orange ${
-              dark ? "text-craemy" : "text-darkgreen"
-            }`}
-          >
-            <AccountIcon size={22} />
-          </Link>
-          <CartButton dark={dark} />
-        </div>
-      </div>
+      <HeaderBar user={user} dark={kind === "solid"} />
     </header>
+  );
+
+  return (
+    <>
+      {header(variant)}
+      {afterHero && <HeaderAfterHero>{header("solid")}</HeaderAfterHero>}
+    </>
+  );
+}
+
+/** Off-home pages get the dark-green bar; overlay pages (home, Our Story) keep the
+ *  transparent bar floating over their hero. */
+function HeaderBar({ user, dark }: { user: DrawerUser | null; dark: boolean }) {
+  return (
+    <div className="mx-auto grid h-14 nav:h-20 max-w-[1360px] grid-cols-[1fr_auto_1fr] items-center px-4 nav:px-6">
+      {/* Left: desktop links / mobile hamburger */}
+      <div className="flex items-center">
+        <NavLinks dark={dark} />
+        <MobileDrawer user={user} dark={dark} />
+      </div>
+
+      {/* Center: logo — cream mark on the dark header, gold-tinted-green on overlay */}
+      <Link href="/" aria-label="Matessa home" className="justify-self-center">
+        <Image
+          src={dark ? "/brand/logo-cream.webp" : "/brand/logo.webp"}
+          alt="Matessa"
+          width={160}
+          height={56}
+          priority
+          className={`h-[46px] nav:h-[56px] w-auto transition-transform duration-500 hover:scale-105 ${
+            dark ? "" : "[filter:brightness(0.62)_sepia(0.35)]"
+          }`}
+        />
+      </Link>
+
+      {/* Right: account + cart */}
+      <div className="flex items-center justify-end gap-1 nav:gap-2">
+        <Link
+          href={user ? (user.staff ? "/admin" : "/account") : "/login"}
+          aria-label={user ? "My account" : "Sign in"}
+          className={`hidden nav:grid h-10 w-10 place-items-center rounded-full transition-colors duration-300 hover:text-orange ${
+            dark ? "text-craemy" : "text-darkgreen"
+          }`}
+        >
+          <AccountIcon size={22} />
+        </Link>
+        <CartButton dark={dark} />
+      </div>
+    </div>
   );
 }

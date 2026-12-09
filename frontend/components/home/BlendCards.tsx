@@ -72,7 +72,7 @@ export function BlendCards({ blends }: { blends: BlendCardData[] }) {
   };
 
   return (
-    <section id="shop" aria-label="Three Blends One Leaf" style={{ background: "#F9F7F3", padding: "clamp(56px, 7vw, 96px) clamp(20px, 4vw, 48px)" }}>
+    <section id="shop" aria-label="Three Blends One Leaf" style={{ background: "#F9F7F3", padding: "clamp(56px, 7vw, 96px) clamp(20px, 4vw, 48px) clamp(40px, 4.5vw, 64px)" }}>
       <div style={{ maxWidth: 1360, margin: "0 auto", display: "flex", flexDirection: "column", gap: "clamp(36px, 4.5vw, 52px)" }}>
         <Reveal>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-between", gap: 18 }}>
