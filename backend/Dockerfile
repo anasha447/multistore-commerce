@@ -16,7 +16,12 @@ RUN ./mvnw -B -ntp -q package -DskipTests \
  && java -Djarmode=tools -jar target/store-*.jar extract --layers --launcher --destination extracted  && mkdir native && cd native  && jar xf ../extracted/dependencies/BOOT-INF/lib/webp-imageio-*.jar "native/Linux/$(uname -m)/libwebp-imageio.so"  && mv native/Linux/*/libwebp-imageio.so . && rm -r native
 
 FROM eclipse-temurin:21-jre-noble@sha256:54999a956a8bf8be9af0052790a6a832bf91a62fad3199fd194c3cc28057fc62
-RUN groupadd --system --gid 10001 app \
+# Ubuntu's security fixes that the base image does not have yet (glibc CVE-2026-136270 in December 2026), so the
+# image scan finds nothing fixable; the pinned digest still decides the Java version.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/* \
+ && groupadd --system --gid 10001 app \
  && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /app
 # From least to most often changed, so a release mostly sends the last layer.
