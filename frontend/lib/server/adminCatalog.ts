@@ -2,8 +2,10 @@
 // full editing view (product + variants + images). Public catalog reads via api.*;
 // nothing here is owner-scoped (staff role is enforced by the backend on writes).
 import { api } from "@/lib/api";
+import { serverGet } from "@/lib/server/session";
 import type {
   CategoryResponse,
+  Page,
   ProductImageResponse,
   ProductResponse,
   ProductVariantResponse,
@@ -43,7 +45,11 @@ export async function getAdminCatalog(categoryId?: number): Promise<AdminCatalog
   const [tree, flatCats, page] = await Promise.all([
     api.categories.tree().catch(() => [] as CategoryResponse[]),
     api.categories.list().catch(() => [] as CategoryResponse[]),
-    api.products.list({ categoryId, size: 100 }).catch(() => null),
+    // with the staff token and includeInactive, so a deactivated product stays in the list with its status;
+    // the public list (active only) if that read fails
+    serverGet<Page<ProductResponse>>(
+      `/api/products?includeInactive=true&size=100${categoryId !== undefined ? `&categoryId=${categoryId}` : ""}`,
+    ).then((p) => p ?? api.products.list({ categoryId, size: 100 }).catch(() => null)),
   ]);
 
   const catName = new Map(flatCats.map((c) => [c.id, c.name]));
