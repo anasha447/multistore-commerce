@@ -5,6 +5,7 @@ import { CartView } from "@/components/cart/CartView";
 import { getCartView, type CartViewData } from "@/lib/server/cart";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Cart", robots: { index: false, follow: false } };
 
 export default async function CartPage() {
   // No auth gate: guests have a client-side cart (CartView reads it from the context).

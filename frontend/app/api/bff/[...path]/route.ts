@@ -62,15 +62,24 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
       cache: "no-store",
     });
 
-  let upstream = await send(access);
+  let upstream: Response;
   let rotated: { accessToken: string; refreshToken: string } | null = null;
-
-  if (upstream.status === 401 && refresh) {
-    const tokens = await refreshTokens(refresh);
-    if (tokens) {
-      rotated = tokens;
-      upstream = await send(tokens.accessToken);
+  try {
+    upstream = await send(access);
+    if (upstream.status === 401 && refresh) {
+      const tokens = await refreshTokens(refresh);
+      if (tokens) {
+        rotated = tokens;
+        upstream = await send(tokens.accessToken);
+      }
     }
+  } catch {
+    // The backend could not be reached: answer in the API's own error shape, so the page shows "briefly
+    // unavailable" instead of failing on an HTML error page.
+    return NextResponse.json(
+      { status: 503, error: "Service Unavailable", message: "The store is briefly unavailable. Please try again in a moment." },
+      { status: 503 },
+    );
   }
 
   // A catalog write succeeded: drop the shared catalog reads (ADR-0016, third amendment) so the next page shows it.

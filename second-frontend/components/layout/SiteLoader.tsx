@@ -15,7 +15,8 @@ import { preload } from "react-dom";
 import "./site-loader.css";
 
 // Runs before the loader is parsed: the first page of a visit (this tab) is the entry, everything after a return.
-const VISIT_SCRIPT = `(function(){var v="entry";try{if(sessionStorage.getItem("ad-loader-seen"))v="return";sessionStorage.setItem("ad-loader-seen","1");}catch(e){}document.documentElement.setAttribute("data-ad-visit",v);})();`;
+// It also applies the rider's saved light or dark choice (ThemeToggle) before anything is drawn, on every page.
+const VISIT_SCRIPT = `(function(){var d=document.documentElement,v="entry";try{if(sessionStorage.getItem("ad-loader-seen"))v="return";sessionStorage.setItem("ad-loader-seen","1");}catch(e){}d.setAttribute("data-ad-visit",v);try{var t=localStorage.getItem("ad-theme");if(t==="light"||t==="dark")d.setAttribute("data-theme",t);}catch(e){}})();`;
 
 const LOADER_SCRIPT = `(function(){
 var el=document.getElementById("site-loader");if(!el)return;

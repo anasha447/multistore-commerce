@@ -181,3 +181,15 @@ prices to be labelled in rupees, and for uploaded photos to show when the storef
 - `app/media/[...path]/route.ts`, `next.config.ts`, `middleware.ts`: uploaded images (`/media/*`) are passed to the backend
   by a route that reads the backend's address at run time. The rewrite it replaces was fixed when the image was built, so in
   a container every picture showed only its name. The middleware leaves `/media/*` alone.
+
+## Fifteenth amendment, 6 December 2026
+
+The owner had both storefronts audited and asked for the findings to be fixed. In this one:
+
+- `app/not-found.tsx`: an unknown address shows the storefront's own 404 page instead of Next's default.
+- `app/robots.ts`, `app/sitemap.ts`, `lib/server/siteUrl.ts`: `robots.txt` and `sitemap.xml`, with the site's address from
+  `SITE_URL` or the request; the console, account, cart and checkout are not indexed.
+- `components/checkout/CheckoutView.tsx`: an applied coupon is checked again when the subtotal changes, and the order cannot
+  be placed until that check has answered, so the discount shown is the one the order gets.
+- `app/api/bff/[...path]/route.ts`: when the backend cannot be reached, the browser gets a JSON 503 ("briefly unavailable")
+  instead of an unhandled error.

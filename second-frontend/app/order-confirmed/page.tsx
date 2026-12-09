@@ -10,7 +10,7 @@ import "@/components/checkout/checkout.css";
 // before the checkout, never to a filled form that could be sent again.
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Order placed — Adventure Dose",
+  title: "Order placed",
   robots: { index: false, follow: false },
 };
 

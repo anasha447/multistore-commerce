@@ -7,7 +7,7 @@ import "@/components/service/service.css";
 
 // What the shop keeps about a shopper and why, in plain words. It describes what this storefront really does:
 // sign-in cookies, the cart in the browser, orders, messages and the newsletter; no ad or tracking scripts.
-export const metadata = { title: "Privacy — Adventure Dose" };
+export const metadata = { title: "Privacy" };
 
 const EMAIL = "ride@adventuredose.com";
 const UPDATED = "5 December 2026";

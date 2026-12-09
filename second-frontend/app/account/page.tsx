@@ -9,6 +9,7 @@ import { getAccessToken, getCurrentUser, serverGet } from "@/lib/server/session"
 import type { AddressResponse, Page } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "My account", robots: { index: false, follow: false } };
 
 const chev = (
   <svg className="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

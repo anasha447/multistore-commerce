@@ -8,7 +8,7 @@ import type { OrderSummaryResponse, Page } from "@/lib/api";
 import "@/components/service/service.css";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "My orders — Adventure Dose" };
+export const metadata = { title: "My orders", robots: { index: false, follow: false } };
 
 export default async function OrdersPage() {
   const token = await getAccessToken();

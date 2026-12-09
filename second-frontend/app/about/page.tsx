@@ -12,7 +12,7 @@ import "@/components/about/about.css";
 // exists, the three things it comes from, and the manifesto on a full-width photo from the road, signed. Then the
 // store's own shelves, in staff's order. Nothing here claims what we cannot show.
 export const dynamic = "force-dynamic";
-export const metadata = { title: "About — Adventure Dose" };
+export const metadata = { title: "About" };
 
 const DISCIPLINES = [
   {
@@ -221,7 +221,7 @@ export default async function AboutPage() {
   return (
     <>
       <div className="lg:hidden">
-        <div className="shell ab-page" data-quickadd="off">
+        <div className="shell ab-page">
           <TopBar />
           <About categories={categories} />
           <Footer />

@@ -188,6 +188,7 @@
   appearance: none; -webkit-appearance: none;
 }
 .select-wrap select:focus { outline: none; border-color: var(--cool); }
+.select-wrap select:focus-visible { outline: 2px solid var(--cool); outline-offset: 1px; }
 .select-wrap::after {
   content: ""; position: absolute; right: 16px; top: 50%;
   width: 9px; height: 9px; border-right: 2px solid var(--text-secondary); border-bottom: 2px solid var(--text-secondary);
@@ -200,6 +201,7 @@
   font-family: var(--font-body); font-size: 15px; line-height: 1.5; resize: vertical;
 }
 .query-card textarea:focus { outline: none; border-color: var(--cool); }
+.query-card textarea:focus-visible { outline: 2px solid var(--cool); outline-offset: 1px; }
 .query-card .btn { margin-top: 10px; }
 .ticket-ok { display: none; margin-top: 12px; font-family: var(--font-mono); font-size: 12.5px; color: var(--success); letter-spacing: .03em; line-height: 1.6; }
 .ticket-ok.is-visible { display: block; }

@@ -6,7 +6,7 @@ import { ContactForm } from "@/components/contact/ContactForm";
 import { ServiceHead } from "@/components/service/OrderParts";
 import "@/components/service/service.css";
 
-export const metadata = { title: "Contact — Adventure Dose" };
+export const metadata = { title: "Contact" };
 
 const EMAIL = "ride@adventuredose.com";
 

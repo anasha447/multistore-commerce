@@ -14,7 +14,7 @@ import "@/components/checkout/checkout.css";
 // differs between a phone and a computer. No footer: nothing should pull the shopper away mid-order.
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Checkout — Adventure Dose",
+  title: "Checkout",
   robots: { index: false, follow: false },
 };
 

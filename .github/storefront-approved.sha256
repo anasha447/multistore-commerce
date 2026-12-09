@@ -1,5 +1,3 @@
-940db912ea3ffc87f8500b3af8e40b9c0e4d6d7cbafdb4fcea43d0d8d21ec9df  frontend/components/checkout/CheckoutView.tsx
-5a3b9126a4c16546fad5bd0246487972b655a6a4bdb31f25d311c95c53baae0b  frontend/app/api/bff/[...path]/route.ts
 1d51bb19ebdd25d98456519b6e0ad037abe5df3cbc9da341e8a7610cfdfeeaca  frontend/app/error.tsx
 b369111c04fdb798fddd281f4fb0e69ab6c8e7ddb0646301a6136f38c3b1e0ed  frontend/components/media/LazyVideo.tsx
 0b1bfa18cc0f0e67d6ce0c69f990c4337b635e4fabb93367f98276d4ac618351  frontend/components/product/CultureBand.tsx
@@ -49,3 +47,9 @@ c2ae9bb654ec6938f34d62bdff2a2dc614e2e70936e3031c9290b0395895789f  frontend/compo
 50c9a1163b36bf07c539dc1636efe6c98433b6d3ebc0fb6c94e528282ca27700  frontend/app/media/[...path]/route.ts
 5ae388a437b8dc18162cd8330acb373f3c06758488695ddf2d1bf13cd93bee7e  frontend/next.config.ts
 a293eca700efd246089e7ce28f832d1f942d5cb3aef3a773c7474dcc2970e922  frontend/middleware.ts
+cd18a7ce7ea705f0b7fbfcc4b9ea5a5c73dd55e7d20a2452386c38f9c90b0925  frontend/components/checkout/CheckoutView.tsx
+e8c7394a0b2a1f14fcced6ff1286ad66f1ec927044c7bf485d36ae1c12fa49d4  frontend/app/api/bff/[...path]/route.ts
+a347ba399422427aaa7c876269275f8884f7d04ea98e55d3df86c9654e95057b  frontend/app/not-found.tsx
+d3fb56bbcb8b6f5673f39dc125fcd9f0c501e21d5b82fa729c965e6d2e44e3d6  frontend/app/robots.ts
+82c7db351c6229c4473da5d5b8f3b4787570311fa7f094a7bca9cd0643fba643  frontend/app/sitemap.ts
+4639a9734a002ff4472704f5ad15519335275a9714a5a7d3ea740ec6574c16e9  frontend/lib/server/siteUrl.ts

@@ -78,18 +78,18 @@
   width: 1.6em;
   height: 3px;
   margin: 0.42em 0;
-  background: #ff6b1a;
+  background: var(--accent);
   border-radius: 2px;
   transform-origin: center;
 }
 /* STORY: an outline, and the orange fill laid exactly over it (the fill is wiped in from the left) */
 .nr-story { position: relative; display: block; }
-.nr-outline { display: block; color: transparent; -webkit-text-stroke: 1.5px #ff6b1a; text-shadow: none; }
+.nr-outline { display: block; color: transparent; -webkit-text-stroke: 1.5px var(--accent); text-shadow: none; }
 .nr-fill {
   position: absolute;
   inset: 0;
   padding: 0.04em 0.06em;
-  color: #ff6b1a;
+  color: var(--accent);
   text-shadow: 0 6px 30px rgba(20, 23, 28, 0.7);
 }
 

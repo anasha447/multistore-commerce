@@ -9,6 +9,7 @@ import { ProductBuyPanel } from "@/components/product/ProductBuyPanel";
 import { GearTile } from "@/components/gear/GearTile";
 import { getProductDetailBySlug, type ProductDetail } from "@/lib/server/product";
 import { getGearPage, type GearTileData } from "@/lib/server/catalog";
+import { DEFAULT_SHARE_IMAGE, SHARE_DEFAULTS } from "@/lib/seo";
 import "@/components/gear/gear.css";
 import "@/components/product/pdp.css";
 
@@ -19,7 +20,21 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = await getProductDetailBySlug(slug).catch(() => null);
-  return { title: product ? `${product.name} — Adventure Dose` : "Adventure Dose" };
+  if (!product) return { title: "Gear" };
+  const description = (product.description ?? `${product.name}, from Adventure Dose's ${product.categoryName}.`).slice(0, 160);
+  const photo = product.placeholder ? undefined : product.images[0];
+  return {
+    title: product.name,
+    description,
+    alternates: { canonical: `/product/${product.slug}` },
+    openGraph: {
+      ...SHARE_DEFAULTS,
+      title: product.name,
+      description,
+      url: `/product/${product.slug}`,
+      images: [photo ? { url: photo.url, alt: photo.alt } : DEFAULT_SHARE_IMAGE],
+    },
+  };
 }
 
 function Assurance() {
@@ -88,7 +103,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     <>
       {/* Mobile (< lg): the gallery full width, the details below, Add to cart fixed at the bottom */}
       <div className="lg:hidden">
-        <div className="shell pdp-page" data-quickadd="off">
+        <div className="shell pdp-page">
           <TopBar />
           <ProductGallery images={product.images} placeholder={product.placeholder} />
           <div className="pdp-body">

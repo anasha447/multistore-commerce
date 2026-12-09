@@ -1,9 +1,9 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { useCart, CART_PLACEHOLDER } from "@/components/cart/CartContext";
 import type { CartViewData } from "@/lib/server/cart";
@@ -48,9 +48,12 @@ export function CartView({ initial }: { initial: CartViewData }) {
   // client-side guest cart transparently. `initial` seeds the first paint (SSR) only.
   const { cart: ctxCart, images: ctxImages, setQty: ctxSetQty, removeItem: ctxRemove } = useCart();
   const [busy, setBusy] = useState<number | null>(null);
+  const [lineError, setLineError] = useState<{ id: number; text: string } | null>(null);
   const [coupon, setCoupon] = useState("");
-  const [applied, setApplied] = useState<{ code: string; amount: number; message: string } | null>(null);
+  // `forSubtotal`: the subtotal the discount was worked out for; a changed basket asks the server again
+  const [applied, setApplied] = useState<{ code: string; amount: number; message: string; forSubtotal: number } | null>(null);
   const [couponMsg, setCouponMsg] = useState<string | null>(null);
+  const couponSeq = useRef(0);
 
   const cart: CartViewData = ctxCart
     ? {
@@ -61,12 +64,22 @@ export function CartView({ initial }: { initial: CartViewData }) {
       }
     : initial;
 
+  // the reason a change failed, next to the line it was for (the cart itself stays as it was)
+  const failed = (id: number, e: unknown) => {
+    const text =
+      e instanceof ApiError && e.message && !e.isUnavailable
+        ? e.message
+        : "Couldn't update this item. Check your connection and try again.";
+    setLineError({ id, text });
+  };
+
   const setQty = async (id: number, qty: number) => {
     setBusy(id);
+    setLineError(null);
     try {
       await ctxSetQty(id, qty);
-    } catch {
-      /* leave state as-is on failure */
+    } catch (e) {
+      failed(id, e);
     } finally {
       setBusy(null);
     }
@@ -74,36 +87,49 @@ export function CartView({ initial }: { initial: CartViewData }) {
 
   const remove = async (id: number) => {
     setBusy(id);
+    setLineError(null);
     try {
       await ctxRemove(id);
-    } catch {
-      /* ignore */
+    } catch (e) {
+      failed(id, e);
     } finally {
       setBusy(null);
     }
   };
 
-  const applyCoupon = async () => {
-    const code = coupon.trim();
+  const checkCoupon = async (raw: string, subtotal: number) => {
+    const code = raw.trim().toUpperCase();
     if (!code) return;
+    const seq = ++couponSeq.current;
     setCouponMsg(null);
     try {
-      const r = await api.coupons.validate({ code, subtotal: cart.subtotal });
+      const r = await api.coupons.validate({ code, subtotal });
+      if (seq !== couponSeq.current) return;
       if (r.valid) {
-        setApplied({ code: r.code, amount: r.discountAmount, message: r.message || "Coupon applied" });
+        setApplied({ code: r.code, amount: r.discountAmount, message: `${r.code} applied. You save ${fmt(r.discountAmount)}.`, forSubtotal: subtotal });
       } else {
         setApplied(null);
         setCouponMsg(r.message || "That code isn't valid.");
       }
     } catch {
+      if (seq !== couponSeq.current) return;
       setApplied(null);
-      setCouponMsg("Couldn't check that code — try again.");
+      setCouponMsg("Couldn't check that code. Try again.");
     }
   };
+  const applyCoupon = () => checkCoupon(coupon, cart.subtotal);
+
+  // the basket changed under an applied coupon: work the discount out again (a request; the answer sets state)
+  useEffect(() => {
+    if (applied && Math.abs(applied.forSubtotal - cart.subtotal) >= 0.005 && cart.items.length > 0) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      void checkCoupon(applied.code, cart.subtotal);
+    }
+  }, [applied, cart.subtotal, cart.items.length]);
 
   if (cart.items.length === 0) return <EmptyCart />;
 
-  const discount = applied?.amount ?? 0;
+  const discount = applied && Math.abs(applied.forSubtotal - cart.subtotal) < 0.005 ? applied.amount : 0;
   const total = Math.max(0, cart.subtotal - discount);
   const count = cart.items.reduce((s, i) => s + i.quantity, 0);
   const checkoutHref = applied ? `/checkout?coupon=${encodeURIComponent(applied.code)}` : "/checkout";
@@ -163,6 +189,11 @@ export function CartView({ initial }: { initial: CartViewData }) {
                   </button>
                   {!item.available && <span className="ci-warn">Unavailable</span>}
                 </div>
+                {lineError?.id === item.id && (
+                  <p className="auth-error" role="alert">
+                    {lineError.text}
+                  </p>
+                )}
               </div>
             </article>
           ))}
@@ -206,7 +237,7 @@ export function CartView({ initial }: { initial: CartViewData }) {
             <Link className="btn btn-primary btn-block" href={checkoutHref}>
               Checkout
             </Link>
-            <p className="checkout-note">Taxes calculated at checkout. 30-day returns.</p>
+            <p className="checkout-note">Prices include all taxes. 30-day returns.</p>
           </div>
         </div>
       </div>
