@@ -30,9 +30,9 @@
 }
 .auth-logo {
   display: block;
-  width: 56px;
-  height: 34px;
-  margin: 0 auto 18px;
+  width: 112px;
+  height: 68px;
+  margin: 0 auto 20px;
   background-color: var(--text-primary);
   -webkit-mask: url("/logo/logo.webp") no-repeat center / contain;
   mask: url("/logo/logo.webp") no-repeat center / contain;
@@ -89,12 +89,6 @@
 .auth-error {
   color: var(--danger);
   font-size: 13px;
-}
-.auth-alt {
-  text-align: center;
-  font-size: 13px;
-  color: var(--text-secondary);
-  margin-top: 16px;
 }
 .auth-link {
   color: var(--cool);

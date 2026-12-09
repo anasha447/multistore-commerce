@@ -1,0 +1,113 @@
+/* "NO RISK / NO STORY": the dark field with the contour lines, a face at each edge, the words between them.
+   The track is two screens tall; the panel holds still for the second. */
+.nr {
+  position: relative;
+  z-index: 2; /* over the flight log, which slides in underneath it (below) */
+  height: 240svh; /* arrive, then a hold of 1.4 screens: words, heads, then they go and the glider comes */
+  background: #14171c;
+  color: #eef1f4;
+}
+.nr-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  /* the flight log's own glow, mirrored: where the two panels meet they are the same shade */
+  background: radial-gradient(120% 90% at 50% 140%, #1b2027 0, #14171c 70%);
+}
+/* the contour lines at the same size and strength as the flight log's map, set on this panel's bottom edge: the
+   map starts on a tile edge too, so the lines run on from one section into the next */
+.nr-pattern {
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  background: url("/flight/contour-pattern.webp") center bottom / 2880px auto repeat;
+  pointer-events: none;
+}
+
+/* the heads: standing on the bottom edge, flush with the screen's sides (the photos are already cut through the
+   head, so the back of each head stays out of sight) */
+.nr-face {
+  position: absolute;
+  bottom: 0;
+  height: min(88svh, 150vw);
+  pointer-events: none;
+  will-change: transform;
+}
+/* --nr-out: how far each head is pushed past its edge on top of the cut, so less of it shows; the bottom of each
+   photo fades into the field, so no edge shows there */
+.nr-face { --nr-out: 16%; }
+.nr-face img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 96%);
+          mask-image: linear-gradient(to bottom, #000 58%, transparent 96%);
+}
+.nr-face-in { height: 100%; }
+.nr-face-left { left: 0; }
+.nr-face-left img { transform: translateX(calc(-1 * var(--nr-out))); }
+.nr-face-right { right: 0; }
+.nr-face-right img { transform: translateX(var(--nr-out)); }
+
+/* the words: NO / RISK, a short orange rule, NO / STORY, stacked in the middle */
+.nr-title {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 0.95;
+  letter-spacing: 0.03em;
+  font-size: clamp(30px, 5vw, 84px);
+  text-shadow: 0 6px 30px rgba(20, 23, 28, 0.7);
+}
+.nr-pair { display: flex; flex-direction: column; align-items: center; }
+.nr-word { display: block; padding: 0.04em 0.06em; perspective: 600px; }
+.nr-ch { display: inline-block; transform-origin: 50% 100%; backface-visibility: hidden; }
+.nr-rule {
+  display: block;
+  width: 1.6em;
+  height: 3px;
+  margin: 0.42em 0;
+  background: #ff6b1a;
+  border-radius: 2px;
+  transform-origin: center;
+}
+/* STORY: an outline, and the orange fill laid exactly over it (the fill is wiped in from the left) */
+.nr-story { position: relative; display: block; }
+.nr-outline { display: block; color: transparent; -webkit-text-stroke: 1.5px #ff6b1a; text-shadow: none; }
+.nr-fill {
+  position: absolute;
+  inset: 0;
+  padding: 0.04em 0.06em;
+  color: #ff6b1a;
+  text-shadow: 0 6px 30px rgba(20, 23, 28, 0.7);
+}
+
+/* one background for both: when both are animated, the flight log lies under this whole section (its stage, with
+   the contour field, is the only background) and this panel is see-through, carrying just the heads and the words.
+   The flight log is made as much taller as the hold, so its flight still has its full length after it. */
+.nr.is-live + .fl.is-live { margin-top: -240svh; height: calc(760svh + 140svh); }
+.nr.is-live:has(+ .fl.is-live),
+.nr.is-live:has(+ .fl.is-live) .nr-pin { background: none; }
+.nr.is-live:has(+ .fl.is-live) .nr-pattern { display: none; }
+
+/* a phone: the faces smaller and lower, the words above them */
+@media (max-width: 1023px) {
+  .nr-pin { place-items: start center; padding-top: 22svh; }
+  .nr-face { --nr-out: 24%; height: min(54svh, 104vw); } /* pushed further out: the two never meet */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nr { height: auto; }
+  .nr-pin { position: relative; }
+}

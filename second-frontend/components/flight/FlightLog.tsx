@@ -79,7 +79,10 @@ function buildLayout(W: number, H: number): Layout {
   const gap = wide ? Math.max(0.05 * W, 6 * u) : 7 * u; // between the turn and its photo
   const maxW = wide ? Math.min(34 * u, 0.25 * W) : 48 * u;
   const maxH = wide ? 36 * u : 54 * u;
-  const y0 = Math.max(H * hold, wide ? 62 * u : 90 * u);
+  // the glider waits in the middle of the screen (it is there when the section before uncovers the map); the first
+  // turn is a short glide below it, so the first photo already shows at the foot of the screen
+  const start: Pt = [W * 0.5, H * 0.5];
+  const y0 = start[1] + (wide ? 26 : 32) * u;
   const boxes: Box[] = [];
   const sides: Side[] = [];
   const turns: Pt[] = [];
@@ -93,7 +96,6 @@ function buildLayout(W: number, H: number): Layout {
     sides.push(side);
     turns.push([tx, cy]);
   }
-  const start: Pt = [W * 0.62, y0 - (wide ? 58 : 80) * u];
   const end: Pt = [W * 0.5, turns[N - 1][1] + (wide ? 62 : 80) * u];
   return { wide, unit: u, worldW: W, worldH: end[1] + H * (1 - hold), boxes, sides, start, turns, end, hold };
 }
@@ -246,7 +248,9 @@ export function FlightLog() {
       const b = ghost.getPointAtLength(Math.min(total, at + 3));
       const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
       const bank = clamp(((b.x - a.x) / len) * 24, -20, 20);
-      glider.style.transform = `translate(${tip.x}px, ${tip.y}px) translate(-${PILOT.x * 100}%, -${PILOT.y * 100}%) rotate(${bank.toFixed(2)}deg)`;
+      // it waits in the middle, a little small, and grows to full size as it takes off
+      const takeOff = smooth(0, 0.04, p);
+      glider.style.transform = `translate(${tip.x}px, ${tip.y}px) translate(-${PILOT.x * 100}%, -${PILOT.y * 100}%) rotate(${bank.toFixed(2)}deg) scale(${(0.85 + 0.15 * takeOff).toFixed(3)})`;
 
       // the camera comes down with the glider, then pulls back to the whole route
       const camY = clamp(tip.y - l.hold * H, 0, Math.max(0, l.worldH - H));
@@ -274,7 +278,7 @@ export function FlightLog() {
       }
 
       // the landing: the instruments fade, the route dims, the quote arrives, then the pen signs
-      hud.style.opacity = String(1 - over);
+      hud.style.opacity = String(Math.min(1 - over, takeOff));
       capsBox.style.opacity = String(1 - over);
       const land = smooth(OVERVIEW_END + 0.005, LANDING_IN, p);
       landing.style.opacity = String(land);
@@ -297,13 +301,18 @@ export function FlightLog() {
       measure();
       const proxy = { p: 0 };
       const offset = parseFloat(getComputedStyle(stage).top) || 0;
+      // when it lies under the NO RISK section (no-risk.css), the flight waits for that section's hold to end
+      const lead = () => {
+        const prev = root.previousElementSibling;
+        return prev instanceof HTMLElement && prev.matches(".nr.is-live") ? prev.offsetHeight - window.innerHeight : 0;
+      };
       const tween = gsap.to(proxy, {
         p: 1,
         ease: "none",
         onUpdate: () => render(proxy.p),
         scrollTrigger: {
           trigger: root,
-          start: `top top+=${offset}`,
+          start: () => `top+=${lead()} top+=${offset}`,
           end: "bottom bottom",
           scrub: 1,
           invalidateOnRefresh: true,
