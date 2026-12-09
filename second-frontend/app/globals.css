@@ -12,45 +12,6 @@
   font-family: var(--font-body);
 }
 
-/* Desktop product detail: 2-column layout (no desktop PDP in the export). */
-.pdp-dk {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px;
-  padding: 32px 0 72px;
-  align-items: start;
-}
-.pdp-dk-gallery {
-  position: sticky;
-  top: 88px;
-  border-radius: var(--radius);
-  overflow: hidden;
-  border: 1px solid var(--border);
-}
-.pdp-dk-details .pdp-info {
-  padding: 0 0 8px;
-  border-bottom: none;
-  background: transparent;
-}
-.pdp-dk-details .pdp-info h1 {
-  font-size: 40px;
-}
-.pdp-dk-cta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 8px 0 4px;
-}
-@media (max-width: 1024px) {
-  .pdp-dk {
-    grid-template-columns: 1fr;
-    gap: 28px;
-  }
-  .pdp-dk-gallery {
-    position: static;
-  }
-}
-
 /* Auth (sign in / register) */
 .auth-wrap {
   min-height: 100dvh;
