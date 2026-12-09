@@ -57,7 +57,7 @@ export function AuthForm() {
       }
       await refreshCart();
       const roles: string[] = Array.isArray(data.roles) ? data.roles : [];
-      const dest = nextParam || (isStaffRole(roles) ? "/admin" : "/account");
+      const dest = nextParam || (isStaffRole(roles) ? "/admin" : "/");
       if (mode === "login" && data.mustChangePassword) {
         setForceChange({ current: form.password, dest });
         return;

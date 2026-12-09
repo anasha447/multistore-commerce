@@ -235,3 +235,14 @@ which takes the same proof as tracking, the order number and the email it was pl
   way to cancel; it now has the same button until the order ships, and the same notice after.
 - Tracking (and so the guest cancel) also finds an order placed from an account, with that account's email: the owner
   tracked their own account orders and got "No order found".
+
+## Nineteenth amendment, 8 December 2026
+
+The owner asked for a few account and page fixes.
+
+- `components/auth/AuthForm.tsx`: a customer who signs in or signs up lands on the home page, not the account page. Staff
+  still go to the console, and `?next` still wins.
+- `components/layout/SiteHeader.tsx`: signed in, the account button shows the email's Gravatar photo, or the email's first
+  letter when there is none (Gravatar answers a transparent image, `d=blank`, so the letter shows through).
+- `components/layout/SiteFooter.tsx`, `app/matessa.css`: a page with the slim footer that is shorter than the window fills
+  it, so no strip of page colour shows under the footer (seen on My Orders).

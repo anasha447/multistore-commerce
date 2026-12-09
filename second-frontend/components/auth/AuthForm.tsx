@@ -16,7 +16,7 @@ export function AuthForm() {
   const params = useSearchParams();
   const { refresh: refreshCart } = useCart();
   // Explicit ?next wins (e.g. bounced from a protected page); otherwise we pick a
-  // role-based default after login: staff → /admin, customer → /account.
+  // role-based default after login: staff → /admin, customer → the home page.
   // Only a path on this site: ?next comes from a URL anyone can craft (open redirect).
   const nextParam = safeNext(params.get("next"));
 
@@ -58,13 +58,12 @@ export function AuthForm() {
       }
       await refreshCart();
       const roles: string[] = Array.isArray(data.roles) ? data.roles : [];
-      // Staff go to the console unless ?next already points into it: the account icon sends everyone signed out to
-      // /login?next=/account, and an admin must not land on the customer page.
+      // Staff go to the console unless ?next already points into it: an admin must not land on a customer page.
       const dest = isStaffRole(roles)
         ? nextParam?.startsWith("/admin")
           ? nextParam
           : "/admin"
-        : nextParam || "/account";
+        : nextParam || "/";
       // First-login temp password → force a change before landing on the dashboard.
       if (mode === "login" && data.mustChangePassword) {
         setForceChange({ current: form.password, dest });
