@@ -7,6 +7,7 @@ import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/lib/session/cookies";
 import { CartProvider } from "@/components/cart/CartContext";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { NewsletterPopup } from "@/components/newsletter/NewsletterPopup";
+import { SiteLoader } from "@/components/layout/SiteLoader";
 
 // Matessa brand fonts (BRAND.md §3) → --font-asul / --font-quicksand, consumed by
 // the @theme block in globals.css and the tokens in matessa.css.
@@ -44,7 +45,7 @@ export default async function RootLayout({
   const jar = await cookies();
   const authed = jar.has(ACCESS_COOKIE) || jar.has(REFRESH_COOKIE);
   return (
-    <html lang="en" className={`${asul.variable} ${quicksand.variable}`}>
+    <html lang="en" className={`${asul.variable} ${quicksand.variable}`} suppressHydrationWarning>
       <head>
         {/* A refresh starts at the top of the page. Browsers restore the old scroll position
             on reload (history.scrollRestoration = "auto"); this turns that off for a reload
@@ -55,6 +56,7 @@ export default async function RootLayout({
       {/* suppressHydrationWarning: browser extensions inject attributes onto <body>
           before React hydrates — harmless, but otherwise logs a mismatch. */}
       <body suppressHydrationWarning>
+        <SiteLoader />
         <CartProvider authed={authed}>
           {children}
           <CartDrawer />

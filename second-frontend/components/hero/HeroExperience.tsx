@@ -27,6 +27,8 @@ export function HeroExperience() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
+  // holds the start-up screen (SiteLoader) until the hero is really there: the scene drawn, or the still frames chosen
+  const [held, setHeld] = useState(true);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -37,6 +39,7 @@ export function HeroExperience() {
     const root = document.documentElement;
     const setDone = (done: boolean) => root.classList.toggle("ad-hero-done", done);
     const showStill = () => {
+      setHeld(false);
       section.classList.add("is-still");
       setDone(true);
     };
@@ -117,7 +120,10 @@ export function HeroExperience() {
       loading = true;
       startScroll();
       import("./heroScene")
-        .then(({ startHeroScene }) => startHeroScene(canvas, () => setLive(true)))
+        .then(({ startHeroScene }) => startHeroScene(canvas, () => {
+          setLive(true);
+          setHeld(false);
+        }))
         .then((started) => {
           if (cancelled) started?.dispose();
           else if (!started) {
@@ -159,6 +165,7 @@ export function HeroExperience() {
       ref={sectionRef}
       className={`ad-drop${live ? " is-live" : ""}`}
       aria-label="Adventure Dose"
+      data-loader-hold={held ? "" : undefined}
     >
       <h1 className="sr-only">Adventure Dose</h1>
       <div className="ad-drop-stage">
