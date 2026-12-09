@@ -292,3 +292,21 @@
   .sv-tab,
   .sv-faq summary::after { transition: none; }
 }
+
+/* ---------- long text (privacy) ---------- */
+.sv-prose { max-width: 68ch; font-size: 16px; line-height: 1.7; color: var(--text-secondary); }
+.sv-prose h2 {
+  margin: 36px 0 10px;
+  font-family: var(--font-action);
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+.sv-prose h2:first-child { margin-top: 0; }
+.sv-prose p { margin: 0 0 12px; }
+.sv-prose ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.sv-prose li::marker { color: var(--accent); }
+.sv-prose b { color: var(--text-primary); font-weight: 600; }
+.sv-prose a { color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
