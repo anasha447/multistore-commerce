@@ -4,6 +4,7 @@ import { TopBar } from "@/components/layout/TopBar";
 import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { DesktopFooter } from "@/components/layout/DesktopFooter";
 import { OrderConfirmed } from "@/components/checkout/OrderConfirmed";
+import { upiPayee } from "@/lib/server/upi";
 import "@/components/checkout/checkout.css";
 
 // The checkout replaces its own history entry with this page, so Back from here goes to where the shopper was
@@ -25,7 +26,7 @@ export default function OrderConfirmedPage() {
       </div>
       <main>
         <Suspense fallback={null}>
-          <OrderConfirmed />
+          <OrderConfirmed upi={upiPayee()} />
         </Suspense>
       </main>
       <div className="hidden lg:block">

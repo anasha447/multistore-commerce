@@ -56,6 +56,8 @@
 }
 .sv-card + .sv-card { margin-top: 16px; }
 .sv-grid { display: grid; gap: 16px; align-items: start; }
+/* how to pay a UPI order, above the order (ADR-0021) */
+.sv-pay { max-width: 720px; margin-bottom: 16px; }
 @media (min-width: 900px) {
   .sv-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; }
   .sv-aside { position: sticky; top: 108px; }

@@ -220,7 +220,7 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 - Adding an unavailable variant is `400`; an unavailable line already in the cart is shown with `available: false` and left out of the subtotal.
 - In `POST /api/cart/price`, `cartId` and `userId` are null and a line's `id` is its variant id.
 - `shippingAddress` in `OrderResponse` is a **string containing JSON**. The storefront parses it.
-- `GET /api/orders/payment-methods` answers `{ "methods": ["COD"] }` in production.
+- `GET /api/orders/payment-methods` answers `{ "methods": ["COD"] }` in production, and `{ "methods": ["COD", "UPI"] }` in the adventure store when UPI is on (ADR-0021).
 - Tracking needs `number` and `email` and finds guest orders only.
 - `shippingMethod` is free text, at most 64 characters.
 

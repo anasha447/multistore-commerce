@@ -69,6 +69,9 @@ function setup() {
     ...Object.fromEntries(Object.entries(images).map(([key, value]) => [key, () => value])),
     MATESSA_DOMAIN: () => "matessa.localhost",
     ADVENTURE_DOMAIN: () => "adventure.localhost",
+    // the UPI ID the adventure storefront shows in its QR codes (ADR-0021); empty: UPI is not offered
+    ADVENTURE_UPI_ID: () => "",
+    ADVENTURE_UPI_PAYEE_NAME: () => "Adventure Dose",
     TUNNEL_TOKEN: () => "none-on-this-computer",
     ENV_DIR: () => "./local",
     KEYS_DIR: () => "./local/keys",
@@ -140,6 +143,8 @@ function setup() {
         QIKINK_CLIENT_ID: () => "",
         QIKINK_CLIENT_SECRET: () => "",
         QIKINK_SKUS: () => "",
+        // UPI to the store's own UPI ID, confirmed by staff (ADR-0021); the storefront needs ADVENTURE_UPI_ID too
+        UPI_PAYMENTS: () => "false",
       } : {}),
     });
   }

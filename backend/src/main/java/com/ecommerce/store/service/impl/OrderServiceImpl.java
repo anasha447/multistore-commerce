@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -59,6 +60,9 @@ class OrderServiceImpl implements OrderService {
 	private static final Sort NEWEST_FIRST = Sort.by(Sort.Direction.DESC, "createdAt");
 
 	private static final String[] SORTS = { "createdAt", "total", "status" };
+
+	/** The history note of an order let go by the hold job. */
+	static final String UNPAID = "Not paid in time";
 
 	private final OrderRepository orders;
 
@@ -127,6 +131,9 @@ class OrderServiceImpl implements OrderService {
 		order.setStatus(started.orderStatus());
 		order.setPaymentStatus(started.paymentStatus());
 		order.setTransactionId(started.transactionId());
+		if (started.hold() != null) {
+			order.setHoldExpiresAt(now.plus(started.hold()));
+		}
 
 		List<OrderItem> lines = new ArrayList<>();
 		for (Pricing.QuotedLine line : placed.lines()) {
@@ -228,6 +235,24 @@ class OrderServiceImpl implements OrderService {
 		OrderResponse after = response(order);
 		audit.record("ORDER_SHIPPING_CHANGED", "order", order.getId(), before, after);
 		return after;
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<Long> pastHold(int max) {
+		return orders.findPastHold(clock.instant(), Limit.of(max));
+	}
+
+	@Override
+	@Transactional
+	public boolean letGo(Long orderId) {
+		Order order = orders.findById(orderId).orElse(null);
+		if (order == null || order.getStatus() != OrderStatus.PENDING || order.getHoldExpiresAt() == null
+				|| !order.getHoldExpiresAt().isBefore(clock.instant())) {
+			return false;
+		}
+		cancel(order, UNPAID);
+		return true;
 	}
 
 	/** Lock order as in checkout: variants (putBack), coupon (giveBack), then the order itself. */

@@ -128,9 +128,10 @@ Counted as paid: `paymentStatus = COMPLETED`. Old boundaries are in **UTC**; the
 
 | Mail | When | To |
 |---|---|---|
-| Order confirmation | order placed | account email or guest email |
+| Order confirmation | order placed | account email or guest email; a UPI order is told to pay the exact amount from its order page within 24 hours, with the order number in the note (ADR-0021) |
+| UPI payment to check | UPI order placed | staff alert address: the order number and the amount to look for in the Google Pay Business app |
 | Shipped, delivered | order status | same; shipping method and tracking number when known |
-| Cancelled | order cancelled | same |
+| Cancelled | order cancelled | same; a UPI order cancelled unpaid says the payment did not arrive and to reply if it was made |
 | Welcome coupon | newsletter sign-up | subscriber; the code is also shown on the page as today |
 | Staff account created | admin creates staff | the manager: a notice without the password |
 | Low stock | stock at or below `restockLevel` after a sale | staff alert address, at most once per variant per day |

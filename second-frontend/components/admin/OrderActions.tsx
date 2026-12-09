@@ -7,9 +7,11 @@ import { api, ApiError } from "@/lib/api";
 import type { OrderStatus } from "@/lib/api";
 import { icons } from "./icons";
 import { Modal } from "./Modal";
+import { formatMoney } from "@/lib/utils/money";
 
 // Backend transitions stay PENDING→PAID→SHIPPED→DELIVERED (order-service is strict);
 // the labels present the friendlier journey Placed → Dispatched → In transit → Delivered.
+// A UPI order's PENDING→PAID is "Payment received", and asks first: staff must have seen the money (ADR-0021).
 const NEXT: Partial<Record<OrderStatus, OrderStatus>> = {
   PENDING: "PAID",
   PAID: "SHIPPED",
@@ -26,6 +28,8 @@ export function OrderActions({
   orderNumber,
   status,
   paymentStatus,
+  paymentMethod,
+  total,
   shippingMethod,
   trackingNumber,
 }: {
@@ -33,6 +37,8 @@ export function OrderActions({
   orderNumber: string;
   status: OrderStatus;
   paymentStatus: string;
+  paymentMethod: string;
+  total: number;
   shippingMethod: string | null;
   trackingNumber: string | null;
 }) {
@@ -41,10 +47,12 @@ export function OrderActions({
   const [error, setError] = useState<string | null>(null);
   const [shipOpen, setShipOpen] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
   const [method, setMethod] = useState(shippingMethod ?? "");
   const [tracking, setTracking] = useState(trackingNumber ?? "");
 
   const next = NEXT[status];
+  const upiToConfirm = status === "PENDING" && paymentMethod === "UPI" && paymentStatus === "PENDING";
   const canCancel = status === "PENDING" || status === "PAID";
 
   const run = async (fn: () => Promise<unknown>, done?: () => void) => {
@@ -73,15 +81,21 @@ export function OrderActions({
         <Link className="btn btn-outline btn-sm" href="/admin/orders">
           {icons.chevL} All orders
         </Link>
-        {next && (
-          <button
-            className="btn btn-primary btn-sm"
-            type="button"
-            disabled={busy}
-            onClick={() => run(() => api.orders.updateStatus(orderId, { status: next }))}
-          >
-            {ADVANCE_LABEL[status]} {icons.arrowR}
+        {upiToConfirm ? (
+          <button className="btn btn-primary btn-sm" type="button" disabled={busy} onClick={() => setPayOpen(true)}>
+            Payment received {icons.arrowR}
           </button>
+        ) : (
+          next && (
+            <button
+              className="btn btn-primary btn-sm"
+              type="button"
+              disabled={busy}
+              onClick={() => run(() => api.orders.updateStatus(orderId, { status: next }))}
+            >
+              {ADVANCE_LABEL[status]} {icons.arrowR}
+            </button>
+          )
         )}
         <button
           className="btn btn-outline btn-sm"
@@ -158,6 +172,34 @@ export function OrderActions({
         </Modal>
       )}
 
+      {payOpen && (
+        <Modal
+          title="UPI payment received?"
+          onClose={() => setPayOpen(false)}
+          footer={
+            <>
+              <button className="btn btn-outline" type="button" onClick={() => setPayOpen(false)}>
+                Not yet
+              </button>
+              <button
+                className="btn btn-primary"
+                type="button"
+                disabled={busy}
+                onClick={() => run(() => api.orders.updateStatus(orderId, { status: "PAID" }), () => setPayOpen(false))}
+              >
+                Yes, mark it paid
+              </button>
+            </>
+          }
+        >
+          <p style={{ fontSize: 14.5, lineHeight: 1.55 }}>
+            Only if the Google Pay Business app shows a payment of exactly <b>{formatMoney(total)}</b> with{" "}
+            <b className="mono">{orderNumber}</b> in the note. The order then counts as paid and dispatched, and a Qikink order
+            goes out as prepaid. This can&apos;t be undone.
+          </p>
+        </Modal>
+      )}
+
       {cancelOpen && (
         <Modal
           title="Cancel this order?"
@@ -180,8 +222,12 @@ export function OrderActions({
         >
           <p style={{ fontSize: 14.5, lineHeight: 1.55 }}>
             {orderNumber} will be cancelled
-            {paymentStatus === "COMPLETED" ? " and the payment refunded" : ""}. Orders already
-            in transit can&apos;t be cancelled (the API returns 409).
+            {paymentStatus === "COMPLETED"
+              ? paymentMethod === "UPI"
+                ? " and marked refunded: send the money back yourself from the Google Pay Business app"
+                : " and the payment refunded"
+              : ""}
+            . Orders already in transit can&apos;t be cancelled (the API returns 409).
           </p>
         </Modal>
       )}

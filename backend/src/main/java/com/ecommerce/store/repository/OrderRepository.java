@@ -1,6 +1,9 @@
 package com.ecommerce.store.repository;
 
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,6 +19,11 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 	Optional<Order> findByOrderNumber(String orderNumber);
 
 	Page<Order> findByUserId(Long userId, Pageable pageable);
+
+	/** Unpaid orders whose hold has passed, the longest overdue first (ADR-0021). */
+	@Query("select o.id from Order o where o.status = com.ecommerce.store.model.enums.OrderStatus.PENDING"
+			+ " and o.holdExpiresAt < :now order by o.holdExpiresAt")
+	List<Long> findPastHold(Instant now, Limit limit);
 
 	/** For the rest of this transaction: wait at most 3 s for a lock, then give up (CHECKOUT-AND-ORDERS). */
 	@Query(nativeQuery = true, value = "select set_config('lock_timeout', '3s', true)")

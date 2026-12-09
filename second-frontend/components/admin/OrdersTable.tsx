@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import type { OrderStatus } from "@/lib/api";
@@ -17,9 +18,10 @@ function shortDate(iso: string): string {
 }
 
 // The order's next shipping step, as on the order page: one step at a time, the way the API allows
-// (ADR-0016, ninth amendment). Placed → dispatched → in transit → delivered.
+// (ADR-0016, ninth amendment). Placed → dispatched → in transit → delivered. A placed order is only moved from its
+// own page, where its payment method and total are in view: a UPI order must be checked against the money first
+// (ADR-0021), and this list does not know how an order is paid.
 const NEXT: Partial<Record<OrderStatus, { to: OrderStatus; label: string }>> = {
-  PENDING: { to: "PAID", label: "Mark dispatched" },
   PAID: { to: "SHIPPED", label: "Mark in transit" },
   SHIPPED: { to: "DELIVERED", label: "Mark delivered" },
 };
@@ -50,6 +52,11 @@ function ShippingStep({ order }: { order: OrderSummaryResponse }) {
     // the row opens the order; this cell keeps its own clicks and keys
     <div className="ship-step" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
       <StatusBadge value={order.shippingStatus} />
+      {order.status === "PENDING" && (
+        <Link className="btn btn-outline btn-sm" href={`/admin/orders/${encodeURIComponent(order.orderNumber)}`}>
+          Review
+        </Link>
+      )}
       {next && (
         <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={advance}>
           {busy ? "Saving…" : next.label}

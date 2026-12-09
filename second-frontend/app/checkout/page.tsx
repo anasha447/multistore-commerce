@@ -6,6 +6,7 @@ import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { CheckoutView } from "@/components/checkout/CheckoutView";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/lib/session/cookies";
 import { getCurrentUser, serverGet } from "@/lib/server/session";
+import { upiPayee } from "@/lib/server/upi";
 import type { CartResponse } from "@/lib/api";
 import "@/components/checkout/checkout.css";
 
@@ -43,7 +44,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
         <DesktopHeader />
       </div>
       <main>
-        <CheckoutView user={userInfo} initialCoupon={initialCoupon} guest={!user} />
+        <CheckoutView user={userInfo} initialCoupon={initialCoupon} guest={!user} upiReady={upiPayee() !== null} />
       </main>
     </div>
   );

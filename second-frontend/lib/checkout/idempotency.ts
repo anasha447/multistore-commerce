@@ -36,13 +36,13 @@ export interface FingerprintLine {
   quantity: number;
 }
 
-/** Stable identity for "this basket, with this coupon". Order-independent. */
-export function cartFingerprint(lines: FingerprintLine[], couponCode: string | null): string {
+/** Stable identity for "this basket, with this coupon and way to pay". Order-independent. */
+export function cartFingerprint(lines: FingerprintLine[], couponCode: string | null, paymentMethod = "COD"): string {
   const normalised = lines
     .map((line) => `${line.productVariantId}x${line.quantity}`)
     .sort()
     .join("|");
-  return `${normalised}#${couponCode ?? ""}`;
+  return `${normalised}#${couponCode ?? ""}#${paymentMethod}`;
 }
 
 function read(): Saved | null {
