@@ -34,8 +34,8 @@
   height: 34px;
   margin: 0 auto 18px;
   background-color: var(--text-primary);
-  -webkit-mask: url("/design/asset-eb90ed04.png") no-repeat center / contain;
-  mask: url("/design/asset-eb90ed04.png") no-repeat center / contain;
+  -webkit-mask: url("/logo/logo.webp") no-repeat center / contain;
+  mask: url("/logo/logo.webp") no-repeat center / contain;
 }
 .auth-card h1 {
   font-family: var(--font-display);
@@ -145,7 +145,7 @@
   }
   .cart-layout .cart-aside {
     position: sticky;
-    top: 88px;
+    top: 100px;
   }
   .cart-title-bar {
     padding-inline: 0;
@@ -300,8 +300,8 @@ aside.cart-drawer.is-open {
   height: 74px;
   margin-bottom: 18px;
   background-color: var(--accent);
-  -webkit-mask: url("/design/asset-eb90ed04.png") no-repeat center / contain;
-  mask: url("/design/asset-eb90ed04.png") no-repeat center / contain;
+  -webkit-mask: url("/logo/logo.webp") no-repeat center / contain;
+  mask: url("/logo/logo.webp") no-repeat center / contain;
 }
 .confirm h2 {
   font-family: var(--font-display);
@@ -354,7 +354,7 @@ aside.cart-drawer.is-open {
   }
   .co-aside {
     position: sticky;
-    top: 88px;
+    top: 100px;
   }
   .place-bar {
     position: static;

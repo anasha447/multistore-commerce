@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { TopBar } from "@/components/layout/TopBar";
 import { Footer } from "@/components/layout/Footer";
-import { TabBar } from "@/components/layout/TabBar";
 import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { DesktopFooter } from "@/components/layout/DesktopFooter";
 import { AboutRoute, type AboutStop } from "@/components/about/AboutRoute";
@@ -119,7 +118,6 @@ export default async function AboutPage() {
           <TopBar />
           <About categories={categories} />
           <Footer />
-          <TabBar />
         </div>
       </div>
       <div className="dk hidden lg:block ab-page">
