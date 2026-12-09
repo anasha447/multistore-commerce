@@ -17,7 +17,8 @@
 .account-head .email { font-size: 13px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account-head .edit { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--cool); min-height: 44px; display: inline-flex; align-items: center; }
 .group-label { padding: 20px 16px 8px; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--text-secondary); }
-.logout-wrap { padding: 24px 16px 4px; }
+/* room before the footer, so Log out never sits on it */
+.logout-wrap { padding: 24px 16px 56px; }
 .app-version { text-align: center; font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); letter-spacing: .06em; padding: 12px 0 4px; }
 
 /* ==== My Orders (Mobile).html ==== */
