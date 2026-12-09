@@ -1,6 +1,6 @@
 # API contract
 
-91 endpoints, frozen for v1. Extracted from the old backend's source and checked against what both storefronts call.
+92 endpoints, frozen for v1 (the 92nd, guest cancel, was added in December 2026). Extracted from the old backend's source and checked against what both storefronts call.
 Exact fields and validation are in `CONTRACT-DTOS.md`.
 
 ## 1. Conventions every endpoint follows
@@ -147,7 +147,7 @@ An account whose password must be changed gets a token without roles: it can rea
 | DELETE | `/api/cart/items/{itemId}` | self | `void` | 204 |  |  |
 | DELETE | `/api/cart` | self | `void` | 204 |  |  |
 
-### orders (12)
+### orders (13)
 
 | Method | Path | Access | Returns | Status | Read from | Limit |
 |---|---|---|---|---|---|---|
@@ -155,6 +155,7 @@ An account whose password must be changed gets a token without roles: it can rea
 | POST | `/api/orders/guest` | public | `OrderResponse` | 201 |  | checkout |
 | GET | `/api/orders/payment-methods` | public | `Map<String, List<PaymentMethod>>` | 200 | memory |  |
 | GET | `/api/orders/track` | public | `OrderResponse` | 200 | live | track |
+| POST | `/api/orders/track/cancel` | public | `OrderResponse` | 200 |  | track |
 | GET | `/api/orders` | self | `Page<OrderSummaryResponse>` | 200 | live |  |
 | GET | `/api/orders/{id}` | owner or staff | `OrderResponse` | 200 | live |  |
 | GET | `/api/orders/by-number/{orderNumber}` | owner or staff | `OrderResponse` | 200 | live |  |
@@ -221,7 +222,7 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 - In `POST /api/cart/price`, `cartId` and `userId` are null and a line's `id` is its variant id.
 - `shippingAddress` in `OrderResponse` is a **string containing JSON**. The storefront parses it.
 - `GET /api/orders/payment-methods` answers `{ "methods": ["COD"] }` in production, and `{ "methods": ["COD", "UPI"] }` in the adventure store when UPI is on (ADR-0021).
-- Tracking needs `number` and `email` and finds guest orders only.
+- Tracking needs `number` and `email`: a guest order's own email, or the email of the account an order belongs to.
 - `shippingMethod` is free text, at most 64 characters.
 
 **Analytics**

@@ -55,6 +55,10 @@ export const ordersApi = {
 
   cancel: (id: number) => http.post<OrderResponse>(`/api/orders/${id}/cancel`),
 
+  /** A guest cancels with the same proof as tracking: the order number and the email it was placed with. */
+  cancelTracked: (number: string, email: string) =>
+    http.post<OrderResponse>('/api/orders/track/cancel', { number, email }, { auth: false }),
+
   history: (id: number) =>
     http.get<OrderStatusHistoryResponse[]>(`/api/orders/${id}/history`),
 

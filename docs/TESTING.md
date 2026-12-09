@@ -21,7 +21,7 @@ No H2, no mocked repositories. Mail, R2 and later Razorpay use fakes at their se
 Nothing is recorded from the old system (ADR-0017). The documents and the storefront's own types are the reference.
 
 1. The tests read `API-CONTRACT.md` and `CONTRACT-DTOS.md` directly, so there is one copy of the contract. The two documents
-   must list the same 91 endpoints and define every type they use.
+   must list the same 92 endpoints and define every type they use.
 2. Every path the storefront calls and every field its types declare must be in the documents.
 3. Each endpoint gets HTTP tests for a success and every documented failure, checking status, every field name, JSON type,
    null or missing, enum text, error `message` and `code`, and page shape.

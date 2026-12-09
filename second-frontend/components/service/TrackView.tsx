@@ -3,29 +3,38 @@
 // Track an order without an account: the order number and the email it was placed with. The answer shows where the
 // order is, its lines and its total, the same way the order page shows them (no address: that stays in the account).
 // A UPI order not yet paid shows how to pay it (ADR-0021). The page (app/track) passes the store's UPI payee in.
+// Until it ships, the same number and email let the guest cancel it; the page then says what happens to the money.
 import { Suspense, useId, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Shell } from "@/components/layout/Shell";
 import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { DesktopFooter } from "@/components/layout/DesktopFooter";
-import { OrderLines, OrderTotals, ServiceHead, StatusBadge, StatusSteps, formatOrderDate } from "@/components/service/OrderParts";
+import { CancelledNotice, OrderLines, OrderTotals, ServiceHead, StatusBadge, StatusSteps, formatOrderDate } from "@/components/service/OrderParts";
 import { api, ApiError } from "@/lib/api";
 import type { OrderResponse } from "@/lib/api";
 import { UpiPay } from "@/components/payment/UpiPay";
 import type { UpiPayee } from "@/lib/upi";
 import { awaitsUpi } from "@/lib/utils/payment";
+import { CancelOrderButton } from "@/components/orders/CancelOrderButton";
 import "@/components/service/service.css";
 
-function Result({ order, upi }: { order: OrderResponse; upi: UpiPayee | null }) {
+type Found = { order: OrderResponse; email: string };
+
+function Result({ found, upi, onCancelled }: { found: Found; upi: UpiPayee | null; onCancelled: (order: OrderResponse) => void }) {
+  const { order, email } = found;
+  const cancellable = order.status === "PENDING" || order.status === "PAID";
   return (
     <>
+      <div style={{ marginTop: 24 }} aria-live="polite">
+        <CancelledNotice order={order} />
+      </div>
       {awaitsUpi(order) && upi && (
         <div className="sv-pay" style={{ marginTop: 24 }}>
           <UpiPay payee={upi} total={order.total} orderNumber={order.orderNumber} />
         </div>
       )}
-      <div className="sv-grid" style={{ marginTop: 24 }} aria-live="polite">
+      <div className="sv-grid" style={{ marginTop: 24 }}>
         <div>
           <section className="sv-card" aria-label="Where it is">
             <div className="sv-order-top" style={{ marginTop: 0, marginBottom: 20 }}>
@@ -55,6 +64,11 @@ function Result({ order, upi }: { order: OrderResponse; upi: UpiPayee | null }) 
             <h2 className="sv-h2">Total</h2>
             <OrderTotals order={order} />
           </section>
+          {cancellable && (
+            <div className="sv-actions">
+              <CancelOrderButton orderNumber={order.orderNumber} email={email} onCancelled={onCancelled} />
+            </div>
+          )}
           <p className="sv-help">
             Something not right? <Link href="/contact">Message us</Link> with this order number.
           </p>
@@ -69,18 +83,18 @@ function Track({ upi }: { upi: UpiPayee | null }) {
   const params = useSearchParams();
   const [number, setNumber] = useState(params.get("number") ?? "");
   const [email, setEmail] = useState("");
-  const [order, setOrder] = useState<OrderResponse | null>(null);
+  const [found, setFound] = useState<Found | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    setOrder(null);
+    setFound(null);
     if (!number.trim() || !email.trim()) return setError("Enter both your order number and the email you ordered with.");
     setLoading(true);
     try {
-      setOrder(await api.orders.track(number.trim(), email.trim()));
+      setFound({ order: await api.orders.track(number.trim(), email.trim()), email: email.trim() });
     } catch (err) {
       setError(
         err instanceof ApiError && err.status === 404
@@ -129,7 +143,7 @@ function Track({ upi }: { upi: UpiPayee | null }) {
         </form>
       </section>
 
-      {order && <Result order={order} upi={upi} />}
+      {found && <Result found={found} upi={upi} onCancelled={(order) => setFound({ ...found, order })} />}
 
       <p className="sv-help">
         Have an account? <Link href="/orders">See all your orders</Link>.

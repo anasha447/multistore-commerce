@@ -25,7 +25,7 @@ class ContractDocumentTests {
 
 	@Test
 	void everyEndpointIsListedOnce() {
-		assertThat(contract.endpoints()).hasSize(91).extracting(Contract.Endpoint::key).doesNotHaveDuplicates();
+		assertThat(contract.endpoints()).hasSize(92).extracting(Contract.Endpoint::key).doesNotHaveDuplicates();
 	}
 
 	@Test
@@ -34,7 +34,7 @@ class ContractDocumentTests {
 			.stream()
 			.collect(Collectors.groupingBy(Contract.Endpoint::module, Collectors.counting()));
 		assertThat(perModule).isEqualTo(Map.of("identity", 15L, "catalog", 23L, "media", 1L, "promotions", 11L,
-				"engagement", 13L, "cart", 6L, "orders", 12L, "analytics", 10L));
+				"engagement", 13L, "cart", 6L, "orders", 13L, "analytics", 10L));
 	}
 
 	@Test

@@ -116,7 +116,7 @@ class SecurityConfig {
 			.permitAll();
 		requests
 			.requestMatchers(POST, "/api/auth/*", "/api/coupons/validate", "/api/contact", "/api/subscribers",
-					"/api/cart/price", "/api/orders/guest")
+					"/api/cart/price", "/api/orders/guest", "/api/orders/track/cancel")
 			.permitAll();
 
 		// signed in

@@ -219,3 +219,19 @@ The owner asked for a calmer, tighter home page.
 - `components/home/WhyDrinkMate.tsx`, `components/home/BlendCards.tsx`, `components/home/EnergyComparison.tsx`: "Why Drink
   Mate?" pins only its panel, centred under the header, instead of a full-window box, for the same length of scrolling.
   The gaps from "Our Blends" to it and from it to "Better Than Tea" fall from about 375 and 200 pixels to about 130.
+
+## Eighteenth amendment, 7 December 2026
+
+The owner asked that a guest can cancel an order from the tracking page, as an account holder can from theirs, and that
+the page then says what happens to the money. The backend gained `POST /api/orders/track/cancel` (contract: 92 endpoints),
+which takes the same proof as tracking, the order number and the email it was placed with.
+
+- `lib/api/endpoints/orders.ts`: `cancelTracked(number, email)` calls it, without a token.
+- `components/orders/TrackView.tsx`: a found order that has not shipped has a "Cancel order" button, after a confirm. Once
+  cancelled, the page shows `CancelledNotice`.
+- `components/orders/CancelledNotice.tsx`: "Your order has been cancelled."; if it was paid online, also that the money is
+  refunded to the way it was paid within 5–7 business days. Cash on delivery gets the first sentence only.
+- `app/orders/[orderNumber]/page.tsx`, `components/orders/CancelOrderButton.tsx`: the signed-in shopper's order page had no
+  way to cancel; it now has the same button until the order ships, and the same notice after.
+- Tracking (and so the guest cancel) also finds an order placed from an account, with that account's email: the owner
+  tracked their own account orders and got "No order found".

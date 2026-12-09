@@ -546,6 +546,13 @@ longer password, and refresh tokens have 43 characters, so nothing the storefron
 | `status` | `OrderStatus` | NotNull |
 | `note` | `String` |  |
 
+### TrackCancelRequest
+
+| Field | Type | Rules |
+|---|---|---|
+| `number` | `String` | NotBlank, Size(max = 40) |
+| `email` | `String` | NotBlank, Email, Size(max = 255) |
+
 ### UpdateShippingRequest
 
 | Field | Type | Rules |
@@ -812,6 +819,7 @@ Null fields are omitted (`JsonInclude.NON_NULL`).
 | POST | `/api/orders/guest` | body `GuestCheckoutRequest`; header `Idempotency-Key` | `OrderResponse` | 201 |
 | GET | `/api/orders/payment-methods` |  | `Map<String, List<PaymentMethod>>` | 200 |
 | GET | `/api/orders/track` | query `number` String; query `email` String | `OrderResponse` | 200 |
+| POST | `/api/orders/track/cancel` | body `TrackCancelRequest` | `OrderResponse` | 200 |
 | GET | `/api/orders` | `page,size,sort` | `Page<OrderSummaryResponse>` | 200 |
 | GET | `/api/orders/{id}` | path `id` | `OrderResponse` | 200 |
 | GET | `/api/orders/by-number/{orderNumber}` | path `orderNumber` | `OrderResponse` | 200 |
@@ -837,4 +845,4 @@ Null fields are omitted (`JsonInclude.NON_NULL`).
 | PUT | `/api/users/me` | body `UpdateProfileRequest` | `UserResponse` | 200 |
 | PUT | `/api/users/me/password` | body `ChangePasswordRequest` | `void` | 204 |
 
-Total: 91 endpoints.
+Total: 92 endpoints.

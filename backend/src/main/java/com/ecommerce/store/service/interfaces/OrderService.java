@@ -50,6 +50,9 @@ public interface OrderService {
 	/** A guest order by its number and the email it was placed with; 404 otherwise, and for account orders. */
 	OrderResponse track(String orderNumber, String email);
 
+	/** Cancels a guest order found as {@link #track} finds it, with the same rules as an account's cancel. */
+	OrderResponse cancelTracked(String orderNumber, String email);
+
 	/** Unpaid orders whose hold has passed (ADR-0021), at most max, the longest overdue first. */
 	List<Long> pastHold(int max);
 

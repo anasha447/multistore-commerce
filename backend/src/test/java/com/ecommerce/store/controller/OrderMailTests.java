@@ -101,7 +101,7 @@ class OrderMailTests {
 
 		Mail cancelled = mails.await(buyer.email(), 2).get(1);
 		assertThat(cancelled.subject()).endsWith("has been cancelled");
-		assertThat(cancelled.text()).contains("The ₹800 you paid will be refunded.");
+		assertThat(cancelled.text()).contains("You paid ₹800.00 online. We will refund it to the way you paid within 5–7 business days.");
 	}
 
 	@Test

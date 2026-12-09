@@ -5,6 +5,7 @@ import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { DesktopFooter } from "@/components/layout/DesktopFooter";
 import { CancelOrderButton } from "@/components/orders/CancelOrderButton";
 import {
+  CancelledNotice,
   OrderLines,
   OrderTotals,
   ServiceHead,
@@ -51,6 +52,8 @@ function Order({ order, upi }: { order: OrderResponse; upi: UpiPayee | null }) {
           <span className="sv-order-no">Placed {formatOrderDate(order.createdAt, true)}</span>
         </div>
       </ServiceHead>
+
+      <CancelledNotice order={order} />
 
       {awaitsUpi(order) && upi && (
         <div className="sv-pay">

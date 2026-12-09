@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import com.ecommerce.store.dto.request.CheckoutRequest;
 import com.ecommerce.store.dto.request.GuestCheckoutRequest;
+import com.ecommerce.store.dto.request.TrackCancelRequest;
 import com.ecommerce.store.dto.request.UpdateOrderStatusRequest;
 import com.ecommerce.store.dto.request.UpdateShippingRequest;
 import com.ecommerce.store.dto.response.OrderResponse;
@@ -102,6 +103,13 @@ class OrderController {
 	@RateLimited(RateLimitRule.TRACK)
 	OrderResponse track(@RequestParam String number, @RequestParam String email) {
 		return orderService.track(number, email);
+	}
+
+	/** Guests only: the same number and email as tracking, before the order ships. */
+	@PostMapping("/track/cancel")
+	@RateLimited(RateLimitRule.TRACK)
+	OrderResponse cancelTracked(@Valid @RequestBody TrackCancelRequest request) {
+		return orderService.cancelTracked(request.number(), request.email());
 	}
 
 }

@@ -36,7 +36,7 @@ class EndpointMappingTests {
 				.forEach(path -> info.getMethodsCondition()
 					.getMethods()
 					.forEach(method -> served.add(method + " " + Contract.shapeOf(path)))));
-		assertThat(known).as("the contract").hasSize(91);
+		assertThat(known).as("the contract").hasSize(92);
 		assertThat(served).as("every endpoint is built, and nothing else").isEqualTo(new TreeSet<>(known));
 	}
 
