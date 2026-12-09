@@ -1,0 +1,188 @@
+/* Checkout and the order-confirmed page. One layout for every screen: a single column up to 640px wide on a phone
+   or tablet, with the place-order bar fixed at the bottom; from 1024px the form and a sticky summary side by side.
+   Only the existing tokens (adventure.css); no colour of its own. */
+
+.cko-page { min-height: 100vh; background: var(--bg-page); }
+
+.cko { max-width: 640px; margin: 0 auto; padding: 0 16px 150px; }
+.cko-head { display: flex; align-items: baseline; gap: 10px; padding: 22px 0 14px; }
+.cko-head h1 { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: 26px; letter-spacing: .02em; }
+.cko-meta, .cko-step { font-family: var(--font-mono); font-size: 12px; letter-spacing: .05em; color: var(--text-secondary); }
+
+.cko-main { display: flex; flex-direction: column; gap: 12px; }
+.cko-section {
+  padding: 18px 16px;
+  background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.cko-section h2 {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  margin-bottom: 14px;
+  font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: 17px; letter-spacing: .03em;
+}
+
+.cko-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
+.cko-wide { grid-column: 1 / -1; }
+.cko-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cko-field label { font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); }
+.cko .text-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.cko .text-input[aria-invalid="true"] { border-color: var(--danger); }
+.cko .text-input[readonly] { color: var(--text-secondary); background: var(--bg-raised); }
+.cko-field-err { font-size: 13px; color: var(--danger); }
+.cko-hint { font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+.cko-section > .cko-hint { margin: -6px 0 12px; }
+.cko-hint a, .cko-note a, .cko-problem a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+.cko-select { position: relative; }
+.cko-select select { appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer; }
+.cko-select::after {
+  content: ""; position: absolute; right: 16px; top: 50%;
+  width: 8px; height: 8px; margin-top: -6px;
+  border-right: 2px solid var(--text-secondary); border-bottom: 2px solid var(--text-secondary);
+  transform: rotate(45deg); pointer-events: none;
+}
+
+.cko-pay .opt-card { cursor: default; }
+
+/* notices above the form: an earlier attempt, a basket that changed */
+.cko-note {
+  margin-bottom: 12px; padding: 14px 16px;
+  background: var(--bg-surface); border: 1px solid var(--warning); border-left-width: 4px; border-radius: var(--radius);
+  font-size: 14px; line-height: 1.5;
+}
+.cko-note ul { margin: 6px 0 0 18px; color: var(--text-secondary); }
+.cko-note b, .cko-note strong { color: var(--text-primary); }
+.cko-note-btn { margin-top: 12px; min-height: 42px; font-size: 15px; }
+.cko-link {
+  margin-top: 8px; padding: 4px 0;
+  font-size: 14px; font-weight: 600; color: var(--accent);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.cko-link:disabled { opacity: .5; cursor: default; }
+
+/* the summary */
+.cko-aside { margin-top: 12px; }
+.cko-summary { margin: 0; }
+.cko-items { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.cko-item { display: flex; align-items: center; gap: 12px; }
+.cko-thumb { position: relative; flex: 0 0 48px; }
+.cko-thumb img { width: 48px; height: 56px; object-fit: cover; border-radius: var(--radius); background: var(--bg-raised); }
+.cko-qty {
+  position: absolute; top: -6px; right: -6px;
+  min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px;
+  display: grid; place-items: center;
+  background: var(--accent); color: var(--on-accent);
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+}
+.cko-item-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.cko-item-name small { display: block; margin-top: 2px; font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); }
+.cko-item-price { font-family: var(--font-action); font-size: 16px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.cko-coupon { padding: 12px 0; border-top: 1px solid var(--border); margin-bottom: 4px; }
+.cko-coupon .coupon-row { margin: 0; }
+.cko-coupon-on { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
+.cko-coupon-on .cko-link { margin: 0; }
+.cko-coupon-on b { font-family: var(--font-mono); letter-spacing: .06em; }
+.cko-summary > .cko-hint { margin-top: 10px; }
+
+.cko-problem {
+  margin-top: 12px; padding: 12px 14px;
+  border: 1px solid var(--danger); border-radius: var(--radius); background: var(--bg-surface);
+  font-size: 14px; line-height: 1.5; color: var(--text-primary);
+}
+.cko-problem a { display: inline-block; margin-top: 6px; font-weight: 600; }
+
+/* place order: a bar fixed at the bottom on a phone or tablet */
+.cko-place {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+  display: flex; align-items: center; gap: 12px;
+  max-width: 640px; margin: 0 auto;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg-surface); border-top: 1px solid var(--border);
+}
+.cko-total-chip { display: flex; flex-direction: column; min-width: 96px; }
+.cko-total-chip small { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); }
+.cko-total-chip span { font-family: var(--font-action); font-size: 22px; font-weight: 700; letter-spacing: .03em; line-height: 1.1; color: var(--accent); }
+.cko-place .btn-primary { flex: 1; }
+.cko-place .btn-primary:disabled { opacity: .55; cursor: not-allowed; }
+.cko-terms { margin-top: 10px; text-align: center; }
+
+.cko-wait { max-width: 640px; margin: 0 auto; padding: 72px 16px; text-align: center; color: var(--text-secondary); }
+
+@media (max-width: 359px) {
+  .cko-fields { grid-template-columns: 1fr; }
+  .cko-total-chip { min-width: 0; }
+}
+
+@media (min-width: 1024px) {
+  .cko { max-width: 1200px; padding: 12px clamp(20px, 5vw, 64px) 72px; }
+  .cko-head { padding-top: 28px; }
+  .cko-head h1 { font-size: 34px; }
+  .cko-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 40px; align-items: start; }
+  .cko-section { padding: 24px; }
+  .cko-aside { position: sticky; top: 96px; margin-top: 0; }
+  .cko-place { position: static; max-width: none; margin-top: 12px; padding: 0; background: none; border-top: 0; }
+  .cko-total-chip { display: none; }
+}
+
+/* ============ order confirmed ============ */
+.cko-done {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  max-width: 560px; margin: 0 auto; padding: 64px 20px 96px;
+}
+.cko-done-mark {
+  width: 120px; height: 74px; margin-bottom: 18px;
+  background-color: var(--accent);
+  -webkit-mask: url("/logo/logo.webp") no-repeat center / contain;
+          mask: url("/logo/logo.webp") no-repeat center / contain;
+}
+.cko-done-kicker { font-family: var(--font-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.cko-done h1 {
+  margin-top: 8px;
+  font-family: var(--font-display); font-weight: 400; text-transform: uppercase;
+  font-size: clamp(36px, 7vw, 56px); line-height: 1; letter-spacing: .02em;
+}
+.cko-done h1 em { font-style: normal; color: var(--accent); }
+.cko-done-no { margin-top: 12px; font-family: var(--font-mono); font-size: 14px; letter-spacing: .05em; color: var(--text-secondary); }
+.cko-done-no b { color: var(--text-primary); }
+.cko-done > p:not(.cko-done-no) { margin-top: 16px; max-width: 46ch; font-size: 15px; line-height: 1.6; color: var(--text-secondary); }
+.cko-done strong { color: var(--text-primary); overflow-wrap: anywhere; }
+.cko-done-sum {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  margin-top: 22px; width: 100%;
+}
+.cko-done-sum div {
+  flex: 1 1 140px; padding: 12px 14px;
+  background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.cko-done-sum dt { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); }
+.cko-done-sum dd { margin-top: 2px; font-family: var(--font-action); font-size: 20px; font-weight: 700; letter-spacing: .03em; }
+.cko-done-sum dd.is-total { color: var(--accent); }
+.cko-done-next {
+  list-style: none; counter-reset: step;
+  display: flex; flex-direction: column; gap: 10px;
+  width: 100%; margin-top: 24px; text-align: left;
+}
+.cko-done-next li {
+  counter-increment: step;
+  display: flex; gap: 12px; align-items: baseline;
+  padding: 12px 14px; border-left: 2px solid var(--accent);
+  background: var(--bg-surface); border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 14.5px; color: var(--text-secondary);
+}
+.cko-done-next li::before { content: "0" counter(step); font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+.cko-done-next b { color: var(--text-primary); }
+.cko-done-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 28px; }
+.cko-done .cko-done-actions .btn, .cko-wait .cko-done-actions .btn { min-width: 170px; }
+.cko-wait .cko-done-actions { margin-top: 18px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cko-done-mark { animation: cko-pop .45s ease-out both; }
+  .cko-done-kicker, .cko-done h1, .cko-done-no, .cko-done-sum, .cko-done > p, .cko-done-next, .cko-done-actions {
+    animation: cko-rise .5s ease-out both;
+  }
+  .cko-done h1 { animation-delay: .08s; }
+  .cko-done-no, .cko-done-sum { animation-delay: .16s; }
+  .cko-done > p, .cko-done-next { animation-delay: .24s; }
+  .cko-done-actions { animation-delay: .32s; }
+  @keyframes cko-pop { from { transform: scale(.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes cko-rise { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+}

@@ -8,7 +8,7 @@ import "./NewsletterPopup.css";
 const DISMISS_KEY = "ad_newsletter_dismissed";
 const SHOW_DELAY_MS = 7000;
 // Routes where the popup must never appear (admin console, auth, checkout funnel).
-const HIDDEN_PREFIXES = ["/admin", "/login", "/checkout"];
+const HIDDEN_PREFIXES = ["/admin", "/login", "/checkout", "/order-confirmed"];
 
 /** Guest-only newsletter bubble: trades an email for a 15% welcome coupon. Appears once
  *  (localStorage-suppressed) after a short delay, and never inside the admin console or checkout. */

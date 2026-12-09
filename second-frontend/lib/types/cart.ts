@@ -8,7 +8,8 @@ export interface CartItem {
   sku: string;
   unitPrice: number;
   quantity: number;
-  lineTotal: number;
+  /** null when the line could not be priced (available is false). */
+  lineTotal: number | null;
   /** false when the catalog couldn't price this line (render greyed-out, keep the rest). */
   available: boolean;
   stockQuantity: number;

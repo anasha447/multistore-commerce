@@ -84,6 +84,11 @@ export interface CheckoutKey {
   unlock: () => void;
   /** Call after the order is placed, so the next checkout starts clean. */
   clear: () => void;
+  /**
+   * True when this visit restored a key that was already sent and never answered: the shopper left (or lost the
+   * connection) while an order was being placed. That order may exist, so the page says so before they try again.
+   */
+  unfinished: boolean;
 }
 
 /** Mints (or restores) the key once, on page load, and keeps it for the whole visit. */
@@ -126,5 +131,5 @@ export function useCheckoutKey(): CheckoutKey {
     current.current = { key: crypto.randomUUID(), fingerprint: null, locked: false };
   }, []);
 
-  return { keyFor, lock, unlock, clear };
+  return { keyFor, lock, unlock, clear, unfinished: initial.locked };
 }
