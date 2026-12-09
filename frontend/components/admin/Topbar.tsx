@@ -11,6 +11,7 @@ function pageMeta(path: string): { h1: string; crumb: string } {
   if (path.startsWith("/admin/promos")) return { h1: "Promotions", crumb: "Sell" };
   if (path.startsWith("/admin/staff")) return { h1: "Staff", crumb: "People · Admin only" };
   if (path.startsWith("/admin/customers")) return { h1: "Customers", crumb: "People · Admin only" };
+  if (path.startsWith("/admin/contacts")) return { h1: "Contacts", crumb: "Operate" };
   if (path.startsWith("/admin/account")) return { h1: "Account", crumb: "Your profile" };
   return { h1: "Dashboard", crumb: "Overview" };
 }
