@@ -193,3 +193,13 @@ The owner had both storefronts audited and asked for the findings to be fixed. I
   be placed until that check has answered, so the discount shown is the one the order gets.
 - `app/api/bff/[...path]/route.ts`: when the backend cannot be reached, the browser gets a JSON 503 ("briefly unavailable")
   instead of an unhandled error.
+
+## Sixteenth amendment, 7 December 2026
+
+The owner found the order-confirmed page bare: a slim footer under a short message. They asked for the full footer and the
+order's details on it.
+
+- `app/order-confirmed/page.tsx`: the full footer, as on the cart.
+- `components/checkout/CheckoutView.tsx`, `components/checkout/OrderConfirmed.tsx`: the checkout leaves the customer's name,
+  email and phone, the shipping address, the lines and the money in this tab's storage, and the confirmation shows them in
+  cards (customer, shipping to, the order). Opened without them, it still shows only the order number.

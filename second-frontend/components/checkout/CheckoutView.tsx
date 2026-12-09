@@ -47,6 +47,12 @@ export interface PlacedSnapshot {
   orderNumber: string;
   guest: boolean;
   email: string | null;
+  /** Who it goes to and where, as sent with the order. */
+  name: string;
+  phone: string;
+  address: { line1: string; line2: string | null; city: string; state: string; postalCode: string; country: string };
+  lines: { name: string; sku: string; quantity: number; lineTotal: number }[];
+  subtotal: number;
   total: number;
   discount: number;
   items: number;
@@ -338,7 +344,19 @@ export function CheckoutView({
       const snapshot: PlacedSnapshot = {
         orderNumber: order.orderNumber,
         guest,
-        email: guest ? form.email.trim() : null,
+        email: order.customerEmail ?? (guest ? form.email.trim() : null),
+        name: order.customerName ?? shippingAddress.recipientName,
+        phone: shippingAddress.phone,
+        address: {
+          line1: shippingAddress.line1,
+          line2: shippingAddress.line2,
+          city: shippingAddress.city,
+          state: shippingAddress.state,
+          postalCode: shippingAddress.postalCode,
+          country: shippingAddress.country,
+        },
+        lines: order.items.map((i) => ({ name: i.productName, sku: i.sku, quantity: i.quantity, lineTotal: i.lineTotal })),
+        subtotal: order.subtotal,
         total: order.total,
         discount: order.discountAmount ?? 0,
         items: count,

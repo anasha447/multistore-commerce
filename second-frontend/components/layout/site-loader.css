@@ -44,7 +44,7 @@ html:has(#site-loader:not(.is-done)) { overflow: hidden; }
 .adl-flight { position: relative; }
 .adl-craft {
   position: relative;
-  width: clamp(132px, 34vw, 176px);
+  width: clamp(152px, 39vw, 202px);
   aspect-ratio: 1;
   animation: adl-bob 1.2s ease-in-out infinite;
 }

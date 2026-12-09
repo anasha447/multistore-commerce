@@ -285,8 +285,8 @@
 /* ---------- the sign-off ---------- */
 .ab-signoff { display: grid; justify-items: center; gap: 18px; padding: clamp(32px, 6vw, 72px) 0 clamp(48px, 8vw, 104px); text-align: center; }
 .ab-wing {
-  width: 64px;
-  height: 40px;
+  width: 74px;
+  height: 46px;
   background: var(--ab-ink);
   -webkit-mask: url("/logo/logo.webp") no-repeat center / contain;
           mask: url("/logo/logo.webp") no-repeat center / contain;

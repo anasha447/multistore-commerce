@@ -92,7 +92,7 @@
 .sb-brand-name { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
 /* the winged helmet, filled with the light ink as a mask (brand guidelines §5: never an inverted bitmap) */
 .sb-logo {
-  display: block; flex: 0 0 auto; width: 30px; height: 30px;
+  display: block; flex: 0 0 auto; width: 35px; height: 35px;
   background-color: var(--fog);
   -webkit-mask: url("/logo/logo.webp") no-repeat center / contain;
           mask: url("/logo/logo.webp") no-repeat center / contain;
@@ -553,7 +553,7 @@ select.text-input { appearance: none; background-image: url("data:image/svg+xml;
 }
 .auth-card.wide { max-width: 480px; }
 .auth-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
-.auth-brand .sb-logo { background-color: var(--text-primary); width: 44px; height: 28px; flex: 0 0 44px; }
+.auth-brand .sb-logo { background-color: var(--text-primary); width: 51px; height: 32px; flex: 0 0 51px; }
 .auth-brand .nm { font-family: var(--font-display); text-transform: uppercase; font-size: 16px; letter-spacing: .04em; }
 .auth-brand .nm small { display: block; font-family: var(--font-mono); font-size: 9px; letter-spacing: .18em; color: var(--accent); }
 .auth-card h1 { font-family: var(--font-display); text-transform: uppercase; font-weight: 400; font-size: 28px; letter-spacing: .02em; line-height: 1.1; }

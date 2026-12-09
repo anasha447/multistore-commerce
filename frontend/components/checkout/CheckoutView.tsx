@@ -347,7 +347,18 @@ export function CheckoutView({
       try {
         sessionStorage.setItem(
           PLACED_KEY,
-          JSON.stringify({ orderNumber: order.orderNumber, guest, email: guest ? form.email.trim() : null, total: order.total }),
+          JSON.stringify({
+            orderNumber: order.orderNumber,
+            guest,
+            email: order.customerEmail ?? (guest ? form.email.trim() : null),
+            name: order.customerName ?? shippingAddress.recipientName,
+            phone: shippingAddress.phone,
+            address: shippingAddress,
+            lines: order.items.map((i) => ({ name: i.productName, sku: i.sku, quantity: i.quantity, lineTotal: i.lineTotal })),
+            subtotal: order.subtotal,
+            discount: order.discountAmount ?? 0,
+            total: order.total,
+          }),
         );
         sessionStorage.removeItem(FORM_KEY);
       } catch {
