@@ -6,10 +6,11 @@ import { DesktopFooter } from "@/components/layout/DesktopFooter";
 import { CancelOrderButton } from "@/components/orders/CancelOrderButton";
 import { getAccessToken, serverGet } from "@/lib/server/session";
 import type { OrderResponse, OrderStatus } from "@/lib/api";
+import { formatMoney } from "@/lib/utils/money";
 
 export const dynamic = "force-dynamic";
 
-const fmt = (n: number) => `$${n.toFixed(2)}`;
+const fmt = formatMoney;
 
 const BADGE: Record<OrderStatus, { cls: string; label: string }> = {
   PENDING: { cls: "st-paid", label: "Pending" },

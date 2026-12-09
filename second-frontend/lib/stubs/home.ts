@@ -2,8 +2,7 @@
 // the catalog (lib/server/catalog.ts).
 
 export const perks = [
-  "Free shipping over $99",
+  "Free shipping",
   "30-day returns",
-  "DOT & ECE certified",
   "Every piece has a story",
 ];

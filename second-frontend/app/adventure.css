@@ -442,7 +442,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .story a { position: relative; font-weight: 600; font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; }
 
 /* ============ ASSURANCE STRIP ============ */
-.assure { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 16px; background: var(--bg-surface); border-bottom: 1px solid var(--border); }
+.assure { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 16px; background: var(--bg-surface); border-bottom: 1px solid var(--border); }
 .assure div { text-align: center; font-size: 12.5px; line-height: 1.4; color: var(--text-secondary); }
 .assure strong { display: block; color: var(--text-primary); font-weight: 600; font-size: 13px; }
 

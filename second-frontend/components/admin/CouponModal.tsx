@@ -108,7 +108,7 @@ export function CouponModal({
             <option value="FIXED_AMOUNT">Fixed amount</option>
           </select>
         </Field>
-        <Field label={form.discountType === "PERCENTAGE" ? "Value (%)" : "Value (USD)"} error={errors.discountValue}>
+        <Field label={form.discountType === "PERCENTAGE" ? "Value (%)" : "Value (₹)"} error={errors.discountValue}>
           <input className="text-input" type="number" step="0.01" min="0" value={form.discountValue} onChange={set("discountValue")} />
         </Field>
       </div>

@@ -7,8 +7,9 @@ import type { OrderResponse, PaymentMethod } from "@/lib/api";
 import { useCart, clearGuestCart } from "@/components/cart/CartContext";
 import { cartFingerprint, useCheckoutKey } from "@/lib/checkout/idempotency";
 import type { CartViewData } from "@/lib/server/cart";
+import { formatMoney } from "@/lib/utils/money";
 
-const fmt = (n: number) => `$${n.toFixed(2)}`;
+const fmt = formatMoney;
 const pad = (n: number) => `${n < 10 ? "0" : ""}${n}`;
 
 interface CheckoutUser {

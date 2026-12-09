@@ -1,7 +1,6 @@
 const assurances = [
-  { strong: "Free shipping", text: "orders over $99" },
+  { strong: "Free shipping", text: "on every order" },
   { strong: "30-day returns", text: "no questions" },
-  { strong: "DOT & ECE", text: "certified shells" },
 ];
 
 export function AssuranceStrip() {

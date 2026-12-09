@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { footerColumns } from "@/lib/stubs/home-desktop";
 
-const barPerks = ["Free shipping over $99", "30-day returns", "DOT & ECE certified"];
+const barPerks = ["Free shipping", "30-day returns"];
 
 /** Desktop multi-column footer + bottom bar. */
 export function DesktopFooter() {
