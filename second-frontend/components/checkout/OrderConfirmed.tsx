@@ -62,7 +62,7 @@ export function OrderConfirmed({ upi }: { upi: UpiPayee | null }) {
       <span className="cko-done-kicker">{payByUpi ? "// Order placed: waiting for payment" : "// Order placed"}</span>
       <h1>{payByUpi ? <>One last <em>step.</em></> : <>You&apos;re <em>in.</em></>}</h1>
       <p className="cko-done-no">
-        Order <b>{orderNumber}</b>
+        Order number <b>{orderNumber}</b>
       </p>
 
       {payByUpi && placed && (

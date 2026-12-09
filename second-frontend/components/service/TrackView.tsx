@@ -38,7 +38,9 @@ function Result({ found, upi, onCancelled }: { found: Found; upi: UpiPayee | nul
         <div>
           <section className="sv-card" aria-label="Where it is">
             <div className="sv-order-top" style={{ marginTop: 0, marginBottom: 20 }}>
-              <span className="sv-order-no">{order.orderNumber}</span>
+              <span className="sv-order-ref">
+                Order number <b>{order.orderNumber}</b>
+              </span>
               <StatusBadge status={order.status} />
               <span className="sv-order-no">Placed {formatOrderDate(order.createdAt, true)}</span>
             </div>

@@ -145,8 +145,8 @@
   font-size: clamp(36px, 7vw, 56px); line-height: 1; letter-spacing: .02em;
 }
 .cko-done h1 em { font-style: normal; color: var(--accent); }
-.cko-done-no { margin-top: 12px; font-family: var(--font-mono); font-size: 14px; letter-spacing: .05em; color: var(--text-secondary); }
-.cko-done-no b { color: var(--text-primary); }
+.cko-done-no { margin-top: 12px; font-family: var(--font-body); font-size: 16px; line-height: 1.4; color: var(--text-secondary); overflow-wrap: anywhere; }
+.cko-done-no b { font-weight: 600; color: var(--text-primary); letter-spacing: .01em; }
 .cko-done > p:not(.cko-done-no) { margin-top: 16px; max-width: 46ch; font-size: 15px; line-height: 1.6; color: var(--text-secondary); }
 .cko-done strong { color: var(--text-primary); overflow-wrap: anywhere; }
 /* who ordered, where it goes, what is in it */
