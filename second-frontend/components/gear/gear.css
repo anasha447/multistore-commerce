@@ -204,13 +204,13 @@
   inset: -20%;
   background: #9aa7b5;
   opacity: 0.1;
-  -webkit-mask: url("/flight/contour-pattern.webp") 0 0 / 420px auto repeat;
-          mask: url("/flight/contour-pattern.webp") 0 0 / 420px auto repeat;
+  -webkit-mask: url("/flight/contour-pattern.webp") 0 0 / 1680px auto repeat;
+          mask: url("/flight/contour-pattern.webp") 0 0 / 1680px auto repeat;
   animation: gt-drift 14s linear infinite paused;
   transition: background-color 0.35s ease-out, opacity 0.35s ease-out;
 }
 @keyframes gt-drift {
-  to { -webkit-mask-position: 420px -210px; mask-position: 420px -210px; }
+  to { -webkit-mask-position: 420px -175px; mask-position: 420px -175px; }
 }
 .gt-media img {
   position: absolute;
