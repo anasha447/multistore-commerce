@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import com.ecommerce.store.config.ClearsCatalog;
 import com.ecommerce.store.dto.request.ProductVariantRequest;
 import com.ecommerce.store.dto.response.ProductVariantResponse;
@@ -147,10 +148,13 @@ class VariantServiceImpl implements VariantService {
 		audit.record("VARIANT_UPDATED", "variant", defaultVariant.getId(), null, response(defaultVariant, product, 0));
 	}
 
-	/** The default variant keeps no size or colour. */
+	/** The default variant keeps no size, colour or description: while it is the product's only form, the product's own
+	 *  description is the one shown (ADR-0022). A blank description is none. */
 	private static void apply(ProductVariant variant, ProductVariantRequest request) {
 		variant.setSize(variant.isDefaultVariant() ? null : request.size());
 		variant.setColor(variant.isDefaultVariant() ? null : request.color());
+		variant.setDescription((variant.isDefaultVariant() || !StringUtils.hasText(request.description())) ? null
+				: request.description().strip());
 		variant.setPriceOverride((request.priceOverride() == null) ? null : request.priceOverride().setScale(2, RoundingMode.HALF_UP));
 		variant.setRestockLevel(request.restockLevel());
 		variant.setActive(true);

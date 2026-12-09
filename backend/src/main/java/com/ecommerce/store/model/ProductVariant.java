@@ -29,6 +29,9 @@ public class ProductVariant extends BaseEntity {
 
 	private String color;
 
+	/** Shown when a customer picks this variant; the default variant has none (ADR-0022). */
+	private String description;
+
 	private BigDecimal priceOverride;
 
 	private Integer restockLevel;

@@ -17,6 +17,8 @@ export interface ProductVariantView {
   listPrice: number | null;
   /** the hidden variant of a product sold without sizes */
   defaultVariant: boolean;
+  /** this variant's own description, or null (then the product's is shown) */
+  description: string | null;
 }
 
 export interface ProductImageView {
@@ -93,6 +95,7 @@ async function assemble(product: ProductResponse): Promise<ProductDetail> {
       price: v.effectivePrice,
       listPrice: v.listPrice > v.effectivePrice ? v.listPrice : null,
       defaultVariant: v.defaultVariant,
+      description: v.description ?? null,
     }));
 
   const prices = variantViews.map((v) => v.price).filter((p): p is number => typeof p === "number");

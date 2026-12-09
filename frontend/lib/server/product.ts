@@ -12,6 +12,8 @@ export interface ProductVariantView {
   stock: number;
   available: boolean;
   price: number;
+  /** this variant's own description, or null (then the product's is shown) */
+  description: string | null;
 }
 
 export interface ProductImageView {
@@ -80,6 +82,7 @@ async function assemble(product: ProductResponse): Promise<ProductDetail> {
     stock: v.stockQuantity,
     available: v.active && v.stockQuantity > 0,
     price: v.effectivePrice,
+    description: v.description ?? null,
   }));
 
   const prices = variantViews.map((v) => v.price).filter((p): p is number => typeof p === "number");

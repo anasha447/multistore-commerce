@@ -232,6 +232,7 @@ longer password, and refresh tokens have 43 characters, so nothing the storefron
 | `priceOverride` | `BigDecimal` | DecimalMin(value = "0.0") |
 | `stockQuantity` | `Integer` | NotNull, Min(0) |
 | `restockLevel` | `Integer` |  |
+| `description` | `String` |  |
 
 ### ReviewRequest
 
@@ -411,6 +412,7 @@ longer password, and refresh tokens have 43 characters, so nothing the storefron
 | `restockLevel` | `Integer` |  |
 | `active` | `boolean` |  |
 | `defaultVariant` | `boolean` |  |
+| `description` | `String` |  |
 
 ### ReviewResponse
 

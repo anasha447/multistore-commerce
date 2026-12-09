@@ -63,6 +63,8 @@ export interface ProductVariantRequest {
   priceOverride?: number | null;
   stockQuantity: number;
   restockLevel: number;
+  /** Shown when a customer picks this variant; the default variant keeps none (ADR-0022). A PUT without it clears it. */
+  description?: string | null;
 }
 
 export interface ProductVariantResponse {
@@ -81,6 +83,8 @@ export interface ProductVariantResponse {
   active: boolean;
   /** The hidden variant of a product sold without variations: it holds the product's own stock. */
   defaultVariant: boolean;
+  /** This variant's own description, or null: then the product's description is shown (ADR-0022). */
+  description: string | null;
 }
 
 /** Authoritative live price/stock for one variant — use on PDP & cart (GET /api/variants/{id}). */

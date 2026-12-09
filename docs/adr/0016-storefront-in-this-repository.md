@@ -303,3 +303,14 @@ More of the owner's edits before launch.
   Customer Service and Contact Us side by side, their titles and the contact lines a little smaller to fit.
 - `components/product/ProductCard.tsx`: the product name on the card is a size smaller.
 - `components/home/BlendCards.tsx`: Masala's line reads "Cinnamon · Cardamom", two ingredients like the other blends.
+
+## Twenty-second amendment, 9 December 2026
+
+A variant may have its own description (ADR-0022).
+
+- `lib/types/catalog.ts`, `lib/server/product.ts`: the variant request and answer carry `description`.
+- `components/admin/VariantModal.tsx`: a variation's form has the description editor (bold, italic, struck through,
+  bullets). The product's own stock (the default variant) has none: its product's description is the one shown. The
+  form always sends the field, since a save without it clears it.
+- `components/product/ProductBuyPanel.tsx`, `app/product/[slug]/page.tsx`: the description under the buy panel is the
+  chosen size's own, or the product's when the size has none; it changes as the shopper picks another size.

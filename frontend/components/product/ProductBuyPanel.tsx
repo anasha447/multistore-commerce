@@ -2,7 +2,8 @@
 
 // PDP buy panel (design: Product Page.dc.html) — flavor pills (cross-links between
 // the three blends), size pills from real variants, 1–9 qty stepper, Add to Cart
-// (green) + Buy Now (orange → checkout). Prices are per selected variant, ₹.
+// (green) + Buy Now (orange → checkout). Prices are per selected variant, ₹. Under it the description: the chosen
+// size's own, or the product's when the size has none (ADR-0022).
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -11,6 +12,7 @@ import { useCart } from "@/components/cart/CartContext";
 import { formatMoney } from "@/lib/utils/money";
 import { MinusIcon, PlusIcon } from "@/components/ui/icons";
 import type { ProductVariantView } from "@/lib/server/product";
+import { RichText } from "@/components/ui/RichText";
 
 // The three blends cross-link as "Flavor" pills; other products show none.
 const FLAVOR_LINKS = [
@@ -25,12 +27,15 @@ export function ProductBuyPanel({
   image,
   variants,
   basePrice,
+  description,
 }: {
   slug: string;
   productName: string;
   image?: string;
   variants: ProductVariantView[];
   basePrice: number;
+  /** the product's own description, shown when the chosen size has none */
+  description: string | null;
 }) {
   const router = useRouter();
   const { addItem, open } = useCart();
@@ -44,6 +49,7 @@ export function ProductBuyPanel({
 
   const active = useMemo(() => sized.find((v) => v.id === variantId) ?? null, [sized, variantId]);
   const price = active?.price ?? basePrice;
+  const shownDescription = active?.description || description;
   const isBlend = FLAVOR_LINKS.some((f) => f.slug === slug);
 
   const add = async () => {
@@ -186,6 +192,15 @@ export function ProductBuyPanel({
         <span>Ships across India</span>
         <span>Refill up to 10 times</span>
       </div>
+
+      {shownDescription && (
+        <RichText
+          key={active?.description ? active.id : "product"}
+          text={shownDescription}
+          className="mt-7 space-y-3 border-t border-gray-200 pt-6 font-body leading-relaxed text-gray-600 [&_strong]:font-bold [&_strong]:text-darkgreen"
+          listClassName="list-disc space-y-1 pl-5 marker:text-lightgreen"
+        />
+      )}
     </div>
   );
 }

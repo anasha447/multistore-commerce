@@ -6,7 +6,8 @@ import { Field } from "./ui";
 import { api, ApiError } from "@/lib/api";
 import type { ProductVariantRequest, ProductVariantResponse } from "@/lib/api";
 
-/** Create/edit a product variant (SKU, size/colour, price override, stock). */
+/** Create/edit a product variant (SKU, size/colour, price override, stock, and its own description: ADR-0022).
+ *  The product's own stock (the default variant) has no description of its own: the product's is shown. */
 export function VariantModal({
   productId,
   initial,
@@ -24,6 +25,7 @@ export function VariantModal({
     priceOverride: initial?.priceOverride?.toString() ?? "",
     stockQuantity: (initial?.stockQuantity ?? 0).toString(),
     restockLevel: (initial?.restockLevel ?? 3).toString(),
+    description: initial?.description ?? "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -41,6 +43,8 @@ export function VariantModal({
       priceOverride: form.priceOverride === "" ? null : Number(form.priceOverride),
       stockQuantity: Number(form.stockQuantity),
       restockLevel: Number(form.restockLevel) || 0,
+      // always sent: a PUT without it clears it
+      description: initial?.defaultVariant ? null : form.description.trim() || null,
     };
     setBusy(true);
     try {
@@ -98,6 +102,17 @@ export function VariantModal({
       <Field label="Restock level" hint="Low-stock threshold.">
         <input className="text-input" type="number" min="0" value={form.restockLevel} onChange={set("restockLevel")} />
       </Field>
+      {!initial?.defaultVariant && (
+        <Field label="Description" hint="Shown when a customer picks this variation. Left empty, the product's description is shown.">
+          <textarea
+            className="text-input"
+            rows={5}
+            maxLength={4000}
+            value={form.description}
+            onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+          />
+        </Field>
+      )}
     </Modal>
   );
 }
