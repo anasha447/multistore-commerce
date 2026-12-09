@@ -114,7 +114,7 @@ export function ProductEditor({
             <div className="meta">/{product.slug} · {categoryName} · base {formatMoney(product.basePrice)}</div>
           </div>
         </div>
-        <div style={{ display: "flex", gap: 10 }}>
+        <div className="ph-actions">
           <button className="btn btn-outline btn-sm" type="button" onClick={() => router.push("/admin/catalog")}>{icons.chevL} Catalog</button>
           <button className="btn btn-outline btn-sm" type="button" onClick={() => setEditProduct(true)}>{icons.edit} Edit product</button>
           {product.active ? (

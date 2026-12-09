@@ -7,12 +7,13 @@ import { type ReactNode, useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 
+// The last card is drawn on top, so it is the one seen first: matee5.
 const IMAGES = [
   "/wim/matee2.webp",
   "/wim/matee3.webp",
   "/wim/matee4.webp",
-  "/wim/matee5.webp",
   "/wim/matee6.webp",
+  "/wim/matee5.webp",
 ];
 
 interface AnimConfig {

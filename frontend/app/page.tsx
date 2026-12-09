@@ -8,37 +8,38 @@ import { BlendCards, type BlendCardData } from "@/components/home/BlendCards";
 import { WhyDrinkMate } from "@/components/home/WhyDrinkMate";
 import { EnergyComparison } from "@/components/home/EnergyComparison";
 import { DomeGallery } from "@/components/home/DomeGallery";
+import { CustomerReviews } from "@/components/product/CustomerReviews";
+import { BLEND_ORDER, blendKey, type BlendKey } from "@/lib/utils/blend";
 
 export const dynamic = "force-dynamic";
 
-// Design pouch art per blend slug (the cards use pouches, not pack shots);
-// products outside this map fall back to their catalog image.
-const POUCHES: Record<string, string> = {
-  "masala-mate": "/brand/pouch-masala.webp",
-  "lemon-ginger-mate": "/brand/pouch-lemon-ginger.webp",
-  "raw-mate": "/brand/pouch-raw.webp",
+// Design pouch art per blend (the cards use pouches, not pack shots); other products fall back to their catalog image.
+const POUCHES: Record<BlendKey, string> = {
+  masala: "/brand/pouch-masala.webp",
+  lemon: "/brand/pouch-lemon-ginger.webp",
+  raw: "/brand/pouch-raw.webp",
 };
 
-/** The "Our Blends" cards come from the live catalog: products of the Mate category
- *  plus each product's first active variant for quick add-to-cart. */
+/** The "Our Blends" cards come from the live catalog: the products of the category named "Mate" only (no Mate
+ *  category, no cards), plus each product's first active variant for quick add-to-cart. */
 async function getBlends(): Promise<BlendCardData[]> {
   try {
     const cats = await api.categories.list();
-    const mate = cats.find((c) => c.name.toLowerCase() === "mate") ?? cats[0];
+    const mate = cats.find((c) => c.name.trim().toLowerCase() === "mate");
     if (!mate) return [];
     const page = await api.products.list({ categoryId: mate.id, size: 6 });
     // Design order: Masala → Lemon & Ginger → Raw; anything else follows.
-    const order = ["masala-mate", "lemon-ginger-mate", "raw-mate"];
-    page.content.sort((a, b) => {
-      const ai = order.indexOf(a.slug);
-      const bi = order.indexOf(b.slug);
-      return (ai === -1 ? order.length : ai) - (bi === -1 ? order.length : bi);
-    });
+    const rank = (slug: string, name: string) => {
+      const key = blendKey(slug, name);
+      return key ? BLEND_ORDER.indexOf(key) : BLEND_ORDER.length;
+    };
+    page.content.sort((a, b) => rank(a.slug, a.name) - rank(b.slug, b.name));
     return await Promise.all(
       page.content.map(async (p): Promise<BlendCardData> => {
         let variantId: number | null = null;
         let cardPrice = p.basePrice;
-        let image = POUCHES[p.slug] ?? "";
+        const key = blendKey(p.slug, p.name);
+        let image = key ? POUCHES[key] : "";
         try {
           const variants = await api.variants.listForProduct(p.id);
           const active = variants.filter((v) => v.active);
@@ -79,6 +80,7 @@ export default async function HomePage() {
         <WhyDrinkMate />
         <EnergyComparison />
         <DomeGallery />
+        <CustomerReviews footerOverlap />
       </main>
       <SiteFooter variant="full" overlap />
     </>

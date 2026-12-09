@@ -22,8 +22,8 @@ const linkStyle: React.CSSProperties = {
 };
 
 /** Footer variants per the design pages:
- *  `full`    — Landing v4/PDP: curved top (pattern-textured) → quote band → 4 link
- *              columns → bottom bar. `overlap` pulls it up over the previous section
+ *  `full`    — Landing v4/PDP: curved top (pattern-textured) → quote band → logo,
+ *              Customer Service and Contact columns → bottom bar. `overlap` pulls it up over the previous section
  *              (the landing's dome), exactly like the design's negative band margin.
  *  `cta`     — Our Story: centered logo + "Find Your Blend." + Shop button + slim bar.
  *  `minimal` — Contact: single slim row. On a page shorter than the window the page fills it, so the row sits at the
@@ -120,32 +120,26 @@ export function SiteFooter({
       <div style={{ background: "#2F3B28" }}>
         <div style={{ padding: "0 clamp(20px, 4vw, 48px) 32px" }}>
           <div style={{ maxWidth: 1280, margin: "0 auto", display: "flex", flexDirection: "column", gap: "clamp(44px, 6vw, 64px)" }}>
-            {/* Mobile: logo centered on top, then Quick Links | Customer Service (2 cols),
-                then Contact full-width. Desktop: four even columns. */}
-            <div className="grid grid-cols-2 gap-x-8 gap-y-11 border-t border-white/10 pt-9 nav:grid-cols-4 nav:gap-9 nav:pt-12">
-              <div className="col-span-2 flex flex-col items-center gap-3 text-center nav:col-span-1 nav:items-start nav:text-left">
+            {/* Mobile: the logo centred on top, then Customer Service | Contact Us side by side. Desktop: three
+                columns: the logo (with its line centred under it) at the left, Customer Service in the middle,
+                Contact at the right. */}
+            <div className="grid grid-cols-2 items-start gap-x-4 gap-y-10 border-t border-white/10 pt-9 nav:grid-cols-3 nav:gap-9 nav:pt-12">
+              <div className="col-span-2 flex flex-col items-center gap-3 justify-self-center text-center nav:col-span-1 nav:justify-self-start">
                 <Image src="/brand/full-logo.webp" alt="Matessa mate gourd logo" width={220} height={110} className="h-[92px] w-auto nav:h-[104px]" />
                 <p style={{ fontFamily: "var(--font-body)", fontSize: 13.5, lineHeight: 1.5, color: "#AEB89E", maxWidth: 220 }}>
                   Yerba mate for a naturally focused, better lifestyle.
                 </p>
               </div>
               <FooterCol
-                title="Quick Links"
-                links={[
-                  { label: "Home", href: "/" },
-                  { label: "Shop", href: "/shop" },
-                  { label: "Our Story", href: "/about" },
-                  { label: "Contact", href: "/contact" },
-                ]}
-              />
-              <FooterCol
                 title="Customer Service"
                 links={[
                   { label: "Privacy Policy", href: "/privacy-policy" },
                   { label: "Track Order", href: "/track" },
+                  { label: "My Orders", href: "/orders" },
                 ]}
+                className="nav:justify-self-center"
               />
-              <ContactCol className="col-span-2 nav:col-span-1" />
+              <ContactCol className="min-w-0 nav:justify-self-end" />
             </div>
             <BottomBar bordered />
           </div>
@@ -177,16 +171,16 @@ function PatternLayer() {
 const colTitleStyle: React.CSSProperties = {
   margin: 0,
   fontFamily: "var(--font-heading)",
-  fontSize: 20,
+  fontSize: "clamp(16px, 4.4vw, 20px)", // phones: "Customer Service" stays on one line in its half of the row
   fontWeight: 700,
   color: "#F3CB57",
 };
 
 function FooterCol({ title, links, className }: { title: string; links: { label: string; href: string }[]; className?: string }) {
   return (
-    <nav aria-label={title} className={className} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <nav aria-label={title} className={`flex flex-col ${className ?? ""}`} style={{ gap: 16 }}>
       <h3 style={colTitleStyle}>{title}</h3>
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <div className="flex flex-col" style={{ gap: 12 }}>
         {links.map((l) => (
           <Link
             key={l.label}
@@ -233,24 +227,26 @@ function PinIcon() {
   );
 }
 
-/** Contact column: email / phone / location with orange icons. */
+/** Contact column: email / phone / location with orange icons. `className` places it in the footer's grid. On
+ *  phones it is a little smaller, so the email fits its half of the row. */
 function ContactCol({ className }: { className?: string }) {
-  const row: React.CSSProperties = { display: "flex", alignItems: "center", gap: 12 };
+  const row: React.CSSProperties = { ...linkStyle, fontSize: undefined };
+  const rowClass = "flex items-center gap-2 text-[13px] nav:gap-3 nav:text-[15px]";
   return (
-    <div className={className} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className={`flex flex-col ${className ?? ""}`} style={{ gap: 16 }}>
       <h3 style={colTitleStyle}>Contact Us</h3>
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <a href="mailto:support@matessa.in" style={{ ...row, ...linkStyle }} className="transition-colors duration-300 hover:!text-orange-hover">
+      <div className="flex flex-col" style={{ gap: 12 }}>
+        <a href="mailto:support@matessa.in" style={row} className={`${rowClass} transition-colors duration-300 hover:!text-orange-hover`}>
           <MailIcon />
           support@matessa.in
         </a>
-        <a href="tel:+917984191716" style={{ ...row, ...linkStyle }} className="transition-colors duration-300 hover:!text-orange-hover">
+        <a href="tel:+917984191716" style={row} className={`${rowClass} transition-colors duration-300 hover:!text-orange-hover`}>
           <PhoneIcon />
           +91 7984191716
         </a>
-        <span style={{ ...row, ...linkStyle }}>
+        <span style={row} className={rowClass}>
           <PinIcon />
-          Lucknow, India
+          Rajasthan, India
         </span>
       </div>
     </div>
@@ -272,7 +268,7 @@ function BottomBar({ bordered = false }: { bordered?: boolean }) {
       }}
     >
       <div style={{ fontFamily: "var(--font-body)", fontSize: 13, fontWeight: 500, color: "rgba(209,213,219,0.7)" }}>
-        © 2026 Matessa · matessa.in
+        © 2027 Matessa
       </div>
       <div style={{ display: "flex", gap: 14 }}>
         {SOCIALS.map((s) => (
