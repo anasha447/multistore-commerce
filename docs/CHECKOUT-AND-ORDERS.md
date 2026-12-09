@@ -122,7 +122,14 @@ PENDING to SHIPPED for cash on delivery and mark payment at DELIVERED.
 Store prefix (first two letters, upper case) + `yyMMdd` in `Asia/Kolkata` + `-` + six random Crockford base-32
 characters. Unique index; retry on collision. Tracking needs the number **and** the email.
 
-## 7. Phase 2: Razorpay
+## 7. Qikink (adventure only)
+
+ADR-0020. When an adventure order with only Qikink pieces (QIKINK_SKUS) reaches PAID, it is sent to Qikink after
+commit; cash on delivery goes when staff mark it dispatched. A job moves it to SHIPPED with the courier's AWB and then
+DELIVERED as Qikink reports. Mixed orders, refusals, Qikink's problem states and orders cancelled here after sending
+are held for staff in `fulfilments`; nothing is cancelled or refunded on its own. Matessa never has any of it.
+
+## 8. Phase 2: Razorpay
 
 Designed now so the tables and interfaces fit. Not built in v1.
 
