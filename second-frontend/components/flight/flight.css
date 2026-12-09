@@ -14,11 +14,9 @@
 .dk .fl { --fl-top: 73px; padding-inline: clamp(20px, 5vw, 64px); }
 
 /* ---------- shared type ---------- */
-.fl-eyebrow,
 .fl-hud,
 .fl-cap-meta,
 .fl-figcap-meta,
-.fl-cue,
 .fl-sign-role,
 .fl-stamp {
   font-family: var(--font-mono);
@@ -26,29 +24,8 @@
   letter-spacing: 0.14em;
   font-size: 11px;
 }
-.fl-eyebrow { color: var(--fl-accent); margin: 0 0 18px; }
-.fl-title {
-  font-family: var(--font-display);
-  text-transform: uppercase;
-  font-weight: 400;
-  line-height: 1.02;
-  letter-spacing: 0.01em;
-  font-size: clamp(38px, 7.2vw, 104px);
-  margin: 0;
-}
-.fl-title span { display: block; }
-.fl-title em { font-style: normal; color: var(--fl-accent); }
-.fl-lede {
-  font-family: var(--font-body);
-  color: var(--fl-dim);
-  font-size: clamp(15px, 1.25vw, 18px);
-  max-width: 34ch;
-  margin: 22px 0 0;
-}
-
 /* ---------- still gallery (default) ---------- */
 .fl-stage { display: flex; flex-direction: column; gap: 48px; }
-.fl-intro { order: -1; }
 .fl-world { position: relative; }
 .fl-stops {
   list-style: none;
@@ -84,7 +61,7 @@
   letter-spacing: 0.18em;
   rotate: -10deg;
 }
-.fl:not(.is-live) :is(.fl-route, .fl-glider, .fl-hud, .fl-caps, .fl-cue, .fl-signature-pen) { display: none; }
+.fl:not(.is-live) :is(.fl-route, .fl-glider, .fl-hud, .fl-caps, .fl-signature-pen) { display: none; }
 .fl-landing { display: grid; justify-items: center; text-align: center; gap: 18px; padding-top: 24px; }
 .fl-quote {
   margin: 0;
@@ -187,21 +164,6 @@
   filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
 }
 
-/* the title card, over the start of the map */
-.fl.is-live .fl-intro {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 clamp(20px, 7vw, 120px);
-  background: radial-gradient(110% 90% at 30% 50%, #1b2027 0, var(--fl-ink) 75%);
-  will-change: opacity, transform;
-}
-.fl-cue { margin-top: 40px; color: var(--fl-dim); display: inline-flex; align-items: center; gap: 12px; }
-.fl-cue::before { content: ""; width: 36px; height: 1px; background: var(--fl-accent); }
-
 /* the instruments */
 .fl-hud {
   position: absolute;
@@ -214,7 +176,6 @@
   color: var(--fl-dim);
 }
 .fl-hud-wp { color: var(--fl-light); }
-.fl-hud-date { color: var(--fl-accent); }
 
 /* the caption panel: the current stop's words, bottom left, over a scrim */
 .fl-caps {

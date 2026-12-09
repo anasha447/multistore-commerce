@@ -182,22 +182,6 @@
 
 .pdp-cta { display: flex; align-items: center; gap: 10px; margin-top: 20px; }
 .pdp-cta .pdp-add { flex: 1; min-height: 52px; gap: 8px; }
-.pdp-page .save-btn {
-  width: 52px;
-  height: 52px;
-  flex: 0 0 52px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--gear-line);
-  border-radius: 6px;
-  background: none;
-  color: #eef1f4;
-  cursor: pointer;
-  transition: border-color 0.15s ease-out, color 0.15s ease-out;
-}
-.pdp-page .save-btn:hover { border-color: #ff6b1a; color: #ff6b1a; }
-.pdp-page .save-btn.is-saved { border-color: #ff6b1a; color: #ff6b1a; }
-.pdp-page .save-btn.is-saved svg { fill: currentColor; }
 .pdp-add.is-added { animation: pdp-pop 0.4s ease-out; }
 .pdp-tick { animation: pdp-tick 0.35s ease-out both; }
 @keyframes pdp-pop { 40% { transform: scale(1.03); } }
