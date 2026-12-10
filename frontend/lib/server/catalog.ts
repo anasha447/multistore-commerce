@@ -5,6 +5,7 @@
 import { api } from "@/lib/api";
 import type { CategoryResponse, ProductResponse } from "@/lib/api";
 import type { ProductCardData } from "@/lib/types/product-card";
+import { allCategories } from "@/lib/utils/categoryTree";
 
 // Fallback image when a product has no images yet in the catalog.
 const PLACEHOLDER_IMAGE = "/brand/leaf-pattern-light.webp";
@@ -23,7 +24,7 @@ export async function getStorefrontCategories(): Promise<CategoryTile[]> {
       cats.map(async (c): Promise<CategoryTile> => {
         let count = 0;
         try {
-          count = (await api.products.list({ categoryId: c.id, size: 1 })).page.totalElements;
+          count = (await api.products.list({ categoryId: c.id, includeSubcategories: true, size: 1 })).page.totalElements;
         } catch {
           // count is best-effort; leave 0 if the products call fails
         }
@@ -40,9 +41,9 @@ export async function getFeaturedProducts(limit = 8): Promise<ProductCardData[]>
   try {
     const [page, cats] = await Promise.all([
       api.products.list({ size: limit }),
-      api.categories.list().catch(() => [] as CategoryResponse[]),
+      api.categories.tree().catch(() => [] as CategoryResponse[]),
     ]);
-    const nameById = new Map(cats.map((c) => [c.id, c.name]));
+    const nameById = new Map(allCategories(cats).map((c) => [c.id, c.name]));
     return await Promise.all(
       page.content.map((p) => toProductCard(p, nameById.get(p.categoryId))),
     );
@@ -66,16 +67,21 @@ export async function getCategoryNav(): Promise<CategoryNavItem[]> {
   }
 }
 
-/** A page of products as cards, optionally filtered by category. */
+/** A page of products as cards, optionally of one category and its subcategories. */
 export async function getProductsPage(
   opts: { categoryId?: number; page?: number; size?: number } = {},
 ): Promise<{ items: ProductCardData[]; total: number }> {
   try {
     const [page, cats] = await Promise.all([
-      api.products.list({ categoryId: opts.categoryId, page: opts.page ?? 0, size: opts.size ?? 24 }),
-      api.categories.list().catch(() => [] as CategoryResponse[]),
+      api.products.list({
+        categoryId: opts.categoryId,
+        includeSubcategories: opts.categoryId !== undefined ? true : undefined,
+        page: opts.page ?? 0,
+        size: opts.size ?? 24,
+      }),
+      api.categories.tree().catch(() => [] as CategoryResponse[]),
     ]);
-    const nameById = new Map(cats.map((c) => [c.id, c.name]));
+    const nameById = new Map(allCategories(cats).map((c) => [c.id, c.name]));
     const items = await Promise.all(
       page.content.map((p) => toProductCard(p, nameById.get(p.categoryId))),
     );

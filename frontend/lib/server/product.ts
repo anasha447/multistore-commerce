@@ -2,7 +2,7 @@
 // review summary, mapped into one view model. Public endpoints (no auth). Returns
 // null when the product doesn't exist so the route can render notFound().
 import { api, ApiError } from "@/lib/api";
-import type { CategoryResponse, ProductImageResponse, ProductResponse } from "@/lib/api";
+import type { ProductImageResponse, ProductResponse } from "@/lib/api";
 
 export interface ProductVariantView {
   id: number;
@@ -65,14 +65,15 @@ function missing(error: unknown): null {
 
 async function assemble(product: ProductResponse): Promise<ProductDetail> {
   const id = product.id;
-  const [images, variants, summary, cats] = await Promise.all([
+  const [images, variants, summary, category] = await Promise.all([
     api.images.listForProduct(id).catch(() => [] as ProductImageResponse[]),
     api.variants.listForProduct(id).catch(() => []),
     api.reviews.summary(id).catch(() => null),
-    api.categories.list().catch(() => [] as CategoryResponse[]),
+    // by its id, so a product in a subcategory is named too (the plain list holds the top level only)
+    api.categories.get(product.categoryId).catch(() => null),
   ]);
 
-  const categoryName = cats.find((c) => c.id === product.categoryId)?.name ?? "Gear";
+  const categoryName = category?.name ?? "Gear";
 
   const variantViews: ProductVariantView[] = variants.map((v) => ({
     id: v.id,

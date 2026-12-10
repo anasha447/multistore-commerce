@@ -4,6 +4,7 @@
 import { api } from "@/lib/api";
 import type { CategoryResponse, WishlistResponse } from "@/lib/api";
 import type { ProductCardData } from "@/lib/types/product-card";
+import { allCategories } from "@/lib/utils/categoryTree";
 import { getAccessToken, serverGet } from "./session";
 
 const PLACEHOLDER = "/brand/leaf-pattern-light.webp";
@@ -21,8 +22,8 @@ export async function getWishlist(): Promise<WishlistEntry[] | null> {
   const wl = await serverGet<WishlistResponse>("/api/wishlist");
   if (!wl) return [];
 
-  const cats = await api.categories.list().catch(() => [] as CategoryResponse[]);
-  const nameById = new Map(cats.map((c) => [c.id, c.name]));
+  const cats = await api.categories.tree().catch(() => [] as CategoryResponse[]);
+  const nameById = new Map(allCategories(cats).map((c) => [c.id, c.name]));
 
   const entries = await Promise.all(
     wl.items.map(async (it): Promise<WishlistEntry | null> => {

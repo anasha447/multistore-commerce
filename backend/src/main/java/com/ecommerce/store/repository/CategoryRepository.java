@@ -33,6 +33,15 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 			select id from path order by depth""")
 	List<Long> findPath(Long id);
 
+	/** The category and every active category below it, at any depth. The tree has no loops (lockTree). */
+	@Query(nativeQuery = true, value = """
+			with recursive tree (id) as (
+			    select id from categories where id = :id
+			    union all
+			    select c.id from categories c join tree t on c.parent_id = t.id where c.active)
+			select id from tree""")
+	List<Long> findSubtree(Long id);
+
 	/** For each category: itself and every category above it, as (start, id) rows. */
 	@Query(nativeQuery = true, value = """
 			with recursive path (start, id, parent_id) as (

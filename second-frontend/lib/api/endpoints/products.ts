@@ -5,6 +5,8 @@ import type { ProductRequest, ProductResponse } from '@/lib/types/catalog';
 
 export type ProductListParams = PageParams & {
   categoryId?: number;
+  /** With categoryId: its active subcategories' products too, at any depth (ADR-0023). */
+  includeSubcategories?: boolean;
 };
 
 export const productsApi = {

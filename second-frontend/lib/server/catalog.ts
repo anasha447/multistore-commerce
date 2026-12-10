@@ -53,7 +53,8 @@ const SORT_PARAM: Record<GearSort, string> = {
 
 export const isGearSort = (v: unknown): v is GearSort => typeof v === "string" && v in SORT_PARAM;
 
-/** Active top-level categories in the order staff set (then by name), each with its number of products. */
+/** Active top-level categories in the order staff set (then by name), each with its number of products, counting
+ *  the products of its subcategories too. */
 export async function getGearCategories(): Promise<GearCategory[]> {
   let cats: CategoryResponse[];
   try {
@@ -68,7 +69,7 @@ export async function getGearCategories(): Promise<GearCategory[]> {
     top.map(async (c): Promise<GearCategory> => {
       let count = 0;
       try {
-        count = (await api.products.list({ categoryId: c.id, size: 1 })).page.totalElements;
+        count = (await api.products.list({ categoryId: c.id, includeSubcategories: true, size: 1 })).page.totalElements;
       } catch {
         // the tab still shows; its count is unknown rather than wrong
       }
@@ -77,7 +78,7 @@ export async function getGearCategories(): Promise<GearCategory[]> {
   );
 }
 
-/** A page of a category's products (all products when no category) as gear tiles. */
+/** A page of a category's products, its subcategories' too (all products when no category), as gear tiles. */
 export async function getGearPage(opts: {
   categoryId?: number;
   page?: number;
@@ -88,6 +89,7 @@ export async function getGearPage(opts: {
   try {
     const res = await api.products.list({
       categoryId: opts.categoryId,
+      includeSubcategories: opts.categoryId !== undefined ? true : undefined,
       page,
       size: opts.size,
       sort: SORT_PARAM[opts.sort ?? "newest"],

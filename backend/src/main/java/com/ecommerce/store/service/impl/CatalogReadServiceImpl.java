@@ -85,11 +85,18 @@ class CatalogReadServiceImpl implements CatalogReadService {
 
 	@Override
 	@Cacheable(cacheNames = CacheNames.PRODUCT_PAGES,
-			key = "#categoryId + ':' + #pageable.pageNumber + ':' + #pageable.pageSize + ':' + #pageable.sort", sync = true)
+			key = "#categoryId + ':' + #includeSubcategories + ':' + #pageable.pageNumber + ':' + #pageable.pageSize + ':' + #pageable.sort",
+			sync = true)
 	@Transactional(readOnly = true)
-	public ProductPage products(Long categoryId, Pageable pageable) {
-		Page<Product> found = (categoryId == null) ? products.findByActiveTrue(pageable)
-				: products.findByActiveTrueAndCategoryId(categoryId, pageable);
+	public ProductPage products(Long categoryId, boolean includeSubcategories, Pageable pageable) {
+		Page<Product> found;
+		if (categoryId == null) {
+			found = products.findByActiveTrue(pageable);
+		} else if (includeSubcategories) {
+			found = products.findByActiveTrueAndCategoryIdIn(categories.findSubtree(categoryId), pageable);
+		} else {
+			found = products.findByActiveTrueAndCategoryId(categoryId, pageable);
+		}
 		return new ProductPage(found.map(ProductResponse::from).getContent(), found.getTotalElements());
 	}
 

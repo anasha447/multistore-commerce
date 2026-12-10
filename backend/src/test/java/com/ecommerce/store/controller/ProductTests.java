@@ -84,6 +84,34 @@ class ProductTests {
 	}
 
 	@Test
+	void withSubcategoriesTheListHoldsTheWholeBranch() {
+		String staff = people.manager().accessToken();
+		long category = category(staff);
+		long child = CategoryTestsSupport.create(api, staff, category);
+		long grandchild = CategoryTestsSupport.create(api, staff, child);
+		long top = create(staff, category, "Top");
+		long middle = create(staff, child, "Middle");
+		long deep = create(staff, grandchild, "Deep");
+		long gone = create(staff, child, "Gone");
+		api.delete(PATH + "/" + gone, staff);
+		String branch = PATH + "?includeSubcategories=true&categoryId=";
+
+		Answer page = api.get(branch + category, null);
+		assertShape(page.json(), "Page<ProductResponse>");
+		assertThat(ids(page.json().get("content"))).containsExactly(deep, middle, top);
+		assertThat(page.json().get("page").get("totalElements").asLong()).isEqualTo(3);
+		assertThat(ids(api.get(branch + child, null).json().get("content"))).as("from the middle down").containsExactly(deep, middle);
+		assertThat(ids(api.get(PATH + "?categoryId=" + category, null).json().get("content"))).as("without the flag: exactly one")
+			.containsExactly(top);
+		assertThat(ids(api.get(branch + category + "&includeInactive=true", staff).json().get("content"))).as("staff, inactive too")
+			.containsExactly(gone, deep, middle, top);
+
+		api.delete("/api/categories/" + grandchild, staff);
+		assertThat(ids(api.get(branch + category, null).json().get("content"))).as("an inactive subcategory is left out")
+			.containsExactly(middle, top);
+	}
+
+	@Test
 	void staffCanListInactiveProductsAndNobodyElseCan() {
 		String staff = people.manager().accessToken();
 		long category = category(staff);

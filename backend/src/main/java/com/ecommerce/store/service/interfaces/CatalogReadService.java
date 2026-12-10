@@ -27,7 +27,8 @@ public interface CatalogReadService {
 	List<CategoryResponse> categoryChildren(Long id);
 
 	/** The pageable is already checked: sort fields are known. */
-	ProductPage products(Long categoryId, Pageable pageable);
+	/** Active products of one category, or of it and the active categories below it, or of all. */
+	ProductPage products(Long categoryId, boolean includeSubcategories, Pageable pageable);
 
 	ProductResponse product(Long id);
 

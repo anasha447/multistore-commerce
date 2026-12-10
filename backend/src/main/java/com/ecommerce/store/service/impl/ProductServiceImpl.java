@@ -18,6 +18,7 @@ import com.ecommerce.store.dto.response.ProductPage;
 import com.ecommerce.store.dto.response.ProductResponse;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.Product;
+import com.ecommerce.store.repository.CategoryRepository;
 import com.ecommerce.store.repository.ProductRepository;
 import com.ecommerce.store.security.Caller;
 import com.ecommerce.store.service.Paging;
@@ -38,6 +39,8 @@ class ProductServiceImpl implements ProductService {
 
 	private final CategoryService categoryService;
 
+	private final CategoryRepository categories;
+
 	private final CatalogReadService reads;
 
 	private final VariantService variantService;
@@ -49,14 +52,21 @@ class ProductServiceImpl implements ProductService {
 	private final Caller caller;
 
 	@Override
-	public Page<ProductResponse> list(Long categoryId, boolean includeInactive, Pageable pageable) {
+	public Page<ProductResponse> list(Long categoryId, boolean includeSubcategories, boolean includeInactive, Pageable pageable) {
 		Pageable page = Paging.sorted(pageable, NEWEST_FIRST, "createdAt", "name", "basePrice");
 		if (includeInactive && caller.isStaff()) {
 			// the console's list: inactive products stay in it with their status; never cached
-			Page<Product> found = (categoryId == null) ? products.findAll(page) : products.findByCategoryId(categoryId, page);
+			Page<Product> found;
+			if (categoryId == null) {
+				found = products.findAll(page);
+			} else if (includeSubcategories) {
+				found = products.findByCategoryIdIn(categories.findSubtree(categoryId), page);
+			} else {
+				found = products.findByCategoryId(categoryId, page);
+			}
 			return found.map(ProductResponse::from);
 		}
-		ProductPage found = reads.products(categoryId, page);
+		ProductPage found = reads.products(categoryId, includeSubcategories, page);
 		return new PageImpl<>(found.content(), page, found.totalElements());
 	}
 

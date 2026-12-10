@@ -30,6 +30,7 @@ export interface CatalogProductRow {
 export type CatalogStatus = "all" | "active" | "inactive";
 
 export interface AdminCatalog {
+  /** Every active category, subcategories included, each after its parent: a product may sit in any of them. */
   categories: CategoryResponse[];
   categoryTree: CatalogCategory[];
   products: CatalogProductRow[];
@@ -57,9 +58,9 @@ export async function getAdminCatalog(categoryId?: number, status: CatalogStatus
   const query = new URLSearchParams({ size: status === "active" ? String(SHOWN) : "1000" });
   if (status !== "active") query.set("includeInactive", "true");
   if (categoryId !== undefined) query.set("categoryId", String(categoryId));
-  const [tree, flatCats, page] = await Promise.all([
+  // the tree, not /api/categories: that one lists the top level only, so subcategories were missing
+  const [tree, page] = await Promise.all([
     api.categories.tree().catch(() => [] as CategoryResponse[]),
-    api.categories.list().catch(() => [] as CategoryResponse[]),
     serverGet<Page<ProductResponse>>(`/api/products?${query}`).then(
       (p) => p ?? api.products.list({ categoryId, size: SHOWN }).catch(() => null),
     ),
@@ -67,9 +68,9 @@ export async function getAdminCatalog(categoryId?: number, status: CatalogStatus
   const found = (page?.content ?? ([] as ProductResponse[])).filter((p) => status !== "inactive" || !p.active);
   const matching = status === "active" ? (page?.page.totalElements ?? found.length) : found.length;
 
-  const catName = new Map(flatCats.map((c) => [c.id, c.name]));
   const categoryTree: CatalogCategory[] = [];
   flatten(tree, 0, categoryTree);
+  const catName = new Map(categoryTree.map((c) => [c.id, c.name]));
 
   const products: CatalogProductRow[] = await Promise.all(
     found.slice(0, SHOWN).map(async (p) => {
@@ -89,7 +90,7 @@ export async function getAdminCatalog(categoryId?: number, status: CatalogStatus
     }),
   );
 
-  return { categories: flatCats, categoryTree, products, matching, status, categoryId: categoryId ?? null };
+  return { categories: categoryTree, categoryTree, products, matching, status, categoryId: categoryId ?? null };
 }
 
 export interface AdminProductDetail {
@@ -109,11 +110,13 @@ export async function getAdminProductDetail(id: number): Promise<AdminProductDet
   const [variants, images, cats] = await Promise.all([
     api.variants.listForProduct(id).catch(() => [] as ProductVariantResponse[]),
     api.images.listForProduct(id).catch(() => [] as ProductImageResponse[]),
-    api.categories.list().catch(() => [] as CategoryResponse[]),
+    api.categories.tree().catch(() => [] as CategoryResponse[]),
   ]);
+  const all: CatalogCategory[] = [];
+  flatten(cats, 0, all);
   return {
     product,
-    categoryName: cats.find((c) => c.id === product.categoryId)?.name ?? "—",
+    categoryName: all.find((c) => c.id === product.categoryId)?.name ?? "—",
     variants,
     images,
   };

@@ -314,3 +314,16 @@ A variant may have its own description (ADR-0022).
   form always sends the field, since a save without it clears it.
 - `components/product/ProductBuyPanel.tsx`, `app/product/[slug]/page.tsx`: the description under the buy panel is the
   chosen size's own, or the product's when the size has none; it changes as the shopper picks another size.
+
+## Twenty-third amendment, 10 December 2026
+
+A product may sit in a subcategory, and the storefront says so (ADR-0023). Until now the console offered the top
+level only, because `GET /api/categories` lists nothing below it.
+
+- `lib/server/adminCatalog.ts`, `components/admin/ProductModal.tsx`: the product form offers every category, written
+  "Parent › Child"; the catalogue and the product's page name a subcategory instead of showing "—".
+- `lib/server/promotions.ts`: a discount may target a subcategory.
+- `lib/server/catalog.ts`, `app/page.tsx`, `lib/api/endpoints/products.ts`: a shop tab, its count and Our Blends on the
+  home page include the products of the category's subcategories (`includeSubcategories=true`).
+- `lib/server/catalog.ts`, `lib/server/product.ts`, `lib/server/wishlist.ts`, `lib/utils/categoryTree.ts` (new): a product
+  in a subcategory is shown with that subcategory's name.
