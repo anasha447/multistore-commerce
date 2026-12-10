@@ -4,8 +4,7 @@ import { Shell } from "@/components/layout/Shell";
 import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { DesktopFooter } from "@/components/layout/DesktopFooter";
 import { LogoutButton } from "@/components/account/LogoutButton";
-import { getAccessToken, getCurrentUser, serverGet } from "@/lib/server/session";
-import type { AddressResponse, Page } from "@/lib/api";
+import { getAccessToken, getCurrentUser } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "My account", robots: { index: false, follow: false } };
@@ -20,14 +19,10 @@ export default async function AccountPage() {
   const token = await getAccessToken();
   if (!token) redirect("/login?next=/account");
 
-  const [user, addresses] = await Promise.all([
-    getCurrentUser(),
-    serverGet<Page<AddressResponse>>("/api/users/me/addresses"),
-  ]);
+  const user = await getCurrentUser();
   // staff have no customer page here: their profile is in the console (/admin/account)
   if (user && (user.roles.includes("ADMIN") || user.roles.includes("MANAGER"))) redirect("/admin");
   const name = user ? `${user.firstName} ${user.lastName}`.trim() : "Rider";
-  const addrCount = addresses?.page.totalElements ?? 0;
 
   const content = (
     <>
@@ -47,7 +42,7 @@ export default async function AccountPage() {
         </Link>
       </section>
 
-      <div className="group-label">Orders &amp; saved info</div>
+      <div className="group-label">Orders</div>
       <div className="row-group">
         <Link className="row-item" href="/orders">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -56,17 +51,6 @@ export default async function AccountPage() {
             <path d="M10 12h4" />
           </svg>
           <span className="grow">My orders</span>
-          {chev}
-        </Link>
-        <Link className="row-item" href="/account/addresses">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z" />
-            <circle cx="12" cy="10" r="3" />
-          </svg>
-          <span className="grow">Saved addresses</span>
-          <span className="meta">
-            {addrCount} saved
-          </span>
           {chev}
         </Link>
       </div>

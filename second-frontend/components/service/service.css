@@ -160,6 +160,10 @@
 
 .sv-order-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
 .sv-order-no { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.06em; color: var(--text-secondary); }
+/* the order number reads as plain text, not as a heading */
+.sv-order-ref { margin: 14px 0 0; font-family: var(--font-body); font-size: 16px; line-height: 1.4; color: var(--text-secondary); overflow-wrap: anywhere; }
+.sv-order-top .sv-order-ref { margin: 0; }
+.sv-order-ref b { font-weight: 600; color: var(--text-primary); letter-spacing: 0.01em; }
 
 /* ---------- my orders ---------- */
 .sv-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }

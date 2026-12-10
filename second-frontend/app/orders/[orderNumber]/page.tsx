@@ -46,7 +46,10 @@ function Order({ order, upi }: { order: OrderResponse; upi: UpiPayee | null }) {
   const cancellable = order.status === "PENDING" || order.status === "PAID";
   return (
     <div className="sv">
-      <ServiceHead kicker="My orders" title={`Order ${order.orderNumber}`}>
+      <ServiceHead kicker="My orders" title="Your order">
+        <p className="sv-order-ref">
+          Order number <b>{order.orderNumber}</b>
+        </p>
         <div className="sv-order-top">
           <StatusBadge status={order.status} />
           <span className="sv-order-no">Placed {formatOrderDate(order.createdAt, true)}</span>
