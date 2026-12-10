@@ -10,6 +10,16 @@ import type { CategoryResponse, ProductRequest, ProductResponse } from "@/lib/ap
 const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 /** Create/edit a product. On create the new id is returned so the caller can open its editor. */
+/** "Parent › Child": a subcategory is named with the categories above it, so two "Jackets" can be told apart. */
+function categoryPath(category: CategoryResponse, all: CategoryResponse[]): string {
+  const byId = new Map(all.map((c) => [c.id, c]));
+  const names = [category.name];
+  for (let up = category.parentId ? byId.get(category.parentId) : undefined; up && names.length < 8; up = up.parentId ? byId.get(up.parentId) : undefined) {
+    names.unshift(up.name);
+  }
+  return names.join(" › ");
+}
+
 export function ProductModal({
   initial,
   categories,
@@ -94,7 +104,7 @@ export function ProductModal({
         <Field label="Category" error={errors.categoryId}>
           <select className="text-input" value={form.categoryId} onChange={(e) => setForm((f) => ({ ...f, categoryId: e.target.value }))}>
             {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+              <option key={c.id} value={c.id}>{categoryPath(c, categories)}</option>
             ))}
           </select>
         </Field>

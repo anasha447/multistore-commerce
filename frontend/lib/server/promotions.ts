@@ -10,6 +10,7 @@ import type {
   Page,
   ProductResponse,
 } from "@/lib/api";
+import { allCategories } from "@/lib/utils/categoryTree";
 
 export interface DiscountRow extends DiscountResponse {
   targetName: string;
@@ -24,11 +25,12 @@ export interface PromotionsData {
 }
 
 export async function getPromotionsData(): Promise<PromotionsData> {
-  const [couponPage, cats, prodPage] = await Promise.all([
+  const [couponPage, tree, prodPage] = await Promise.all([
     serverGet<Page<CouponResponse>>("/api/coupons?page=0&size=100"),
-    api.categories.list().catch(() => [] as CategoryResponse[]),
+    api.categories.tree().catch(() => [] as CategoryResponse[]),
     api.products.list({ size: 100 }).catch(() => null),
   ]);
+  const cats = allCategories(tree); // a discount may target a subcategory too
 
   const products = prodPage?.content ?? ([] as ProductResponse[]);
   const prodName = new Map(products.map((p) => [p.id, p.name]));

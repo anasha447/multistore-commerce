@@ -27,7 +27,7 @@ async function getBlends(): Promise<BlendCardData[]> {
     const cats = await api.categories.list();
     const mate = cats.find((c) => c.name.trim().toLowerCase() === "mate");
     if (!mate) return [];
-    const page = await api.products.list({ categoryId: mate.id, size: 6 });
+    const page = await api.products.list({ categoryId: mate.id, includeSubcategories: true, size: 6 });
     // Design order: Masala → Lemon & Ginger → Raw; anything else follows.
     const rank = (slug: string, name: string) => {
       const key = blendKey(slug, name);
