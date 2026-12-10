@@ -5,6 +5,7 @@
 // own description is its story; a variant without one, or a product without variations, tells the product's (ADR-0022).
 import { createContext, useContext, useState } from "react";
 import type { ProductVariantView } from "@/lib/server/product";
+import { RichText } from "@/components/ui/RichText";
 
 interface Choice {
   chosen: number | null;
@@ -32,7 +33,7 @@ export function VariantStory({ productDescription, variants }: { productDescript
   return (
     <section className="pdp-story">
       <h2 className="pdp-label">The story</h2>
-      <p style={{ whiteSpace: "pre-line" }}>{text}</p>
+      <RichText text={text} className="pdp-story-text" />
     </section>
   );
 }

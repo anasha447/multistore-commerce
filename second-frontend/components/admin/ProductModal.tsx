@@ -3,12 +3,23 @@
 import { useState } from "react";
 import { Modal } from "./Modal";
 import { Field } from "./ui";
+import { DescriptionEditor } from "./DescriptionEditor";
 import { api, ApiError } from "@/lib/api";
 import type { CategoryResponse, ProductRequest, ProductResponse } from "@/lib/api";
 
 const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 /** Create/edit a product. On create the new id is returned so the caller can open its editor. */
+/** "Parent › Child": a subcategory is named with the categories above it, so two "Jackets" can be told apart. */
+function categoryPath(category: CategoryResponse, all: CategoryResponse[]): string {
+  const byId = new Map(all.map((c) => [c.id, c]));
+  const names = [category.name];
+  for (let up = category.parentId ? byId.get(category.parentId) : undefined; up && names.length < 8; up = up.parentId ? byId.get(up.parentId) : undefined) {
+    names.unshift(up.name);
+  }
+  return names.join(" › ");
+}
+
 export function ProductModal({
   initial,
   categories,
@@ -93,7 +104,7 @@ export function ProductModal({
         <Field label="Category" error={errors.categoryId}>
           <select className="text-input" value={form.categoryId} onChange={(e) => setForm((f) => ({ ...f, categoryId: e.target.value }))}>
             {categories.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
+              <option key={c.id} value={c.id}>{categoryPath(c, categories)}</option>
             ))}
           </select>
         </Field>
@@ -111,8 +122,8 @@ export function ProductModal({
           <input className="text-input" type="number" min="0" step="1" value={form.stock} onChange={(e) => setForm((f) => ({ ...f, stock: e.target.value }))} />
         </Field>
       )}
-      <Field label="Description">
-        <input className="text-input" value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
+      <Field label="Description" hint="Select words and use B, I or S to make them bold, italic or struck through; • makes the selected lines a bullet list.">
+        <DescriptionEditor value={form.description} onChange={(description) => setForm((f) => ({ ...f, description }))} />
       </Field>
     </Modal>
   );

@@ -362,6 +362,19 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
   font-family: var(--font-body); font-size: 15px;
 }
 textarea.text-input { padding: 10px 12px; min-height: 70px; resize: vertical; }
+
+/* description editor: toolbar of marks, and a box that grows with the text */
+.desc-editor { display: flex; flex-direction: column; gap: 8px; }
+.desc-toolbar { display: flex; align-items: center; gap: 6px; }
+.desc-tool {
+  width: 34px; height: 30px; display: grid; place-items: center;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-surface);
+  color: var(--text-primary); font-family: var(--font-body); font-size: 14px; cursor: pointer;
+}
+.desc-tool:hover { border-color: var(--steel); }
+.desc-tool:focus-visible { outline: 2px solid var(--cool); outline-offset: 1px; }
+.desc-count { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); }
+textarea.text-input.desc-text { min-height: 140px; resize: none; overflow: hidden; line-height: 1.55; }
 .text-input::placeholder { color: var(--text-secondary); opacity: .7; }
 .text-input:focus { outline: none; border-color: var(--cool); }
 .text-input:focus-visible { outline: 2px solid var(--cool); outline-offset: 1px; }

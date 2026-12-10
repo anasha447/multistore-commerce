@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Modal } from "./Modal";
 import { Field } from "./ui";
+import { DescriptionEditor } from "./DescriptionEditor";
 import { api, ApiError } from "@/lib/api";
 import type { ProductVariantRequest, ProductVariantResponse } from "@/lib/api";
 
@@ -104,12 +105,10 @@ export function VariantModal({
       </Field>
       {!initial?.defaultVariant && (
         <Field label="Description" hint="Shown when a customer picks this variation. Left empty, the product's description is shown.">
-          <textarea
-            className="text-input"
-            rows={5}
-            maxLength={4000}
+          <DescriptionEditor
             value={form.description}
-            onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+            onChange={(description) => setForm((f) => ({ ...f, description }))}
+            placeholder="What sets this one apart: the size, the colour, the fit."
           />
         </Field>
       )}

@@ -14,6 +14,7 @@ import "@/components/gear/gear.css";
 import "@/components/product/pdp.css";
 import { VariantChoiceProvider, VariantStory } from "@/components/product/VariantChoice";
 import { firstChoice } from "@/lib/utils/variantChoice";
+import { plainText } from "@/lib/utils/richText";
 
 // The product page, in the dark world: the framed gallery, then who it is, its price and sizes, the buttons, the
 // story from the catalog, and more from the same category. Nothing about the product is written here.
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const product = await getProductDetailBySlug(slug).catch(() => null);
   if (!product) return { title: "Gear" };
-  const description = (product.description ?? `${product.name}, from Adventure Dose's ${product.categoryName}.`).slice(0, 160);
+  const description = ((product.description && plainText(product.description)) || `${product.name}, from Adventure Dose's ${product.categoryName}.`).slice(0, 160);
   const photo = product.placeholder ? undefined : product.images[0];
   return {
     title: product.name,
