@@ -10,7 +10,7 @@ public interface ProductService {
 
 	/** categoryId filters exactly that category, not its children. */
 	/** Active products; with {@code includeInactive}, staff also get inactive ones, read live. Others: active only. */
-	Page<ProductResponse> list(Long categoryId, boolean includeInactive, Pageable pageable);
+	Page<ProductResponse> list(Long categoryId, boolean includeSubcategories, boolean includeInactive, Pageable pageable);
 
 	ProductResponse get(Long id);
 

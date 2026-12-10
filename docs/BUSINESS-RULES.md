@@ -39,6 +39,7 @@ Refresh token: 32 random bytes, base64url without padding; only its SHA-256 hex 
 - Create also creates the default variant with a generated SKU and the given `stockQuantity` (0 if missing).
 - Saving a product makes it active again. Delete sets it inactive. List shows active ones only; reads by id or slug also show inactive ones.
   Staff asking with `includeInactive=true` get inactive ones in the list too (the consoles' Deactivate and Reactivate).
+  With `includeSubcategories=true` and a `categoryId`, products of every active category below it are listed too (ADR-0023).
 
 **Variants**
 - List: active only, in creation order.
