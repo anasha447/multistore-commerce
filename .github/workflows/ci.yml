@@ -27,6 +27,10 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          # Not the key of the scan job: it ends first, and its few artifacts would be all this job finds
+          cache-dependency-path: |
+            backend/pom.xml
+            backend/.mvn/wrapper/maven-wrapper.properties
       # Maven Central drops a connection now and then
       - run: for _ in 1 2 3; do timeout 120 ./mvnw -B -ntp -q dependency:resolve dependency:resolve-plugins && break; sleep 10; done || true
       - run: ./mvnw -B -ntp verify
@@ -166,6 +170,10 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          # Its own cache: the plugin below is named in this file
+          cache-dependency-path: |
+            backend/pom.xml
+            .github/workflows/ci.yml
       # The pom alone lists direct dependencies only; the bill of materials has all of them.
       - name: List every backend dependency
         working-directory: backend
