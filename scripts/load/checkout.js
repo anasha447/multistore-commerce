@@ -30,7 +30,7 @@ const app = (method, path, body, token) => http.request(method, `${APP}${path}`,
 
 export function setup() {
   const token = app("POST", "/api/auth/login", { email: __ENV.ADMIN_EMAIL, password: __ENV.ADMIN_PASSWORD }).json("accessToken");
-  if (!token) throw new Error("admin sign-in failed: run the 59 checks once, they change the seeded password");
+  if (!token) throw new Error("admin sign-in failed: run the storefront checks once, they change the seeded password");
   const tag = Date.now().toString(36);
   const category = app("POST", "/api/categories", { name: `Load ${tag}`, slug: `load-${tag}`, displayOrder: 0 }, token).json("id");
   const product = app("POST", "/api/products", { categoryId: category, name: `Load ${tag}`, slug: `load-${tag}`, basePrice: 250, stockQuantity: STOCK }, token).json("id");

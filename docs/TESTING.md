@@ -66,7 +66,7 @@ disabled account}: expected status class. A new endpoint without a row fails.
 
 **Startup.** Blank secrets in `prod` stop the app. Migrations run from empty.
 
-## 4. Storefront smoke (the 59 checks, again)
+## 4. Storefront smoke (the 60 checks, again)
 
 Port the live script from 17 November 2026: sign-up, sign-in, refresh, cart, registered and guest checkout, replay, tracking, oversell refusal, admin product
 with image upload, staff creation, forced password change, role refusals, cross-store refusals, security headers, account lock. Both storefronts, production images,

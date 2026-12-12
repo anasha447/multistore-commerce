@@ -47,7 +47,7 @@ const app = (method, path, body, token) => http.request(method, `${APP}${path}`,
 // a catalog of 20 products in two categories, made for the run and deactivated after it
 export function setup() {
   const token = app("POST", "/api/auth/login", { email: __ENV.ADMIN_EMAIL, password: __ENV.ADMIN_PASSWORD }).json("accessToken");
-  if (!token) throw new Error("admin sign-in failed: run the 59 checks once, they change the seeded password");
+  if (!token) throw new Error("admin sign-in failed: run the storefront checks once, they change the seeded password");
   const tag = Date.now().toString(36);
   const categories = [0, 1].map((n) => app("POST", "/api/categories", { name: `Browse ${tag} ${n}`, slug: `browse-${tag}-${n}`, displayOrder: n }, token).json("id"));
   const made = Array.from({ length: 20 }, (_, n) => app("POST", "/api/products", {

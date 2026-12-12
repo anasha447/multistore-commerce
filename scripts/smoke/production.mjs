@@ -1,4 +1,4 @@
-// The 59 storefront checks (TESTING 4) against the production images, through Caddy, for both stores.
+// The 60 storefront checks (TESTING 4) against the production images, through Caddy, for both stores.
 // Start the stack first: node scripts/stack.mjs up. Every request carries the header Cloudflare's tunnel would add.
 // The first run changes each seeded admin password and keeps the new one in deploy/local/<store>.env.
 // Prints statuses only, never secrets.
@@ -18,6 +18,7 @@ const secret = () => `Mt-${randomBytes(12).toString("base64url")}9a`;
 const visitor = () => `198.51.${Math.floor(Math.random() * 256)}.${1 + Math.floor(Math.random() * 254)}`;
 const tag = Date.now().toString(36);
 
+const EXPECTED = 60; // a check that silently did not run fails the script: change this when adding one
 let count = 0, failures = 0;
 const check = (name, ok, detail = "") => {
   count++;
@@ -264,5 +265,6 @@ check("welcome mail went out", (await mails(`news-${tag}@example.com`)).length =
 
 await boss("DELETE", `/api/bff/api/products/${product}`);
 await boss("DELETE", `/api/bff/api/categories/${category}`);
-console.log(failures === 0 && count === 59 ? "ALL OK, 59 of 59" : `${count - failures} of ${count} passed`);
-process.exit(failures === 0 && count === 59 ? 0 : 1);
+const ok = failures === 0 && count === EXPECTED;
+console.log(`${ok ? "ALL OK, " : ""}${count - failures} of ${count} passed${count === EXPECTED ? "" : `, expected ${EXPECTED} checks`}`);
+process.exit(ok ? 0 : 1);

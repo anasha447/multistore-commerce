@@ -25,6 +25,11 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          # The backend job of ci fills this cache
+          cache-read-only: true
+          cache-dependency-path: |
+            backend/pom.xml
+            backend/.mvn/wrapper/maven-wrapper.properties
       - name: Ten times, in both orders
         env:
           LOGGING_LEVEL_COM_ECOMMERCE_STORE_CONFIG: DEBUG
@@ -46,7 +51,7 @@ jobs:
           echo "$failed of 10 failed"
           [ "$failed" = 0 ]
 
-  # The server's stack from fresh images: the 59 storefront checks through Caddy, then a restore of the backups.
+  # The server's stack from fresh images: the 60 storefront checks through Caddy, then a restore of the backups.
   stack:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -59,12 +64,17 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+          # The backend job of ci fills this cache
+          cache-read-only: true
+          cache-dependency-path: |
+            backend/pom.xml
+            backend/.mvn/wrapper/maven-wrapper.properties
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       - name: Start the stack
         run: node scripts/stack.mjs up
-      - name: 59 storefront checks
+      - name: 60 storefront checks
         run: node scripts/smoke/production.mjs
       - name: Restore the newest backups into an empty Postgres
         run: node scripts/restore-check.mjs
