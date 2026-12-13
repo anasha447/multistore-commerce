@@ -22,6 +22,7 @@ import { analyticsApi } from './endpoints/analytics';
 import { adminApi } from './endpoints/admin';
 import { contactApi } from './endpoints/contact';
 import { subscribersApi } from './endpoints/subscribers';
+import { fulfilmentApi } from './endpoints/fulfilment';
 
 /** Grouped façade over every endpoint module. */
 export const api = {
@@ -41,6 +42,7 @@ export const api = {
   admin: adminApi,
   contact: contactApi,
   subscribers: subscribersApi,
+  fulfilment: fulfilmentApi,
 };
 
 // Endpoint modules (also usable individually).
@@ -60,6 +62,7 @@ export { analyticsApi } from './endpoints/analytics';
 export { adminApi, type AdminUserListParams } from './endpoints/admin';
 export { contactApi } from './endpoints/contact';
 export { subscribersApi } from './endpoints/subscribers';
+export { fulfilmentApi } from './endpoints/fulfilment';
 
 // Core: error type, transport, config, token storage.
 export { ApiError, isApiError, type ApiErrorInit } from './errors';

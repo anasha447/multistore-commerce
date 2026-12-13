@@ -9,8 +9,11 @@ export function Modal({
   onClose,
   children,
   footer,
+  wide,
 }: {
   title: string;
+  /** A table inside: room for four columns. */
+  wide?: boolean;
   onClose: () => void;
   children: ReactNode;
   footer?: ReactNode;
@@ -30,7 +33,7 @@ export function Modal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="modal" role="dialog" aria-label={title} aria-modal="true">
+      <div className={`modal${wide ? " modal-wide" : ""}`} role="dialog" aria-label={title} aria-modal="true">
         <div className="modal-head">
           <h3>{title}</h3>
           <button className="icon-btn" type="button" onClick={onClose} aria-label="Close">

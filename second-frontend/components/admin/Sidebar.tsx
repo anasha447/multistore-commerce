@@ -9,6 +9,7 @@ interface NavItem {
   label: string;
   icon: keyof typeof icons;
   exact?: boolean;
+  adminOnly?: boolean;
 }
 interface NavGroup {
   section: string;
@@ -30,6 +31,7 @@ const NAV: NavGroup[] = [
     items: [
       { path: "/admin/catalog", label: "Catalog", icon: "catalog" },
       { path: "/admin/promos", label: "Promotions", icon: "promo" },
+      { path: "/admin/pod", label: "Print on demand", icon: "pod", adminOnly: true },
     ],
   },
   {
@@ -113,7 +115,7 @@ export function Sidebar({
           <div key={g.section} className="sb-group">
             <div className="sb-section">{g.section}</div>
             <nav className="sb-nav" aria-label={g.section}>
-              {g.items.map((it) => link(it, isActive(it)))}
+              {g.items.filter((it) => !it.adminOnly || isAdmin).map((it) => link(it, isActive(it)))}
             </nav>
           </div>
         ))}
