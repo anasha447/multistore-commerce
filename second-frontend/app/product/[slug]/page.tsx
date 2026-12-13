@@ -15,6 +15,8 @@ import "@/components/product/pdp.css";
 import { VariantChoiceProvider, VariantStory } from "@/components/product/VariantChoice";
 import { firstChoice } from "@/lib/utils/variantChoice";
 import { plainText } from "@/lib/utils/richText";
+import { ProductFaq } from "@/components/product/ProductFaq";
+import { sizeGuideFor } from "@/lib/server/sizeGuide";
 
 // The product page, in the dark world: the framed gallery, then who it is, its price and sizes, the buttons, the
 // story from the catalog, and more from the same category. Nothing about the product is written here.
@@ -84,6 +86,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const related = await getGearPage({ categoryId: product.categoryId, size: 5 });
   const more = related.items.filter((t) => t.id !== product.id).slice(0, 4);
   const basePrice = product.price;
+  const sizeGuide = sizeGuideFor(product.categorySlug);
 
   return (
     <VariantChoiceProvider initial={firstChoice(product.variants)}>
@@ -94,9 +97,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <ProductGallery images={product.images} placeholder={product.placeholder} />
           <div className="pdp-body">
             <ProductInfo product={product} />
-            <ProductBuyPanel variants={product.variants} basePrice={basePrice} />
+            <ProductBuyPanel variants={product.variants} basePrice={basePrice} sizeGuide={sizeGuide} productName={product.name} />
             <Assurance />
             <VariantStory productDescription={product.description} variants={product.variants} />
+            <ProductFaq hasSizeGuide={sizeGuide !== null} id="pdp-faq-m" />
           </div>
           <MoreFrom product={product} tiles={more} />
         </div>
@@ -111,9 +115,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
           <div className="pdp-dk-details">
             <ProductInfo product={product} />
-            <ProductBuyPanel variants={product.variants} basePrice={basePrice} sticky={false} />
+            <ProductBuyPanel variants={product.variants} basePrice={basePrice} sticky={false} sizeGuide={sizeGuide} productName={product.name} />
             <Assurance />
             <VariantStory productDescription={product.description} variants={product.variants} />
+            <ProductFaq hasSizeGuide={sizeGuide !== null} id="pdp-faq-d" />
           </div>
         </div>
         <MoreFrom product={product} tiles={more} />

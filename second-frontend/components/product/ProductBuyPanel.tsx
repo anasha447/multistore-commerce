@@ -6,6 +6,7 @@
 // On a phone the buttons are a bar fixed at the bottom (sticky); on a computer they sit in the column.
 import { useId } from "react";
 import { AddToCart } from "./AddToCart";
+import { SizeGuide } from "./SizeGuide";
 import type { ProductVariantView } from "@/lib/server/product";
 import { formatMoney } from "@/lib/utils/money";
 import { choosableVariants, firstChoice } from "@/lib/utils/variantChoice";
@@ -17,8 +18,13 @@ export function ProductBuyPanel({
   variants,
   basePrice,
   sticky = true,
+  sizeGuide = null,
+  productName = "",
 }: {
   variants: ProductVariantView[];
+  /** the subcategory's size chart (issue #253); null hides the Size guide button */
+  sizeGuide?: string | null;
+  productName?: string;
   /** shown when the product has no variant at all */
   basePrice: number;
   sticky?: boolean;
@@ -48,11 +54,16 @@ export function ProductBuyPanel({
         <span className="pdp-tax">Incl. of all taxes</span>
       </div>
 
+      {sized.length === 0 && sizeGuide && <SizeGuide src={sizeGuide} productName={productName} />}
+
       {sized.length > 0 && (
         <section className="pdp-sizes" aria-labelledby={sizeTitle}>
-          <h2 id={sizeTitle} className="pdp-label">
-            Size{chosen?.size ? <b>{chosen.size}</b> : null}
-          </h2>
+          <div className="pdp-size-head">
+            <h2 id={sizeTitle} className="pdp-label">
+              Size{chosen?.size ? <b>{chosen.size}</b> : null}
+            </h2>
+            {sizeGuide && <SizeGuide src={sizeGuide} productName={productName} />}
+          </div>
           <div className="size-row" role="radiogroup" aria-labelledby={sizeTitle}>
             {sized.map((v) => (
               <button

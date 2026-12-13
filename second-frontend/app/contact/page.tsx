@@ -5,8 +5,10 @@ import { DesktopFooter } from "@/components/layout/DesktopFooter";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { ServiceHead } from "@/components/service/OrderParts";
 import "@/components/service/service.css";
+import { pageMetadata } from "@/lib/seo";
+import { REFUND_DAYS, RETURN_DAYS, RETURNS_EMAIL, SHIPPING_DAYS } from "@/lib/policy";
 
-export const metadata = { title: "Contact" };
+export const metadata = pageMetadata("Contact", "Talk to Adventure Dose about an order, sizing or a return. Real riders read every message.");
 
 const EMAIL = "ride@adventuredose.com";
 
@@ -16,15 +18,15 @@ const faqs: { group: string; items: [string, string][] }[] = [
     group: "Orders & shipping",
     items: [
       ["Where is my order?", "Open My orders and choose the order: you'll see where it is, and its tracking number as soon as it ships. Ordered as a guest? Use Track an order with your order number and email."],
-      ["How long does shipping take?", "Shipping is free. Standard delivery takes 3–5 business days."],
-      ["Can I cancel an order?", "Yes, any time before it ships: from the order's page, or from Track an order with the order number and your email. If you paid online, we refund it within 5–7 business days. Once it has shipped, send us a message and we'll set up a return."],
+      ["How long does shipping take?", `Shipping is free, and every order ships within ${SHIPPING_DAYS}.`],
+      ["Can I cancel an order?", `Yes, any time before it ships: from the order's page, or from Track an order with the order number and your email. If you paid online, we refund it within ${REFUND_DAYS}. Once it has shipped, it can be returned instead.`],
     ],
   },
   {
     group: "Returns & refunds",
     items: [
-      ["What's the return window?", "30 days from delivery, no questions asked. Send us a message with your order number and we'll set it up."],
-      ["When do I get my refund?", "Within 5–7 business days of the return reaching us, to the way you paid."],
+      ["What's the return window?", `${RETURN_DAYS} days from delivery. Write to ${RETURNS_EMAIL} with your order number and the reason, and we'll reply with the next steps.`],
+      ["When do I get my refund?", `Within ${REFUND_DAYS} of the return reaching us, to the way you paid.`],
     ],
   },
   {
@@ -122,6 +124,9 @@ function Contact({ at }: { at: "m" | "d" }) {
             </div>
           ))}
         </div>
+        <p className="sv-faq-more">
+          The full rules are on <Link href="/shipping-returns">Shipping &amp; returns</Link>.
+        </p>
       </section>
     </div>
   );
