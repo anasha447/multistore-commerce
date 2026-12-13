@@ -1,6 +1,7 @@
 # ADR-0020: Adventure Dose sends print-on-demand orders to Qikink
 
 Status: accepted, 7 December 2026. Sandbox first; the live account is a separate step taken by the owner.
+Point 2 (`QIKINK_SKUS`) is replaced by ADR-0024: the links are kept in Postgres and edited in the console.
 
 ## Context
 

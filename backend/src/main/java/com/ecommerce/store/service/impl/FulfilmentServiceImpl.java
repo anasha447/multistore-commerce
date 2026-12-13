@@ -1,7 +1,6 @@
 package com.ecommerce.store.service.impl;
 
 import com.ecommerce.store.config.Qikink;
-import com.ecommerce.store.config.QikinkProperties;
 import com.ecommerce.store.dto.request.ShippingAddressRequest;
 import com.ecommerce.store.dto.request.UpdateOrderStatusRequest;
 import com.ecommerce.store.dto.request.UpdateShippingRequest;
@@ -12,6 +11,7 @@ import com.ecommerce.store.model.enums.FulfilmentStatus;
 import com.ecommerce.store.model.enums.OrderStatus;
 import com.ecommerce.store.model.enums.PaymentMethod;
 import com.ecommerce.store.repository.FulfilmentRepository;
+import com.ecommerce.store.repository.FulfilmentSkuRepository;
 import com.ecommerce.store.repository.OrderItemRepository;
 import com.ecommerce.store.repository.OrderRepository;
 import com.ecommerce.store.repository.UserRepository;
@@ -26,6 +26,7 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -85,7 +86,8 @@ class FulfilmentServiceImpl implements FulfilmentService {
 
 	private final Qikink qikink;
 
-	private final QikinkProperties settings;
+	/** Which variants Qikink makes: read per order, so a link saved in the console counts at once (ADR-0024). */
+	private final FulfilmentSkuRepository links;
 
 	private final JsonMapper json;
 
@@ -150,9 +152,10 @@ class FulfilmentServiceImpl implements FulfilmentService {
 		if (order.getStatus() != OrderStatus.PAID) {
 			return;
 		}
-		Map<String, String> skus = settings.skuMap();
 		List<OrderItem> lines = items.findByOrderIdOrderByLineNo(orderId);
-		List<OrderItem> ours = lines.stream().filter(line -> skus.containsKey(line.getSku())).toList();
+		Map<Long, FulfilmentSkuRepository.Link> made = links.findLinks(lines.stream().map(OrderItem::getVariantId)
+			.filter(Objects::nonNull).collect(Collectors.toSet()));
+		List<OrderItem> ours = lines.stream().filter(line -> made.containsKey(line.getVariantId())).toList();
 		if (ours.isEmpty()) {
 			return;
 		}
@@ -161,7 +164,7 @@ class FulfilmentServiceImpl implements FulfilmentService {
 			return;
 		}
 		if (ours.size() != lines.size()) {
-			hold(orderId, "Mixed order: " + lines.stream().filter(line -> !skus.containsKey(line.getSku())).map(OrderItem::getSku)
+			hold(orderId, "Mixed order: " + lines.stream().filter(line -> !made.containsKey(line.getVariantId())).map(OrderItem::getSku)
 				.collect(Collectors.joining(", ")) + " not made by Qikink; ship it yourself");
 			return;
 		}
@@ -170,7 +173,7 @@ class FulfilmentServiceImpl implements FulfilmentService {
 			return;
 		}
 		Qikink.NewOrder request = new Qikink.NewOrder(reference, order.getPaymentMethod() == PaymentMethod.COD, order.getTotal(),
-				lines.stream().map(line -> Qikink.Line.of(skus.get(line.getSku()), line.getQuantity(), line.getUnitPrice())).toList(),
+				lines.stream().map(line -> line(made.get(line.getVariantId()), line)).toList(),
 				address.get());
 		long externalId;
 		try {
@@ -194,6 +197,10 @@ class FulfilmentServiceImpl implements FulfilmentService {
 		fulfilments.sent(orderId, externalId, clock.instant());
 		meters.counter("store.fulfilment.sent").increment();
 		log.info("Order {} sent to Qikink as {}", order.getOrderNumber(), externalId);
+	}
+
+	private static Qikink.Line line(FulfilmentSkuRepository.Link link, OrderItem item) {
+		return new Qikink.Line(link.externalSku(), item.getQuantity(), item.getUnitPrice(), link.plain());
 	}
 
 	private Optional<Long> lookUp(String reference) {

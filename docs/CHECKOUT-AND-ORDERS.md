@@ -130,7 +130,8 @@ characters. Unique index; retry on collision. Tracking needs the number **and** 
 
 ## 7. Qikink (adventure only)
 
-ADR-0020. When an adventure order with only Qikink pieces (QIKINK_SKUS) reaches PAID, it is sent to Qikink after
+ADR-0020. When an adventure order with only Qikink pieces (variants linked on the console's Print on demand page,
+ADR-0024) reaches PAID, it is sent to Qikink after
 commit; cash on delivery goes when staff mark it dispatched. A job moves it to SHIPPED with the courier's AWB and then
 DELIVERED as Qikink reports. Mixed orders, refusals, Qikink's problem states and orders cancelled here after sending
 are held for staff in `fulfilments`; nothing is cancelled or refunded on its own. Matessa never has any of it.

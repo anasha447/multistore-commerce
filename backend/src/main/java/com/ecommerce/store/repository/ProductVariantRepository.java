@@ -16,6 +16,8 @@ public interface ProductVariantRepository extends JpaRepository<ProductVariant, 
 
 	boolean existsBySku(String sku);
 
+	Optional<ProductVariant> findBySku(String sku);
+
 	/** Changes to one product's variants wait for each other until commit; product ids never clash with other lock keys. */
 	@Query(nativeQuery = true, value = "select 1 from (select pg_advisory_xact_lock(:productId)) product")
 	int lockProduct(Long productId);

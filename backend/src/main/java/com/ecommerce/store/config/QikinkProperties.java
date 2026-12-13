@@ -9,7 +9,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * Qikink, the print-on-demand maker of the adventure store (ADR-0020). Off unless switched on, and refused in any
  * other store.
  *
- * @param skus our SKU and the Qikink "My Products" SKU, as {@code OUR-SKU=QIKINK-SKU,OTHER=THEIRS}; a Qikink catalogue
+ * @param skus only read once, to fill an empty link table (ADR-0024); the links live in Postgres and are edited in the
+ * console. Our SKU and the Qikink "My Products" SKU, as {@code OUR-SKU=QIKINK-SKU,OTHER=THEIRS}; a Qikink catalogue
  * SKU sent unprinted is written {@code OUR-SKU=plain:MRnHs-Bk-L} (the sandbox knows no "My Products")
  */
 @ConfigurationProperties("store.qikink")

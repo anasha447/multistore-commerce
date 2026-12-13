@@ -33,7 +33,8 @@ store:
     base-url: ${QIKINK_BASE_URL:https://sandbox.qikink.com}
     client-id: ${QIKINK_CLIENT_ID:}
     client-secret: ${QIKINK_CLIENT_SECRET:}
-    # our SKU=Qikink "My Products" SKU, comma separated
+    # our SKU=Qikink "My Products" SKU, comma separated: copied into the link table once, while it is empty (ADR-0024);
+    # after that the links are edited in the console and this can be removed
     skus: ${QIKINK_SKUS:}
 
 spring:
