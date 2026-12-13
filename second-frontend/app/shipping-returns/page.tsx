@@ -10,6 +10,7 @@ import { REFUND_DAYS, RETURN_DAYS, RETURNS_EMAIL, SHIPPING_DAYS } from "@/lib/po
 export const metadata = pageMetadata(
   "Shipping & returns",
   `Free shipping within ${SHIPPING_DAYS}. Returns within ${RETURN_DAYS} days of delivery: write to us with your order number and the reason.`,
+  "/shipping-returns",
 );
 
 const subject = encodeURIComponent("Return request");

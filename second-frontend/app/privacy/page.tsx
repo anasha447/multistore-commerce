@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/seo";
 
 // What the shop keeps about a shopper and why, in plain words. It describes what this storefront really does:
 // sign-in cookies, the cart in the browser, orders, messages and the newsletter; no ad or tracking scripts.
-export const metadata = pageMetadata("Privacy", "What Adventure Dose keeps about you, why, who else sees it and how long, in plain words.");
+export const metadata = pageMetadata("Privacy", "What Adventure Dose keeps about you, why, who else sees it and how long, in plain words.", "/privacy");
 
 const EMAIL = "ride@adventuredose.com";
 const UPDATED = "5 December 2026";

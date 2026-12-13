@@ -8,7 +8,7 @@ import "@/components/service/service.css";
 import { pageMetadata } from "@/lib/seo";
 import { REFUND_DAYS, RETURN_DAYS, RETURNS_EMAIL, SHIPPING_DAYS } from "@/lib/policy";
 
-export const metadata = pageMetadata("Contact", "Talk to Adventure Dose about an order, sizing or a return. Real riders read every message.");
+export const metadata = pageMetadata("Contact", "Talk to Adventure Dose about an order, sizing or a return. Real riders read every message.", "/contact");
 
 const EMAIL = "ride@adventuredose.com";
 

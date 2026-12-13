@@ -17,6 +17,8 @@ import { firstChoice } from "@/lib/utils/variantChoice";
 import { plainText } from "@/lib/utils/richText";
 import { ProductFaq } from "@/components/product/ProductFaq";
 import { sizeGuideFor } from "@/lib/server/sizeGuide";
+import { siteUrl } from "@/lib/server/siteUrl";
+import { JsonLd } from "@/components/JsonLd";
 
 // The product page, in the dark world: the framed gallery, then who it is, its price and sizes, the buttons, the
 // story from the catalog, and more from the same category. Nothing about the product is written here.
@@ -87,9 +89,30 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const more = related.items.filter((t) => t.id !== product.id).slice(0, 4);
   const basePrice = product.price;
   const sizeGuide = sizeGuideFor(product.categorySlug);
+  const base = await siteUrl();
+  const at = (path: string) => new URL(path, base).toString();
+  const buyable = product.variants.filter((v) => !v.defaultVariant || product.variants.length === 1);
+  const structured = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: (product.description && plainText(product.description)) || undefined,
+    sku: product.sku || undefined,
+    brand: { "@type": "Brand", name: "Adventure Dose" },
+    category: product.categoryName,
+    image: product.placeholder ? undefined : product.images.map((i) => at(i.url)),
+    offers: {
+      "@type": "Offer",
+      url: at(`/product/${product.slug}`),
+      priceCurrency: "INR",
+      price: product.price.toFixed(2),
+      availability: buyable.some((v) => v.available) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    },
+  };
 
   return (
     <VariantChoiceProvider initial={firstChoice(product.variants)}>
+      <JsonLd data={structured} />
       {/* Mobile (< lg): the gallery full width, the details below, Add to cart fixed at the bottom */}
       <div className="lg:hidden">
         <div className="shell pdp-page">

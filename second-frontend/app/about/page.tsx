@@ -11,7 +11,7 @@ import { pageMetadata } from "@/lib/seo";
 // Who we are, told by the founder in four short chapters on the dark field: the rider, how the gear is made, the mark
 // it carries, and the manifesto on a full-width photo from the road, signed. Then only the footer. Nothing here claims
 // what we cannot show.
-export const metadata = pageMetadata("About", "Why Adventure Dose exists: the need for one more pass, one more launch. Gear made from the miles and the mountains seen from the sky.");
+export const metadata = pageMetadata("About", "Why Adventure Dose exists: the need for one more pass, one more launch. Gear made from the miles and the mountains seen from the sky.", "/about");
 
 const DISCIPLINES = [
   {
