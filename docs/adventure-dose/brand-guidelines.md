@@ -186,7 +186,7 @@ Motion is the brand ("Not passive"), but it always has a reason: show the way in
 
 From `brand_identity.md`, applied to UI words:
 
-- First person, rider to rider: "I tested this at 4,000 m", not "Premium quality".
+- Rider to rider, never corporate: "I" in the founder's story (About, flight log), "we" in the shop and service pages (`brand_identity.md` §5). "Tested at 4,000 m", not "Premium quality".
 - Short and physical: altitude, asphalt, wind, launch, drop, field-tested.
 - Buttons say the action: `SHOP NOW`, `VIEW GEAR ↗`, `JOIN THE DROP`. Never "Discover", "Elevate", "Curated".
 - Telemetry style for small cues: `ALT 2,140 M`, `DROP 03 / 06`.

@@ -8,11 +8,12 @@ import { GearSortSelect } from "@/components/gear/GearSortSelect";
 import { ComingSoon } from "@/components/gear/ComingSoon";
 import { getGearCategories, getGearPage, isGearSort, type GearCategory, type GearPage, type GearSort } from "@/lib/server/catalog";
 import "@/components/gear/gear.css";
+import { pageMetadata } from "@/lib/seo";
 
 // The shop: every product of the store, or one category's, as gear tiles with their prices. The category, the page
 // and the sort are in the address, so the back button, a reload and a shared link all show the same thing.
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Shop" };
+export const metadata = pageMetadata("Shop", "Helmets, apparel and printed art from Adventure Dose. Gear that has been there, on the road and in the air.");
 
 /** Tiles per page: three rows of four on a computer, six rows of two on a phone. */
 const PAGE_SIZE = 12;

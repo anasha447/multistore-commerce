@@ -12,3 +12,12 @@ export const DEFAULT_SHARE_IMAGE = {
   height: 832,
   alt: "A rider in the Adventure Dose helmet on a forest road at golden hour",
 };
+
+/** A public page's title and description, its share preview included (otherwise the root's description shows). */
+export function pageMetadata(title: string, description: string) {
+  return {
+    title,
+    description,
+    openGraph: { ...SHARE_DEFAULTS, title: `${title} — Adventure Dose`, description, images: [DEFAULT_SHARE_IMAGE] },
+  };
+}

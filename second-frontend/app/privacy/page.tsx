@@ -4,10 +4,11 @@ import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { DesktopFooter } from "@/components/layout/DesktopFooter";
 import { ServiceHead } from "@/components/service/OrderParts";
 import "@/components/service/service.css";
+import { pageMetadata } from "@/lib/seo";
 
 // What the shop keeps about a shopper and why, in plain words. It describes what this storefront really does:
 // sign-in cookies, the cart in the browser, orders, messages and the newsletter; no ad or tracking scripts.
-export const metadata = { title: "Privacy" };
+export const metadata = pageMetadata("Privacy", "What Adventure Dose keeps about you, why, who else sees it and how long, in plain words.");
 
 const EMAIL = "ride@adventuredose.com";
 const UPDATED = "5 December 2026";
