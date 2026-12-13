@@ -91,6 +91,7 @@ class SecurityConfig {
 		// admin
 		requests.requestMatchers("/api/admin/users/**").hasRole(admin);
 		requests.requestMatchers(GET, "/api/analytics/customers").hasRole(admin);
+		requests.requestMatchers("/api/fulfilment/**", "/api/variants/*/fulfilment").hasRole(admin);
 
 		// staff
 		requests.requestMatchers(GET, "/api/orders/admin", "/api/contact", "/api/subscribers", "/api/analytics/**",

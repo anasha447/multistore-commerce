@@ -1,6 +1,6 @@
 # API contract
 
-92 endpoints, frozen for v1 (the 92nd, guest cancel, was added in December 2026). Extracted from the old backend's source and checked against what both storefronts call.
+96 endpoints, frozen for v1 (the 92nd, guest cancel, was added in December 2026; the four of `fulfilment`, adventure only, on 14 December 2026, ADR-0024). Extracted from the old backend's source and checked against what both storefronts call.
 Exact fields and validation are in `CONTRACT-DTOS.md`.
 
 ## 1. Conventions every endpoint follows
@@ -165,6 +165,17 @@ An account whose password must be changed gets a token without roles: it can rea
 | PUT | `/api/orders/{id}/status` | staff | `OrderResponse` | 200 |  |  |
 | PUT | `/api/orders/{id}/shipping` | staff | `OrderResponse` | 200 |  |  |
 
+### fulfilment (4)
+
+Adventure only (ADR-0024): with Qikink off, as in Matessa, each answers `404`.
+
+| Method | Path | Access | Returns | Status | Read from | Limit |
+|---|---|---|---|---|---|---|
+| GET | `/api/fulfilment/products` | admin | `Page<FulfilmentProductResponse>` | 200 | live |  |
+| GET | `/api/fulfilment/products/{productId}` | admin | `List<FulfilmentVariantResponse>` | 200 | live |  |
+| PUT | `/api/variants/{id}/fulfilment` | admin | `FulfilmentVariantResponse` | 200 |  |  |
+| DELETE | `/api/variants/{id}/fulfilment` | admin | `void` | 204 |  |  |
+
 ### analytics (10)
 
 | Method | Path | Access | Returns | Status | Read from | Limit |
@@ -227,6 +238,18 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 - `GET /api/orders/payment-methods` answers `{ "methods": ["COD"] }` in production, and `{ "methods": ["COD", "UPI"] }` in the adventure store when UPI is on (ADR-0021).
 - Tracking needs `number` and `email`: a guest order's own email, or the email of the account an order belongs to.
 - `shippingMethod` is free text, at most 64 characters.
+
+**Fulfilment** (adventure only, ADR-0024)
+- A variant with a Qikink SKU is made and shipped by Qikink; one without is shipped by us. The link is read when an
+  order reaches PAID, never cached, so a saved link counts for the next order.
+- `GET /api/fulfilment/products` lists every product, inactive ones too, newest first (`sort`: `createdAt`, `name`),
+  with `variants` (its active variants) and `linked` (how many of them have a Qikink SKU). `complete=false` keeps
+  products with `linked < variants`, `complete=true` those with `linked = variants`; `search` matches the product
+  name, our SKU or the Qikink SKU, ignoring case.
+- `GET /api/fulfilment/products/{productId}` lists the product's active variants in creation order, `qikinkSku` null
+  when not linked. An unknown product is `404`.
+- `PUT /api/variants/{id}/fulfilment` links or relinks; `plain` null is false. `DELETE` unlinks and answers `204`
+  even when there was no link. An unknown variant is `404`.
 
 **Analytics**
 - Formulas are in `BUSINESS-RULES.md`, section 6. Money figures count orders with payment `COMPLETED`; orders by state count every order except cancelled ones.
