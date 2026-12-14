@@ -5,7 +5,7 @@ import { siteUrl } from "@/lib/server/siteUrl";
 // The public pages and every active product. Built per request from the shared catalog reads (a minute old at most).
 export const dynamic = "force-dynamic";
 
-const PAGES = ["/", "/shop", "/about", "/contact", "/shipping-returns", "/track", "/privacy"];
+const PAGES = ["/", "/shop", "/about", "/contact", "/track", "/privacy"];
 const PAGE_SIZE = 100;
 const MAX_PAGES = 20;
 

@@ -125,7 +125,7 @@ function Contact({ at }: { at: "m" | "d" }) {
           ))}
         </div>
         <p className="sv-faq-more">
-          The full rules are on <Link href="/shipping-returns">Shipping &amp; returns</Link>.
+          The full rules are on <Link href="/privacy#returns">Shipping &amp; returns</Link>.
         </p>
       </section>
     </div>

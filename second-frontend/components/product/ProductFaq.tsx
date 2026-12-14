@@ -46,7 +46,7 @@ export function ProductFaq({ hasSizeGuide, id }: { hasSizeGuide: boolean; id: st
         ))}
       </div>
       <p className="pdp-faq-more">
-        More on <Link href="/shipping-returns">Shipping &amp; returns</Link>
+        More on <Link href="/privacy#shipping">Shipping &amp; returns</Link>
       </p>
     </section>
   );
