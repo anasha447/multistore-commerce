@@ -254,6 +254,21 @@
 .pdp-faq a, .pdp-faq-more a { color: #eef1f4; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 .pdp-faq-more { margin: 12px 0 0; font-size: 14px; color: #9aa7b5; }
 @media (prefers-reduced-motion: reduce) { .pdp-faq summary::after { transition: none; } }
+/* desktop: its own band between the product and "More from", heading left, questions right */
+.pdp-faq-wide {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: clamp(32px, 5vw, 96px);
+  align-items: start;
+  padding: clamp(48px, 6vw, 88px) clamp(16px, 5vw, 64px);
+  border-top: 1px solid var(--border);
+}
+.pdp-faq-wide .pdp-more-title em { font-style: normal; color: var(--accent); }
+.pdp-faq-intro { margin: 16px 0 0; max-width: 34ch; font-size: 15px; line-height: 1.6; color: #9aa7b5; }
+.pdp-faq-wide .pdp-faq-more { margin-top: 20px; }
+.pdp-faq-wide summary { min-height: 60px; font-size: 17px; }
+.pdp-faq-wide details p { font-size: 16px; }
 
 /* ---------- more from the category ---------- */
 .pdp-more { padding: clamp(40px, 6vw, 80px) clamp(16px, 5vw, 64px) clamp(48px, 6vw, 88px); border-top: 1px solid var(--border); }
