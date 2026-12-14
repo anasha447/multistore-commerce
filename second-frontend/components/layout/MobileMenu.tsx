@@ -111,7 +111,7 @@ export function MobileMenu() {
               <div className="drawer-nav">{list(YOU)}</div>
               <div className="drawer-foot">
                 <Link href="/privacy" onClick={() => setOpen(false)}>
-                  Privacy
+                  Shipping, returns &amp; privacy
                 </Link>
               </div>
             </nav>
