@@ -30,12 +30,12 @@ const jetBrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains",
 });
 
-const DESCRIPTION = "Riding and flying gear built in the air and on the road: helmets, apparel and artwork. Every piece has a story.";
+const DESCRIPTION = "Chasing altitude. Covering miles. Helmets, apparel and printed art from real rides and flights, each piece with a story.";
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: await siteUrl(),
-    title: { default: "Adventure Dose — Built for the drop", template: "%s — Adventure Dose" },
+    title: { default: "Adventure Dose — Chasing altitude. Covering miles.", template: "%s — Adventure Dose" },
     description: DESCRIPTION,
     applicationName: "Adventure Dose",
     openGraph: { ...SHARE_DEFAULTS, description: DESCRIPTION, images: [DEFAULT_SHARE_IMAGE] },

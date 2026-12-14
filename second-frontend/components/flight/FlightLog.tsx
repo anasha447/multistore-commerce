@@ -301,7 +301,7 @@ export function FlightLog() {
       measure();
       const proxy = { p: 0 };
       const offset = parseFloat(getComputedStyle(stage).top) || 0;
-      // when it lies under the NO RISK section (no-risk.css), the flight waits for that section's hold to end
+      // when it lies under the TWO WORLDS section (no-risk.css), the flight waits for that section's hold to end
       const lead = () => {
         const prev = root.previousElementSibling;
         return prev instanceof HTMLElement && prev.matches(".nr.is-live") ? prev.offsetHeight - window.innerHeight : 0;

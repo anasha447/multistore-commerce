@@ -53,7 +53,7 @@
 .nr-face-right { right: 0; }
 .nr-face-right img { transform: translateX(var(--nr-out)); }
 
-/* the words: NO / RISK, a short orange rule, NO / STORY, stacked in the middle */
+/* the words: TWO / WORLDS, a short orange rule, ONE / DOSE, stacked in the middle */
 .nr-title {
   position: relative;
   z-index: 2;
@@ -82,7 +82,7 @@
   border-radius: 2px;
   transform-origin: center;
 }
-/* STORY: an outline, and the orange fill laid exactly over it (the fill is wiped in from the left) */
+/* DOSE: an outline, and the orange fill laid exactly over it (the fill is wiped in from the left) */
 .nr-story { position: relative; display: block; }
 .nr-outline { display: block; color: transparent; -webkit-text-stroke: 1.5px var(--accent); text-shadow: none; }
 .nr-fill {

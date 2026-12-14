@@ -92,7 +92,7 @@
 .sb-brand-name { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
 /* the winged helmet, filled with the light ink as a mask (brand guidelines §5: never an inverted bitmap) */
 .sb-logo {
-  display: block; flex: 0 0 auto; width: 35px; height: 35px;
+  display: block; flex: 0 0 auto; width: 70px; height: 70px;
   background-color: var(--fog);
   -webkit-mask: url("/logo/logo.webp") no-repeat center / contain;
           mask: url("/logo/logo.webp") no-repeat center / contain;

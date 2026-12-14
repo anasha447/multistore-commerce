@@ -209,6 +209,67 @@
 .pdp-story-text li::marker { color: var(--accent); }
 .pdp-story-text strong { color: var(--text-primary); font-weight: 600; }
 
+/* ---------- size guide (issue #253) ---------- */
+.pdp-size-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pdp-size-head .pdp-label { margin-bottom: 12px; }
+.pdp-size-guide {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 2px;
+  background: none; border: 0; cursor: pointer;
+  font-family: var(--font-action); font-weight: 600; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #eef1f4;
+  text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 5px;
+}
+.pdp-size-guide svg { color: var(--accent); }
+.pdp-size-guide:hover { color: #fff; }
+.pdp-size-guide:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.pdp-guide { padding: 0; border: 0; background: none; max-width: min(920px, 94vw); max-height: 92svh; margin: auto; color: #eef1f4; }
+.pdp-guide::backdrop { background: rgba(11, 13, 16, 0.78); }
+.pdp-guide-card { background: #1c2128; border: 1px solid rgba(238, 241, 244, 0.12); border-radius: 12px; padding: 16px 16px 18px; overflow: auto; max-height: 92svh; }
+.pdp-guide-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.pdp-guide-head h2 { margin: 0; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: 20px; letter-spacing: 0.03em; }
+.pdp-guide-close { display: grid; place-items: center; width: 44px; height: 44px; background: none; border: 0; color: #eef1f4; cursor: pointer; border-radius: 8px; }
+.pdp-guide-close:hover { background: rgba(238, 241, 244, 0.08); }
+.pdp-guide img { display: block; width: 100%; height: auto; border-radius: 8px; background: #eef1f4; }
+.pdp-guide p { margin: 12px 0 0; font-size: 14px; color: #9aa7b5; }
+@media (prefers-reduced-motion: no-preference) {
+  .pdp-guide[open] { animation: pdp-guide-in 0.18s ease-out; }
+  @keyframes pdp-guide-in { from { opacity: 0; transform: translateY(8px); } }
+}
+
+/* ---------- questions (issue #253) ---------- */
+.pdp-faq { margin-top: 28px; }
+.pdp-faq-list { border-top: 1px solid var(--border); }
+.pdp-faq details { border-bottom: 1px solid var(--border); }
+.pdp-faq summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 52px; padding: 10px 0; cursor: pointer; list-style: none;
+  font-size: 15px; font-weight: 600; color: #eef1f4;
+}
+.pdp-faq summary::-webkit-details-marker { display: none; }
+.pdp-faq summary::after { content: "+"; flex: none; font-family: var(--font-mono); font-size: 18px; color: #9aa7b5; transition: transform 0.2s ease-out; }
+.pdp-faq details[open] summary::after { transform: rotate(45deg); color: var(--accent); }
+.pdp-faq summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.pdp-faq details p { margin: 0 0 16px; max-width: 62ch; font-size: 15px; line-height: 1.65; color: #9aa7b5; }
+.pdp-faq a, .pdp-faq-more a { color: #eef1f4; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.pdp-faq-more { margin: 12px 0 0; font-size: 14px; color: #9aa7b5; }
+@media (prefers-reduced-motion: reduce) { .pdp-faq summary::after { transition: none; } }
+/* desktop: its own band between the product and "More from", heading left, questions right */
+.pdp-faq-wide {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: clamp(32px, 5vw, 96px);
+  align-items: start;
+  padding: clamp(48px, 6vw, 88px) clamp(16px, 5vw, 64px);
+  border-top: 1px solid var(--border);
+}
+.pdp-faq-wide .pdp-more-title em { font-style: normal; color: var(--accent); }
+.pdp-faq-intro { margin: 16px 0 0; max-width: 34ch; font-size: 15px; line-height: 1.6; color: #9aa7b5; }
+.pdp-faq-wide .pdp-faq-more { margin-top: 20px; }
+.pdp-faq-wide summary { min-height: 60px; font-size: 17px; }
+.pdp-faq-wide details p { font-size: 16px; }
+
 /* ---------- more from the category ---------- */
 .pdp-more { padding: clamp(40px, 6vw, 80px) clamp(16px, 5vw, 64px) clamp(48px, 6vw, 88px); border-top: 1px solid var(--border); }
 .pdp-more-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: clamp(18px, 2.4vw, 28px); }

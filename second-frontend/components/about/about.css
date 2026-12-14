@@ -42,7 +42,8 @@ body:has(.ab-page) { background: #14171c; }
   text-transform: uppercase;
   letter-spacing: 0.02em;
   line-height: 0.98;
-  font-size: clamp(36px, 6.4vw, 84px);
+  /* each phrase on one line from tablet width up: the column is about 13.4 letters of this size wide */
+  font-size: clamp(36px, 6.2vw, 68px);
   color: var(--ab-ink);
 }
 .ab-title span { display: block; }
@@ -62,8 +63,7 @@ body:has(.ab-page) { background: #14171c; }
 .ab-ch-3 .ab-photo { border-color: rgba(255, 107, 26, 0.3); }
 .ab-ch-2 { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
 .ab-ch-2 .ab-photo { order: 2; }
-.ab-ch-3 { align-items: start; }
-.ab-ch-3 .ab-photo { position: sticky; top: 112px; }
+.ab-ch-3 { align-items: center; }
 
 .ab-photo {
   position: relative;
@@ -251,7 +251,6 @@ body:has(.ab-page) { background: #14171c; }
 .shell.ab-page .ab-ch-2 { grid-template-columns: minmax(0, 1fr); gap: 28px; }
 .shell.ab-page .ab-ch-2 .ab-photo { order: 0; justify-self: end; }
 .shell.ab-page .ab-ch .ab-photo { width: 86%; }
-.shell.ab-page .ab-ch-3 .ab-photo { position: relative; top: 0; }
 /* the last photo stands on its own at 4:5, cropped to keep the rider's face and the front of the motorcycle, and fades
    into the dark where the text starts */
 .shell.ab-page .ab-drop { display: block; min-height: 0; background: var(--bg-page); }
