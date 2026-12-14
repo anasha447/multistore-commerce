@@ -4,8 +4,9 @@
 // One camera over one world. The world is the mountain photo (its pixels, y down); every other picture is laid into it
 // at the spot measured from the photos, so the camera can pull back from the face to the full figure to the mountain
 // without a jump:
-//   scene 1  the face on the dark field with thin topographic lines. Every 7 s he puts the helmet on or takes it off;
-//            the cursor (or, when the hand rests, an idle sweep) trades face and helmet where it passes.
+//   scene 1  the face on the dark field with thin topographic lines. It opens with the helmet on; a second later it
+//            lifts off, the face rests 5 s, the helmet comes back down, rests 5 s, and so on. The edge that moves is a
+//            mountain ridge with contour lines trailing it in orange, like the brand's topographic pattern. The cursor (or, when the hand rests, an idle sweep) trades face and helmet where it passes.
 //   scene 2  scroll: the helmet clears, the camera pulls back, the full figure appears below the portrait's chest and
 //            the portrait lets go once the camera is far enough back.
 //   scene 3  the dark field gives way to the mountain, arriving through contour bands with an orange edge.
@@ -78,8 +79,11 @@ const LOOK = {
   glowStrength: 1,
 };
 
-/** Helmet on, helmet off: each state holds this long; the change itself takes `change` seconds. */
-const SWAP = { hold: 7, change: 1.3 };
+/**
+ * Helmet on, helmet off: the hero opens with it on and starts lifting it `first` seconds after the scene appears; each
+ * state then rests `hold` seconds after its change, which takes `change` seconds.
+ */
+const SWAP = { first: 1, hold: 5, change: 1.6 };
 /** The idle cursor: after the hand rests this long, it sweeps the face (one leg), then pauses. */
 const IDLE = { after: 2.2, leg: 2.5, pause: 3 };
 const TRAIL = { fade: 1.8, radius: 0.085, flow: 0.04, spread: 0.9, threshold: 0.1 };
@@ -315,11 +319,21 @@ void main() {
 
   // ---- the trail: where the hand passes, the face and the helmet trade places (scene 1 only)
   float trail = smoothstep(uThreshold, uThreshold + 0.05, texture2D(tTrail, vUv).r) * uHelmetMix;
-  float edge = mix(-0.1, 1.1, uSwap);
-  float wave = snoise(vec3(huv.x * 5.0, uTime * 0.4, 3.0)) * 0.025;
-  float onHead = 1.0 - smoothstep(edge - 0.025, edge + 0.025, huv.y + wave);
+  // the edge between helmet and face is a mountain ridge while it moves (sharp ridged peaks, drifting slowly), and
+  // flattens out as it settles; three contour lines follow it on the helmet's side, the brand's topographic lines
+  float edge = mix(-0.15, 1.15, uSwap);
+  float ridge = (1.0 - abs(snoise(vec3(huv.x * 2.4, 1.7, uTime * 0.12)))) * 0.65
+              + (1.0 - abs(snoise(vec3(huv.x * 6.0, 4.1, uTime * 0.2)))) * 0.35;
+  float wave = (ridge - 0.62) * 0.11 * uSwapMoving + snoise(vec3(huv.x * 5.0, uTime * 0.4, 3.0)) * 0.012;
+  float onHead = 1.0 - smoothstep(edge - 0.018, edge + 0.018, huv.y + wave);
   float show = mix(onHead, 1.0 - onHead, trail);
-  float scan = (1.0 - smoothstep(0.0, 0.006, abs(huv.y + wave - edge))) * helmetAlpha * uSwapMoving * (1.0 - trail);
+  float scan = 1.0 - smoothstep(0.0, 0.006, abs(huv.y + wave - edge));
+  for (int k = 1; k <= 3; k++) {
+    float fk = float(k);
+    float dk = huv.y + wave * (1.0 + 0.45 * fk) - edge + 0.04 * fk;
+    scan += (1.0 - smoothstep(0.0, 0.0035, abs(dk))) * (0.75 - 0.2 * fk);
+  }
+  scan = min(scan, 1.0) * helmetAlpha * uSwapMoving * (1.0 - trail);
 
   // ---- compose
   float glow = 1.0 - smoothstep(0.0, uGlowRadius * uV0, distance(world, uEyes));
@@ -613,7 +627,7 @@ export async function startHeroScene(canvas: HTMLCanvasElement, onFirstFrame: ()
   const look = { x: 0, y: 0 };
   const eased = { x: 0.5, y: 0.5 };
   const brush = { x: -1, y: -1, pace: 0, idleClock: 0 };
-  const swap = { clock: 0, progress: 0 };
+  const swap = { clock: 0, progress: 1 };
 
   /** The idle cursor: a sweep across the face, alternating direction, then a pause (reference: 2.5 s legs). */
   const idlePosition = (clock: number) => {
@@ -642,8 +656,9 @@ export async function startHeroScene(canvas: HTMLCanvasElement, onFirstFrame: ()
     u.uMountainMix.value = smooth(STAGE.mountain, progress);
 
     // ---- helmet on, helmet off: a clock that only runs while the hero is drawn
-    if (elapsed > LOOK.revealSeconds) swap.clock += dt;
-    const wearing = Math.floor(swap.clock / SWAP.hold) % 2 === 1;
+    swap.clock += dt;
+    const leg = SWAP.change + SWAP.hold;
+    const wearing = swap.clock < SWAP.first || Math.floor((swap.clock - SWAP.first) / leg) % 2 === 1;
     swap.progress = clamp01(swap.progress + ((wearing ? 1 : -1) * dt) / SWAP.change);
     u.uSwap.value = easeInOut(swap.progress);
     u.uSwapMoving.value = Math.sin(Math.PI * swap.progress);

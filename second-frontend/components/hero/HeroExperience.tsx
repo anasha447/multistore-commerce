@@ -1,7 +1,7 @@
 "use client";
 
 // The Adventure Dose campaign: a pinned stage the visitor scrolls through (heroScene.ts draws it). It opens on the
-// founder's face on the dark field (helmet on and off every 7 s, the cursor trading face and helmet), then the camera
+// founder's face on the dark field (opens with the helmet on, lifts it after a second, then on and off every 5 s, the cursor trading face and helmet), then the camera
 // pulls back to the full figure, the field turns into the dawn mountains around him, and he stands on the slab under
 // "ADVENTURE / DOSE", one paraglider on each side.
 // GSAP ScrollTrigger turns the scroll into one 0..1 progress (smoothed by `scrub`), Lenis smooths the scroll itself.
