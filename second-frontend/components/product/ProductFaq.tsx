@@ -6,19 +6,11 @@ import { REFUND_DAYS, RETURN_DAYS, RETURNS_EMAIL, SHIPPING_DAYS } from "@/lib/po
 
 // On a phone it follows the description; on desktop (`wide`) it is its own band under the product, heading on the
 // left and the questions on the right, like "More from" below it.
-export function ProductFaq({ hasSizeGuide, id, wide = false }: { hasSizeGuide: boolean; id: string; wide?: boolean }) {
+export function ProductFaq({ id, wide = false }: { id: string; wide?: boolean }) {
   const items: [string, React.ReactNode][] = [
     [
       "When will it ship?",
       <>Shipping is free, and your order ships within {SHIPPING_DAYS}. Pieces printed for you are made inside those days.</>,
-    ],
-    [
-      "How do I choose my size?",
-      hasSizeGuide ? (
-        <>Open the Size guide next to the sizes and measure yourself against it. Between two sizes? <Link href="/contact">Send us your measurement</Link> and we&apos;ll help.</>
-      ) : (
-        <><Link href="/contact">Send us your measurement</Link> and we&apos;ll tell you which size fits.</>
-      ),
     ],
     [
       "Can I return it?",
@@ -57,7 +49,7 @@ export function ProductFaq({ hasSizeGuide, id, wide = false }: { hasSizeGuide: b
           <h2 id={id} className="pdp-more-title">
             Good to <em>know</em>
           </h2>
-          <p className="pdp-faq-intro">Shipping, sizes, returns and cancelling, answered before you ask.</p>
+          <p className="pdp-faq-intro">Shipping, returns and cancelling, answered before you ask.</p>
           {more}
         </div>
         {list}

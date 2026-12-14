@@ -123,7 +123,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <ProductBuyPanel variants={product.variants} basePrice={basePrice} sizeGuide={sizeGuide} productName={product.name} />
             <Assurance />
             <VariantStory productDescription={product.description} variants={product.variants} />
-            <ProductFaq hasSizeGuide={sizeGuide !== null} id="pdp-faq-m" />
+            <ProductFaq id="pdp-faq-m" />
           </div>
           <MoreFrom product={product} tiles={more} />
         </div>
@@ -143,7 +143,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <VariantStory productDescription={product.description} variants={product.variants} />
           </div>
         </div>
-        <ProductFaq hasSizeGuide={sizeGuide !== null} id="pdp-faq-d" wide />
+        <ProductFaq id="pdp-faq-d" wide />
         <MoreFrom product={product} tiles={more} />
         <DesktopFooter />
       </div>
