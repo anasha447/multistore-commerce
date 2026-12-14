@@ -37,7 +37,7 @@ function EmptyCart() {
       <h2>Cart&apos;s empty</h2>
       <p>Even the wings are down about it. Find something worth the ride.</p>
       <Link className="btn btn-primary" href="/shop">
-        Shop helmets
+        Shop the gear
       </Link>
     </div>
   );

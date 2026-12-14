@@ -68,7 +68,7 @@ The website must accomplish **five core objectives** simultaneously:
 - **Tone:** Bold, raw, confident, and grounded.
 - **Style:** Concise, punchy, and human. Avoid generic e-commerce clichés (*"Elevate your style," "Shop our curated collection," "Premium quality"*).
 - **Vocabulary:** Lean into real-world sensory and technical language—altitude, asphalt, wind, telemetry, mountain passes, field-tested, launch, chase, drop.
-- **Perspective:** "We", on every page, speaking directly to fellow riders, pilots, and adventure seekers. Never "I", and never "the founder" in the third person (owner's decision, 5 December 2026).
+- **Perspective:** "I" where the founder tells his own story (the About page, the flight log), "we" everywhere else: the shop, product pages, service and policy pages. Both speak directly to fellow riders, pilots and adventure seekers. Never "the founder" in the third person on screen (owner's decision, 14 December 2026; replaces "we on every page" of 5 December).
 
 ---
 

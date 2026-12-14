@@ -32,6 +32,8 @@ export interface ProductDetail {
   name: string;
   categoryId: number;
   categoryName: string;
+  /** null when the category could not be read */
+  categorySlug: string | null;
   brand: string;
   description: string | null;
   /** lowest variant price, or the product base price */
@@ -116,6 +118,7 @@ async function assemble(product: ProductResponse): Promise<ProductDetail> {
     name: product.name,
     categoryId: product.categoryId,
     categoryName,
+    categorySlug: category?.slug ?? null,
     brand: product.brand,
     description: product.description,
     price,

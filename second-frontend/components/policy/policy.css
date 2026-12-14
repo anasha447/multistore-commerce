@@ -1,0 +1,145 @@
+/* The fine-print page (/privacy): shipping, returns, refunds and privacy. Built on the service pages (service.css):
+   the same heading, cards and prose, plus three at-a-glance figures, jump links and numbered parts. */
+
+.pol-glance {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.pol-glance li {
+  display: grid;
+  gap: 4px;
+  padding: 16px clamp(12px, 2vw, 20px);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: 10px;
+  background: var(--bg-raised);
+}
+.pol-glance b {
+  font-family: var(--font-action);
+  font-weight: 700;
+  font-size: clamp(20px, 3vw, 28px);
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  color: var(--text-primary);
+}
+.pol-glance span { font-size: 13px; line-height: 1.4; color: var(--text-secondary); }
+
+.pol-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 clamp(28px, 4vw, 40px);
+}
+.pol-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-family: var(--font-action);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.15s, border-color 0.15s;
+}
+.pol-jump a:hover { color: var(--text-primary); border-color: var(--accent); }
+.pol-jump a:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.25); }
+
+.pol-part {
+  scroll-margin-top: 96px;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.pol-part + .pol-part { margin-top: 16px; }
+.pol-index {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.pol-title {
+  margin: 8px 0 16px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  font-size: clamp(24px, 3.2vw, 34px);
+  color: var(--text-primary);
+}
+.pol-part h3 {
+  margin: 24px 0 8px;
+  font-family: var(--font-action);
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+.pol-part h3:first-child { margin-top: 0; }
+
+.pol-steps {
+  list-style: none;
+  counter-reset: pol;
+  margin: 16px 0 20px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.pol-steps li {
+  counter-increment: pol;
+  position: relative;
+  padding-left: 44px;
+  min-height: 30px;
+}
+.pol-steps li::before {
+  content: counter(pol);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.sv-prose .pol-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #14171c;
+  font-family: var(--font-action);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+.sv-prose .pol-cta:hover { background: #ff7e33; }
+.sv-prose .pol-cta:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.35); }
+
+.pol-foot { margin: 28px 0 0; font-size: 14px; line-height: 1.6; color: var(--text-secondary); }
+.pol-foot a { color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+
+@media (max-width: 420px) {
+  .pol-glance { grid-template-columns: 1fr; }
+  .pol-glance li { grid-template-columns: auto 1fr; align-items: baseline; gap: 10px; }
+}

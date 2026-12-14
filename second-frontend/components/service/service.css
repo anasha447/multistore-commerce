@@ -291,6 +291,8 @@
 .sv-faq details[open] summary::after { transform: rotate(45deg); color: var(--accent); }
 .sv-faq summary:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.25); border-radius: 4px; }
 .sv-faq details p { margin: 0 0 16px; max-width: 64ch; font-size: 15px; line-height: 1.65; color: var(--text-secondary); }
+.sv-faq-more { margin: 4px 0 0; font-size: 14px; color: var(--text-secondary); }
+.sv-faq-more a { color: var(--text-primary); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 
 .sv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
 .sv-help { margin: 20px 0 0; font-size: 14px; color: var(--text-secondary); }

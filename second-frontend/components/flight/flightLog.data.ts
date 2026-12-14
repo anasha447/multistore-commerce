@@ -74,5 +74,5 @@ export const FLIGHT_STOPS: FlightStop[] = [
 
 export const FLIGHT_COPY = {
   quote: "Every journey leaves a mark, we turn those marks into printed art.",
-  signatureLabel: "The founder's signature",
+  signatureLabel: "My signature",
 };
