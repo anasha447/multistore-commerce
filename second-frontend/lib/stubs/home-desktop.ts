@@ -14,7 +14,7 @@ export const footerColumns = [
     links: [
       { label: "About us", href: "/about" },
       { label: "Contact", href: "/contact" },
-      { label: "Shipping, returns & privacy", href: "/privacy" },
+      { label: "Privacy & policy", href: "/privacy" },
     ],
   },
   {
