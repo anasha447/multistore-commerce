@@ -3,6 +3,7 @@
 // nothing here is owner-scoped (staff role is enforced by the backend on writes).
 import { api } from "@/lib/api";
 import { serverGet } from "@/lib/server/session";
+import { getPodLinkCounts } from "@/lib/server/fulfilment";
 import type {
   CategoryResponse,
   Page,
@@ -25,6 +26,8 @@ export interface CatalogProductRow {
   variantCount: number;
   lowStock: number;
   outOfStock: number;
+  /** Variants Qikink makes (ADR-0024); 0 for a manager, who cannot see the links. */
+  podLinked: number;
 }
 
 export type CatalogStatus = "all" | "active" | "inactive";
@@ -59,11 +62,12 @@ export async function getAdminCatalog(categoryId?: number, status: CatalogStatus
   if (status !== "active") query.set("includeInactive", "true");
   if (categoryId !== undefined) query.set("categoryId", String(categoryId));
   // the tree, not /api/categories: that one lists the top level only, so subcategories were missing
-  const [tree, page] = await Promise.all([
+  const [tree, page, pod] = await Promise.all([
     api.categories.tree().catch(() => [] as CategoryResponse[]),
     serverGet<Page<ProductResponse>>(`/api/products?${query}`).then(
       (p) => p ?? api.products.list({ categoryId, size: SHOWN }).catch(() => null),
     ),
+    getPodLinkCounts(),
   ]);
   const found = (page?.content ?? ([] as ProductResponse[])).filter((p) => status !== "inactive" || !p.active);
   const matching = status === "active" ? (page?.page.totalElements ?? found.length) : found.length;
@@ -86,6 +90,7 @@ export async function getAdminCatalog(categoryId?: number, status: CatalogStatus
         variantCount: variants.length,
         lowStock: active.filter((v) => v.stockQuantity > 0 && v.stockQuantity < v.restockLevel).length,
         outOfStock: active.filter((v) => v.stockQuantity === 0).length,
+        podLinked: pod.get(p.id) ?? 0,
       };
     }),
   );

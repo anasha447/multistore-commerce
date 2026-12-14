@@ -11,6 +11,7 @@ import com.ecommerce.store.controller.CheckoutTests.Shop;
 import com.ecommerce.store.service.OrderStatusChanged;
 import com.ecommerce.store.model.enums.OrderStatus;
 import com.ecommerce.store.service.interfaces.FulfilmentService;
+import com.ecommerce.store.service.interfaces.FulfilmentSkuService;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
@@ -29,7 +30,7 @@ import org.springframework.test.context.TestPropertySource;
 @Import(FakeQikink.Configuration.class)
 @TestPropertySource(properties = { "store.id=adventure", "store.qikink.enabled=true", "store.qikink.client-id=test",
 		"store.qikink.client-secret=test",
-		"store.qikink.skus=QKT-1=QK-TEE-1,QKT-2=QK-TEE-2,QKT-3=QK-TEE-3,QKT-4=QK-TEE-4,QKT-5=QK-TEE-5,QKT-6=QK-TEE-6" })
+		"store.qikink.skus=QKT-IMPORT=plain:MRnHs-Bk-L,QKT-NOBODY=QK-NONE" })
 class FulfilmentTests {
 
 	private static final AtomicInteger SKU = new AtomicInteger();
@@ -48,6 +49,9 @@ class FulfilmentTests {
 
 	@Autowired
 	private FulfilmentService fulfilments;
+
+	@Autowired
+	private FulfilmentSkuService fulfilmentSkus;
 
 	@Test
 	void cashOnDeliveryGoesAtMarkDispatchedAndIsFollowedToTheDoor() {
@@ -156,15 +160,54 @@ class FulfilmentTests {
 		assertThat(error(id)).contains("cancel it in the Qikink dashboard");
 	}
 
+	@Test
+	void theEnvListIsCopiedOnceWhileNoLinkExists() {
+		String staff = people.manager().accessToken();
+		jdbc.sql("delete from fulfilment_skus").update();
+		long imported = Shop.variantOf(api, Shop.product(api, staff, 500, 3));
+		jdbc.sql("update product_variants set sku = 'QKT-OLD-' || id where sku = 'QKT-IMPORT'").update();
+		jdbc.sql("update product_variants set sku = 'QKT-IMPORT' where id = :id").param("id", imported).update();
+
+		fulfilmentSkus.importFromSettings();
+		assertThat(linkOf(imported)).contains("MRnHs-Bk-L plain");
+
+		long other = Shop.variantOf(api, Shop.product(api, staff, 500, 3));
+		link(other, "QK-OTHER");
+		jdbc.sql("delete from fulfilment_skus where variant_id = :id").param("id", imported).update();
+		fulfilmentSkus.importFromSettings();
+		assertThat(linkOf(imported)).as("a link removed in the console stays removed").isEmpty();
+	}
+
+	@Test
+	void anUnlinkedVariantIsShippedByUs() {
+		String staff = people.manager().accessToken();
+		long variant = variant(staff, 650, qikinkSku());
+		jdbc.sql("delete from fulfilment_skus where variant_id = :id").param("id", variant).update();
+		long id = order(variant, 1).get("id").asLong();
+		api.put("/api/orders/" + id + "/status", Map.of("status", "PAID"), staff);
+		pause();
+		assertThat(row(id)).isEmpty();
+	}
+
 	private static String qikinkSku() {
 		return "QKT-" + SKU.incrementAndGet();
 	}
 
-	/** A variant whose SKU Qikink makes: SKUs are generated, so the test sets it. */
+	/** A variant Qikink makes, linked to Qikink's SKU QK-TEE-n. */
 	private long variant(String staff, int price, String sku) {
 		long variant = Shop.variantOf(api, Shop.product(api, staff, price, 10));
-		jdbc.sql("update product_variants set sku = :sku where id = :id").param("sku", sku).param("id", variant).update();
+		link(variant, "QK-TEE-" + sku.substring(4));
 		return variant;
+	}
+
+	private void link(long variant, String qikinkSku) {
+		jdbc.sql("insert into fulfilment_skus (variant_id, provider, external_sku, created_at, updated_at) values (:id, 'QIKINK', :sku, now(), now())")
+			.param("id", variant).param("sku", qikinkSku).update();
+	}
+
+	private Optional<String> linkOf(long variant) {
+		return jdbc.sql("select external_sku || case when plain then ' plain' else '' end from fulfilment_skus where variant_id = :id")
+			.param("id", variant).query(String.class).optional();
 	}
 
 	private tools.jackson.databind.JsonNode order(long variant, int quantity) {

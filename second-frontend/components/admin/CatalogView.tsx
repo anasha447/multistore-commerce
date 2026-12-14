@@ -152,7 +152,7 @@ export function CatalogView({ data }: { data: AdminCatalog }) {
                 <tbody>
                   {data.products.map((p) => (
                     <tr key={p.id} className="is-link" tabIndex={0} role="link" aria-label={`Edit ${p.name}`} onClick={() => router.push(`/admin/catalog/${p.id}`)} onKeyDown={(e) => e.key === "Enter" && router.push(`/admin/catalog/${p.id}`)}>
-                      <td style={{ fontWeight: 600 }}>{p.name}<div className="mono muted" style={{ fontSize: 11 }}>/{p.slug}</div></td>
+                      <td style={{ fontWeight: 600 }}>{p.name}{p.podLinked > 0 && <span className="pod-tag" title={`Qikink makes ${p.podLinked} of its variations`}>POD</span>}<div className="mono muted" style={{ fontSize: 11 }}>/{p.slug}</div></td>
                       <td className="muted">{p.categoryName}</td>
                       <td className="num money">{formatMoney(p.basePrice)}</td>
                       <td className="mono" style={{ fontSize: 12.5 }}>{p.variantCount}</td>

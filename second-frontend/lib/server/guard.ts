@@ -14,6 +14,7 @@ const ALLOWED_BASES = [
   "/api/contact",
   "/api/coupons",
   "/api/discounts",
+  "/api/fulfilment",
   "/api/images",
   "/api/orders",
   "/api/products",

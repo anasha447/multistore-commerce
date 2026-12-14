@@ -8,3 +8,4 @@ export * from './wishlist';
 export * from './admin';
 export * from './analytics';
 export * from './contact';
+export * from './fulfilment';

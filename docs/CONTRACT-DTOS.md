@@ -522,6 +522,15 @@ longer password, and refresh tokens have 43 characters, so nothing the storefron
 | `couponCode` | `String` | Size(max = 64) |
 | `shippingMethod` | `String` | Size(max = 64) |
 
+### FulfilmentSkuRequest
+
+Adventure only (ADR-0024).
+
+| Field | Type | Rules |
+|---|---|---|
+| `qikinkSku` | `String` | NotBlank, Size(max = 60), Pattern(regexp = "\\s*[A-Za-z0-9._-]+\\s*"), stripped |
+| `plain` | `Boolean` |  |
+
 ### ShippingAddressRequest
 
 | Field | Type | Rules |
@@ -586,6 +595,33 @@ longer password, and refresh tokens have 43 characters, so nothing the storefron
 | `userId` | `Long` |  |
 | `items` | `List<CartLineResponse>` |  |
 | `subtotal` | `BigDecimal` |  |
+
+### FulfilmentProductResponse
+
+Adventure only (ADR-0024). `imageUrl` is the product's primary image, else its first, else null.
+
+| Field | Type | Rules |
+|---|---|---|
+| `productId` | `Long` |  |
+| `name` | `String` |  |
+| `imageUrl` | `String` |  |
+| `active` | `boolean` |  |
+| `variants` | `int` |  |
+| `linked` | `int` |  |
+
+### FulfilmentVariantResponse
+
+Adventure only (ADR-0024). `qikinkSku` is null when the variant is not linked.
+
+| Field | Type | Rules |
+|---|---|---|
+| `variantId` | `Long` |  |
+| `productId` | `Long` |  |
+| `sku` | `String` |  |
+| `size` | `String` |  |
+| `color` | `String` |  |
+| `qikinkSku` | `String` |  |
+| `plain` | `boolean` |  |
 
 ### OrderItemResponse
 
@@ -846,5 +882,9 @@ Null fields are omitted (`JsonInclude.NON_NULL`).
 | GET | `/api/users/me` |  | `UserResponse` | 200 |
 | PUT | `/api/users/me` | body `UpdateProfileRequest` | `UserResponse` | 200 |
 | PUT | `/api/users/me/password` | body `ChangePasswordRequest` | `void` | 204 |
+| GET | `/api/fulfilment/products` | query `complete` Boolean (required = false); query `search` String (required = false); `page,size,sort` | `Page<FulfilmentProductResponse>` | 200 |
+| GET | `/api/fulfilment/products/{productId}` | path `productId` | `List<FulfilmentVariantResponse>` | 200 |
+| PUT | `/api/variants/{id}/fulfilment` | path `id`; body `FulfilmentSkuRequest` | `FulfilmentVariantResponse` | 200 |
+| DELETE | `/api/variants/{id}/fulfilment` | path `id` | `void` | 204 |
 
-Total: 92 endpoints.
+Total: 96 endpoints.
