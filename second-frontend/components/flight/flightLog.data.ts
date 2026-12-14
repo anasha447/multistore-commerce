@@ -42,7 +42,7 @@ export const FLIGHT_STOPS: FlightStop[] = [
     width: 960,
     height: 1280,
     title: "Back for more",
-    line: "A year on, the wing in my hands again.",
+    line: "One flight was never going to be enough.",
     alt: "The founder on the take-off field gathering a red and white paraglider wing in his arms",
   },
   {

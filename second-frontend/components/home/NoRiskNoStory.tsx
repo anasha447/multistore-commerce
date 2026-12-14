@@ -1,11 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-// Chapter between the hero and the flight log: "NO RISK / NO STORY". The panel holds still for a screen while two
+// Chapter between the hero and the flight log: "TWO WORLDS — ONE DOSE", the road and the sky. The panel holds still for a screen while two
 // heads come in from the sides of the screen as the page scrolls: on the left the founder bare-headed, on the right
 // in the Adventure Dose helmet, facing each other. The back of each head stays past the edge (the photos are cut
 // there, about three quarters of the head shows). Once the panel is in place the words arrive letter by letter,
-// each letter flipping up out of its line; a short orange rule opens between the two pairs, and STORY, drawn in
+// each letter flipping up out of its line; a short orange rule opens between the two pairs, and DOSE, drawn in
 // outline, fills with orange from left to right. Before the panel lets go, the heads draw back and the words lift
 // away. The flight log lies under this whole section, so its contour field is the one background of both. When the
 // heads and words are gone, its glider comes down from above to the middle of the screen, then the photos appear,
@@ -152,19 +152,19 @@ export function NoRiskNoStory() {
             <img src={FACES.right.src} width={FACES.right.width} height={FACES.right.height} alt="" decoding="async" />
           </div>
         </div>
-        <h2 id="nr-title" className="nr-title" aria-label="No risk, no story">
+        <h2 id="nr-title" className="nr-title" aria-label="Two worlds, one dose">
           <span className="nr-pair nr-pair-1">
-            <Word text="No" />
-            <Word text="Risk" />
+            <Word text="Two" />
+            <Word text="Worlds" />
           </span>
           <span className="nr-rule" aria-hidden="true" />
           <span className="nr-pair nr-pair-2">
-            <Word text="No" />
+            <Word text="One" />
             <span className="nr-story" aria-hidden="true">
               <span className="nr-outline">
-                <Word text="Story" />
+                <Word text="Dose" />
               </span>
-              <span className="nr-fill">Story</span>
+              <span className="nr-fill">Dose</span>
             </span>
           </span>
         </h2>

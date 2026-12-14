@@ -8,7 +8,7 @@ import { AboutReveal } from "@/components/about/AboutReveal";
 import "@/components/about/about.css";
 import { pageMetadata } from "@/lib/seo";
 
-// Who we are, told by the founder in four short chapters on the dark field: the rider, how the gear is made, the mark
+// Who we are, told by the founder in four short chapters on the dark field: why it began, how the gear is made, the mark
 // it carries, and the manifesto on a full-width photo from the road, signed. Then only the footer. Nothing here claims
 // what we cannot show.
 export const metadata = pageMetadata("About", "Why Adventure Dose exists: the need for one more pass, one more launch. Gear made from the miles and the mountains seen from the sky.", "/about");
@@ -16,18 +16,18 @@ export const metadata = pageMetadata("About", "Why Adventure Dose exists: the ne
 const DISCIPLINES = [
   {
     name: "The Road",
-    what: "Motorcycle touring",
-    line: "Long days in the saddle, weather that turns by the hour, and tarmac that gives way to dirt, then rock.",
+    what: "The helmet",
+    line: "Long days in the saddle, from tarmac to dirt.",
   },
   {
     name: "The Sky",
-    what: "Paragliding",
-    line: "Launching off the ridge, where the valley becomes a map and the only sound is the wind in the lines.",
+    what: "The wings",
+    line: "The ridge launch, and nothing but wind.",
   },
   {
-    name: "The Studio",
-    what: "Design",
-    line: "Where both come home. Real terrain becomes the pattern, so every piece carries the place it came from.",
+    name: "The Map",
+    what: "The lines",
+    line: "Every mile between, traced into the design.",
   },
 ];
 
@@ -60,9 +60,9 @@ function About() {
       <div className="ab">
         <section className="ab-hero">
           <h1 className="ab-title" data-reveal>
-            <span>Built in the air</span>
+            <span>Chasing altitude.</span>
             <span>
-              and on the <em>road.</em>
+              Covering <em>miles.</em>
             </span>
           </h1>
         </section>
@@ -75,17 +75,14 @@ function About() {
             alt="The founder leaning on a railing above green terraced fields, mountains and cloud behind"
           />
           <div className="ab-ch-text">
-            <Head n="01" title="The human & the rider" id="ab-ch-1" />
+            <Head n="01" title="The dose I was missing" id="ab-ch-1" />
             <div className="ab-body" data-reveal>
               <p>
-                Adventure Dose wasn&apos;t born in a boardroom. It was born on empty mountain passes and on paraglider
-                launch ledges.
+                Every ride and every flight left me wanting more. One more pass, one more launch, one more road I
+                hadn&apos;t seen yet. Adventure Dose started there, from the need for that extra rush of adrenaline that
+                keeps the journey going.
               </p>
-              <p>
-                I believe gear should do more than protect you. It should reflect the person inside it. Zip the jacket,
-                lock the visor, and the noise of everyday life falls away.
-              </p>
-              <p className="ab-strong">That moment of focus is what I set out to capture.</p>
+              <p className="ab-strong">Ride further. Fly higher. Come back with a story.</p>
             </div>
           </div>
         </section>
@@ -101,14 +98,11 @@ function About() {
             <Head n="02" title="Made from the miles" id="ab-ch-2" />
             <div className="ab-body" data-reveal>
               <p>
-                I couldn&apos;t find gear that felt like it belonged on the ridges I ride and fly, so I started drawing
-                my own. The contour lines on a helmet are traced from ground I&apos;ve covered. The seams sit where the
-                wind actually hits.
+                I couldn&apos;t find gear that felt like the ridges I ride and fly, so I started drawing my own. The
+                lines on every helmet come from the miles I&apos;ve covered and the mountains I&apos;ve seen from the
+                sky.
               </p>
-              <p>
-                Nothing leaves the studio until it has been out there with me: on the bike through the passes, in the
-                harness at launch, through cold mornings, dust and rain.
-              </p>
+              <p>Nothing ships until it has been out there with me: through the passes, at launch, in dust and rain.</p>
             </div>
             <p className="ab-quote" data-reveal>
               If I wouldn&apos;t trust it on the <em>ridge,</em> it doesn&apos;t ship.
@@ -118,18 +112,15 @@ function About() {
 
         <section className="ab-ch ab-ch-3" aria-labelledby="ab-ch-3">
           <Photo
-            src="/about/emblem.webp"
-            width={1200}
-            height={1200}
-            alt="The Adventure Dose emblem: a black helmet between two winged arcs, over a compass, a paraglider and map lines"
+            src="/assets/about.logo.webp"
+            width={1503}
+            height={1512}
+            alt="The Adventure Dose mark: a black helmet with orange-edged wings over a compass, a paraglider and map lines, the name below"
           />
           <div className="ab-ch-text">
             <Head n="03" title="The mark we ride under" id="ab-ch-3" />
             <div className="ab-body" data-reveal>
-              <p>
-                The helmet is the road. The wings are the sky. The lines behind them are the maps I draw between the
-                two. That is the whole brand in one mark, and every piece is made from the same three places.
-              </p>
+              <p>One mark, three places. Every piece we make comes from them.</p>
             </div>
             <ol className="ab-trilogy">
               {DISCIPLINES.map((d) => (
@@ -163,10 +154,10 @@ function About() {
           </h2>
           <div className="ab-body" data-reveal>
             <p>
-              This is gear for the ones who keep going when the tarmac ends, and keep climbing when the trail does.
-              Riders, pilots, wanderers and makers: people who would rather be out there than read about it.
+              This gear is for people who keep going when the road ends, and keep climbing when the trail stops.
+              Riders, pilots and travellers. People who would rather live it than read about it.
             </p>
-            <p className="ab-strong">This is our obsession. Welcome to the Dose.</p>
+            <p className="ab-strong">This is what we love. Welcome to the Dose.</p>
           </div>
           <div className="ab-sign" data-reveal>
             <img src="/flight/signature.png" width={888} height={393} alt="" />
