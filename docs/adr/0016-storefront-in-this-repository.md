@@ -336,3 +336,11 @@ The owner replaces the newsletter popup with the offer in the scrolling bar (#26
   the baseline are listed in `.github/storefront-removed.txt`; CI checks that they stay away.
 - `components/home/CurvedMarquee.tsx`: the curved bar after the hero also says, twice a round, "Use code MATE15 · Enjoy 15% off", the code
   and the offer in yellow. Screen readers get the offer once. The code works when the owner has made that coupon.
+
+## Twenty-fifth amendment, 15 December 2026
+
+Two checks look at the final form of an address, not only at what was typed (#261).
+
+- `lib/utils/safeNext.ts`: a destination after sign-in that turns into another site once it is tidied up is refused.
+- `lib/server/guard.ts`: a path part with `%`, `?` or `#` left after decoding is refused, so it cannot become another path.
+- `scripts/storefront-guards.test.mjs` proves both for both stores, in CI.
