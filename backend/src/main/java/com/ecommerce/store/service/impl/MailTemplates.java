@@ -17,23 +17,11 @@ import com.ecommerce.store.model.enums.PaymentStatus;
 import com.ecommerce.store.service.OrderNumbers;
 
 /**
- * Every mail as plain text and simple HTML in the store's look (BRAND.md: dark green bar, cream name, green
- * button, rupees without paise). Never a password, a token or payment details; guests' links carry the order
+ * Every mail as plain text and simple HTML in the store's look ({@link MailLook}), rupees without paise. Customers
+ * of the adventure store read {@link AdventureMails}. Never a password, a token or payment details; guests' links carry the order
  * number only.
  */
 final class MailTemplates {
-
-	private static final String DARK_GREEN = "#2F3B28";
-
-	private static final String GREEN = "#3E5F2D";
-
-	private static final String CREAM = "#EADBA2";
-
-	private static final String PAGE = "#F9F7F3";
-
-	private static final String BODY = "#374151";
-
-	private static final String MUTED = "#6B7280";
 
 	/** What the customer is promised for a refund (BUSINESS-RULES section 7). */
 	static final String REFUND_DAYS = "5–7";
@@ -48,6 +36,10 @@ final class MailTemplates {
 	}
 
 	static Mail orderPlaced(MailSettings store, String to, Order order, List<OrderItem> items) {
+		List<String[]> rows = rows(order, items);
+		if (store.adventure()) {
+			return render(store, to, AdventureMails.orderPlaced(store, order, rows));
+		}
 		List<String> says = new ArrayList<>();
 		if (awaitingUpi(order)) {
 			says.add("We have your order " + order.getOrderNumber() + " and will get it ready as soon as your payment arrives.");
@@ -64,6 +56,11 @@ final class MailTemplates {
 					: (order.getPaymentMethod() == PaymentMethod.COD) ? "You pay " + rupees(order.getTotal()) + " in cash when it arrives."
 							: "We are waiting for your payment of " + rupees(order.getTotal()) + ".");
 		}
+		return render(store, to, new Message("Your " + store.storeName() + " order " + order.getOrderNumber(), "Thank you for your order",
+				says, rows, awaitingUpi(order) ? "Pay for your order" : viewLabel(order), orderLink(store, order)));
+	}
+
+	private static List<String[]> rows(Order order, List<OrderItem> items) {
 		List<String[]> rows = new ArrayList<>();
 		for (OrderItem item : items) {
 			rows.add(new String[] { item.getProductName() + " × " + item.getQuantity(),
@@ -73,11 +70,23 @@ final class MailTemplates {
 			rows.add(new String[] { "Discount", "−" + rupees(order.getDiscountAmount()) });
 		}
 		rows.add(new String[] { "Total", rupees(order.getTotal()) });
-		return render(store, to, new Message("Your " + store.storeName() + " order " + order.getOrderNumber(), "Thank you for your order",
-				says, rows, awaitingUpi(order) ? "Pay for your order" : viewLabel(order), orderLink(store, order)));
+		return rows;
+	}
+
+	/** Staff have seen the UPI payment arrive (ADR-0021). */
+	static Mail paymentReceived(MailSettings store, String to, Order order) {
+		if (store.adventure()) {
+			return render(store, to, AdventureMails.paymentReceived(store, order));
+		}
+		return render(store, to, new Message("Payment received for your order " + order.getOrderNumber(), "Payment received",
+				List.of("We have your " + exact(order.getTotal()) + " for order " + order.getOrderNumber() + " and are getting it ready."),
+				List.of(), viewLabel(order), orderLink(store, order)));
 	}
 
 	static Mail orderShipped(MailSettings store, String to, Order order) {
+		if (store.adventure()) {
+			return render(store, to, AdventureMails.orderShipped(store, order));
+		}
 		List<String> says = new ArrayList<>();
 		says.add("Your order " + order.getOrderNumber() + " has left us and is on its way to you.");
 		if (order.getShippingMethod() != null) {
@@ -91,12 +100,18 @@ final class MailTemplates {
 	}
 
 	static Mail orderDelivered(MailSettings store, String to, Order order) {
+		if (store.adventure()) {
+			return render(store, to, AdventureMails.orderDelivered(store, order));
+		}
 		return render(store, to, new Message("Your order " + order.getOrderNumber() + " has been delivered", "Delivered",
 				List.of("Your order " + order.getOrderNumber() + " has been delivered. We hope you enjoy every cup."), List.of(),
 				viewLabel(order), orderLink(store, order)));
 	}
 
 	static Mail orderCancelled(MailSettings store, String to, Order order) {
+		if (store.adventure()) {
+			return render(store, to, AdventureMails.orderCancelled(store, order));
+		}
 		List<String> says = new ArrayList<>();
 		says.add("Your order " + order.getOrderNumber() + " has been cancelled.");
 		if (order.getPaymentStatus() == PaymentStatus.REFUNDED) {
@@ -163,8 +178,14 @@ final class MailTemplates {
 
 	/** " by 8 Dec, 3:15 pm" in the shop's time, or nothing when the order has no hold. */
 	private static String by(Order order) {
+		String deadline = deadline(order);
+		return deadline.isEmpty() ? "" : " by " + deadline;
+	}
+
+	/** "8 Dec, 3:15 pm" in the shop's time, or nothing when the order has no hold. */
+	static String deadline(Order order) {
 		return (order.getHoldExpiresAt() == null) ? ""
-				: " by " + DEADLINE.format(order.getHoldExpiresAt().atZone(OrderNumbers.SHOP_ZONE)).replace("AM", "am").replace("PM", "pm");
+				: DEADLINE.format(order.getHoldExpiresAt().atZone(OrderNumbers.SHOP_ZONE)).replace("AM", "am").replace("PM", "pm");
 	}
 
 	/** ₹ with Indian grouping and paise, as the UPI app shows it: ₹1,598.00. */
@@ -220,8 +241,9 @@ final class MailTemplates {
 	}
 
 	private static String html(MailSettings store, Message message) {
+		MailLook look = MailLook.of(store);
 		StringBuilder body = new StringBuilder();
-		body.append("<h1 style=\"margin:0 0 16px;font-family:Asul,Georgia,serif;font-size:24px;color:").append(DARK_GREEN).append("\">")
+		body.append("<h1 style=\"margin:0 0 16px;font-family:").append(look.headingFont()).append(";font-size:24px;color:").append(look.heading()).append(look.capitals()).append("\">")
 			.append(escape(message.heading())).append("</h1>");
 		for (String paragraph : message.paragraphs()) {
 			body.append("<p style=\"margin:0 0 12px\">").append(escape(paragraph)).append("</p>");
@@ -230,25 +252,25 @@ final class MailTemplates {
 			body.append("<table role=\"presentation\" width=\"100%\" style=\"border-collapse:collapse;margin:8px 0 16px\">");
 			for (String[] row : message.rows()) {
 				body.append("<tr><td style=\"padding:6px 0;border-bottom:1px solid #E5E7EB\">").append(escape(row[0]))
-					.append("</td><td align=\"right\" style=\"padding:6px 0;border-bottom:1px solid #E5E7EB;color:").append(GREEN)
+					.append("</td><td align=\"right\" style=\"padding:6px 0;border-bottom:1px solid #E5E7EB;color:").append(look.amount())
 					.append(";font-weight:bold\">").append(escape(row[1])).append("</td></tr>");
 			}
 			body.append("</table>");
 		}
 		if (message.link() != null) {
 			body.append("<p style=\"margin:20px 0\"><a href=\"").append(escape(message.link()))
-				.append("\" style=\"display:inline-block;padding:12px 24px;border-radius:9999px;background:").append(GREEN)
-				.append(";color:#FFFFFF;text-decoration:none;font-weight:bold\">").append(escape(message.button())).append("</a></p>");
+				.append("\" style=\"display:inline-block;padding:12px 24px;border-radius:").append(look.buttonRadius()).append(";background:").append(look.button())
+				.append(";color:").append(look.buttonText()).append(";text-decoration:none;font-weight:bold").append(look.capitals()).append("\">").append(escape(message.button())).append("</a></p>");
 		}
-		return "<!doctype html><html><body style=\"margin:0;background:" + PAGE + "\">"
-				+ "<table role=\"presentation\" width=\"100%\" style=\"background:" + PAGE + "\"><tr><td align=\"center\" style=\"padding:24px 12px\">"
-				+ "<table role=\"presentation\" width=\"100%\" style=\"max-width:560px;background:#FFFFFF;border-radius:16px;overflow:hidden\">"
-				+ "<tr><td style=\"background:" + DARK_GREEN + ";padding:20px 24px;font-family:Asul,Georgia,serif;font-size:22px;color:" + CREAM
-				+ "\">" + escape(store.storeName()) + "</td></tr>"
-				+ "<tr><td style=\"padding:24px;font-family:Quicksand,Arial,sans-serif;font-size:15px;line-height:1.5;color:" + BODY + "\">"
+		return "<!doctype html><html><body style=\"margin:0;background:" + look.page() + "\">"
+				+ "<table role=\"presentation\" width=\"100%\" style=\"background:" + look.page() + "\"><tr><td align=\"center\" style=\"padding:24px 12px\">"
+				+ "<table role=\"presentation\" width=\"100%\" style=\"max-width:560px;background:#FFFFFF;border-radius:" + look.radius() + ";overflow:hidden\">"
+				+ "<tr><td style=\"background:" + look.bar() + ";padding:20px 24px;font-family:" + look.headingFont() + ";font-size:22px;color:" + look.barText()
+				+ look.capitals() + "\">" + escape(store.storeName()) + "</td></tr>"
+				+ "<tr><td style=\"padding:24px;font-family:" + look.bodyFont() + ";font-size:15px;line-height:1.5;color:" + look.body() + "\">"
 				+ body + "</td></tr>"
-				+ "<tr><td style=\"padding:16px 24px;font-family:Quicksand,Arial,sans-serif;font-size:12px;color:" + MUTED + "\"><a href=\""
-				+ escape(store.link("/")) + "\" style=\"color:" + MUTED + "\">" + escape(store.storeName()) + "</a></td></tr>"
+				+ "<tr><td style=\"padding:16px 24px;font-family:" + look.bodyFont() + ";font-size:12px;color:" + look.muted() + "\"><a href=\""
+				+ escape(store.link("/")) + "\" style=\"color:" + look.muted() + "\">" + escape(store.storeName()) + "</a></td></tr>"
 				+ "</table></td></tr></table></body></html>";
 	}
 
