@@ -44,4 +44,7 @@ public interface UserService {
 	/** False when the account was locked, disabled or given a new password while the old one was checked. */
 	boolean clearFailedSignIns(User user);
 
+	/** Counts of wrong passwords nobody added to for a day. */
+	int forgetOldFailures();
+
 }

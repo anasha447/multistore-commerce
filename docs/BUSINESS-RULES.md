@@ -12,12 +12,12 @@ Messages in quotes are shown to people by the storefronts. Keep their wording.
 | Email | trimmed and lower-cased before every write and lookup |
 | Register | role CUSTOMER, enabled. Known email: 409 "An account with this email already exists. Sign in instead." The storefront signs the new account in right away with a second call |
 | Login | any failure (unknown email, wrong password, locked, disabled): 401 with one and the same message. Unknown email still runs a BCrypt comparison |
-| Lock | 5 wrong passwords: locked for 15 minutes and the counter goes back to 0. A locked account is refused even with the right password, and attempts while locked don't extend the lock. Success clears counter and lock |
+| Lock | 5 wrong passwords for an account from one network (an address, or an IPv6 /64): that network is refused for the account for 15 minutes, even with the right password, and the counter goes back to 0. Attempts while locked don't extend the lock. Success clears counter and lock of that network. Other networks are not affected, so a stranger cannot lock the owner out |
 | Failure counter | must be saved although the request fails: the transaction may not roll back on this error |
 | Refresh | single use. Unknown: 401 "Invalid refresh token". Expired or used: 401 "Refresh token expired or revoked". Disabled account: 401 |
 | Reuse | a used token shown again later than 10 s after its exchange revokes **every** token of that sign-in (its family). Within 10 s it is just 401, so two tabs refreshing together don't end the session |
 | Logout | revokes the **whole family** of the given token; 204 even when the token is unknown |
-| Change password | wrong current password: 400 "Current password is incorrect". Success clears the must-change flag and revokes all refresh tokens |
+| Change password | wrong current password: 400 "Current password is incorrect". Success clears the must-change flag and ends every sign-in at once, access tokens too. The storefront then signs in again with the new password |
 | Create staff (admin) | role MANAGER, must change password. Known email: 409 "An account with this email already exists." |
 | Change status (admin) | own account: 409 "You cannot change the status of your own account". Disabling revokes refresh tokens and denies the access token at once |
 | List users (admin) | filters `role` and `enabled`, both optional; users with several roles appear once |

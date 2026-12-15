@@ -11,7 +11,10 @@ import lombok.RequiredArgsConstructor;
 public enum RateLimitRule {
 
 	LOGIN(20, Duration.ofMinutes(1), true),
+	/** By account and network, so a stranger cannot use up what the owner needs. */
 	LOGIN_ACCOUNT(10, Duration.ofMinutes(15), false),
+	/** By account from anywhere: guessing from many networks at once still ends. */
+	LOGIN_GUESSES(100, Duration.ofMinutes(15), false),
 	REGISTER(5, Duration.ofMinutes(1), true),
 	REGISTER_DAY(30, Duration.ofDays(1), true),
 	REFRESH(10, Duration.ofMinutes(1), false),

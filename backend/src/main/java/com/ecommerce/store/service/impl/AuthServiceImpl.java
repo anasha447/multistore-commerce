@@ -14,6 +14,7 @@ import com.ecommerce.store.dto.response.UserResponse;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.User;
 import com.ecommerce.store.model.enums.RateLimitRule;
+import com.ecommerce.store.security.Caller;
 import com.ecommerce.store.security.RateLimiter;
 import com.ecommerce.store.service.interfaces.AuditService;
 import com.ecommerce.store.service.interfaces.AuthService;
@@ -35,6 +36,8 @@ class AuthServiceImpl implements AuthService {
 
 	private final RateLimiter rateLimiter;
 
+	private final Caller caller;
+
 	private final TransactionTemplate transaction;
 
 	@Override
@@ -44,7 +47,9 @@ class AuthServiceImpl implements AuthService {
 
 	@Override
 	public TokenResponse login(LoginRequest request) {
-		rateLimiter.check(RateLimitRule.LOGIN_ACCOUNT, User.normaliseEmail(request.email()));
+		String email = User.normaliseEmail(request.email());
+		rateLimiter.check(RateLimitRule.LOGIN_ACCOUNT, email + " " + caller.network().orElse(""));
+		rateLimiter.check(RateLimitRule.LOGIN_GUESSES, email);
 		try {
 			var attempt = UsernamePasswordAuthenticationToken.unauthenticated(request.email(), request.password());
 			return refreshTokens.open((User) authenticationManager.authenticate(attempt).getPrincipal());

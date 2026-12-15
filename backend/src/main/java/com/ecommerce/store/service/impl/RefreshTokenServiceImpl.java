@@ -11,11 +11,13 @@ import org.springframework.security.crypto.keygen.StringKeyGenerator;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import com.ecommerce.store.config.AfterCommit;
 import com.ecommerce.store.dto.response.TokenResponse;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.RefreshToken;
 import com.ecommerce.store.model.User;
 import com.ecommerce.store.repository.RefreshTokenRepository;
+import com.ecommerce.store.security.DeniedAccounts;
 import com.ecommerce.store.security.Hashes;
 import com.ecommerce.store.security.JwtService;
 import com.ecommerce.store.service.interfaces.AuditService;
@@ -44,6 +46,8 @@ class RefreshTokenServiceImpl implements RefreshTokenService {
 
 	private final JwtService jwt;
 
+	private final DeniedAccounts deniedAccounts;
+
 	private final AuditService audit;
 
 	private final Clock clock;
@@ -71,7 +75,7 @@ class RefreshTokenServiceImpl implements RefreshTokenService {
 		if (token.isRevoked()) {
 			boolean justRotated = token.getRotatedAt() != null && !now.isAfter(token.getRotatedAt().plus(GRACE));
 			if (!justRotated) {
-				tokens.revokeFamily(token.getFamilyId());
+				end(token);
 			}
 			throw over;
 		}
@@ -89,7 +93,7 @@ class RefreshTokenServiceImpl implements RefreshTokenService {
 		String hash = Hashes.sha256(value);
 		tokens.findOwner(hash).ifPresent(owner -> {
 			userService.lock(owner);
-			tokens.findByTokenHash(hash).ifPresent(token -> tokens.revokeFamily(token.getFamilyId()));
+			tokens.findByTokenHash(hash).ifPresent(this::end);
 		});
 	}
 
@@ -97,6 +101,13 @@ class RefreshTokenServiceImpl implements RefreshTokenService {
 	@Transactional(propagation = Propagation.MANDATORY)
 	public void revokeAll(Long userId) {
 		tokens.revokeAll(userId);
+		AfterCommit.run(() -> deniedAccounts.deny(userId));
+	}
+
+	/** One sign-in, with the access tokens it gave. */
+	private void end(RefreshToken token) {
+		tokens.revokeFamily(token.getFamilyId());
+		AfterCommit.run(() -> deniedAccounts.deny(token.getUserId()));
 	}
 
 	private TokenResponse issue(User user, String family) {
@@ -107,7 +118,7 @@ class RefreshTokenServiceImpl implements RefreshTokenService {
 			.familyId(family)
 			.expiresAt(clock.instant().plus(LIFETIME))
 			.build());
-		return new TokenResponse(jwt.issue(user), value, "Bearer", JwtService.LIFETIME.toSeconds());
+		return new TokenResponse(jwt.issue(user, family), value, "Bearer", JwtService.LIFETIME.toSeconds());
 	}
 
 }

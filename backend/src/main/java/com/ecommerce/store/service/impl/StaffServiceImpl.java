@@ -6,14 +6,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.ecommerce.store.config.AfterCommit;
 import com.ecommerce.store.dto.request.CreateStaffRequest;
 import com.ecommerce.store.dto.response.AdminUserResponse;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.User;
 import com.ecommerce.store.model.enums.Role;
 import com.ecommerce.store.repository.UserRepository;
-import com.ecommerce.store.security.DeniedAccounts;
 import com.ecommerce.store.service.Paging;
 import com.ecommerce.store.service.interfaces.AuditService;
 import com.ecommerce.store.service.interfaces.RefreshTokenService;
@@ -32,8 +30,6 @@ class StaffServiceImpl implements StaffService {
 	private final RefreshTokenService refreshTokens;
 
 	private final AuditService audit;
-
-	private final DeniedAccounts deniedAccounts;
 
 	@Override
 	public AdminUserResponse create(CreateStaffRequest request) {
@@ -63,12 +59,8 @@ class StaffServiceImpl implements StaffService {
 		User user = userService.lock(id);
 		AdminUserResponse before = AdminUserResponse.from(user);
 		userService.setEnabled(user, enabled);
-		if (enabled) {
-			AfterCommit.run(() -> deniedAccounts.allow(id));
-		}
-		else {
+		if (!enabled) {
 			refreshTokens.revokeAll(id);
-			AfterCommit.run(() -> deniedAccounts.deny(id));
 		}
 		AdminUserResponse after = AdminUserResponse.from(user);
 		audit.record(enabled ? "ACCOUNT_ENABLED" : "ACCOUNT_DISABLED", "user", id, before, after);

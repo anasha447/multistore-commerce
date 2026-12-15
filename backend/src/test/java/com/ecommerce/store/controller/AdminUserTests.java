@@ -155,7 +155,9 @@ class AdminUserTests {
 		disable(admin, customer);
 		assertThat(api.get("/api/users/me", customer.accessToken()).status()).isEqualTo(401);
 		api.put(PATH + "/" + customer.id() + "/status", Map.of("enabled", true), admin.accessToken());
-		assertThat(api.get("/api/users/me", customer.accessToken()).status()).isEqualTo(200);
+		assertThat(api.get("/api/users/me", customer.accessToken()).status()).as("old sign-ins stay ended").isEqualTo(401);
+		Person again = people.signIn(customer.email(), customer.password());
+		assertThat(api.get("/api/users/me", again.accessToken()).status()).isEqualTo(200);
 	}
 
 	@Test

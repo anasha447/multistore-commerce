@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { useCart } from "@/components/cart/CartContext";
+import { signInAgain } from "@/lib/session/signInAgain";
 import { signOut } from "@/lib/session/signOut";
 import type { UserResponse } from "@/lib/api";
 
@@ -82,8 +83,10 @@ export function AccountView({ user }: { user: UserResponse }) {
     setBusyPw(true);
     try {
       await api.users.changePassword({ currentPassword: pw.current, newPassword: pw.next });
+      const signedIn = await signInAgain(user.email, pw.next);
       setPw({ current: "", next: "", confirm: "" });
-      flash("Password changed.");
+      if (signedIn) flash("Password changed.");
+      else setPwErr({ _form: "Password changed. Please sign in again with your new password." });
     } catch (err) {
       setPwErr(
         err instanceof ApiError && err.isValidation

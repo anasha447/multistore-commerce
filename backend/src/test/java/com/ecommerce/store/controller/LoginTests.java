@@ -133,9 +133,10 @@ class LoginTests {
 		Person disabled = people.customer();
 		jdbc.sql("update users set enabled = false where id = ?").param(disabled.id()).update();
 		Person locked = people.customer();
-		lock(locked);
+		String here = Api.address();
+		lock(locked, here);
 		List<Answer> failures = List.of(login(wrong.email(), People.password()), login(People.email(), People.password()),
-				login(disabled.email(), disabled.password()), login(locked.email(), locked.password()));
+				login(disabled.email(), disabled.password()), login(locked.email(), locked.password(), here));
 		assertThat(failures).allSatisfy(answer -> {
 			assertThat(answer.status()).isEqualTo(401);
 			assertThat(answer.message()).isEqualTo(REFUSED);
@@ -146,34 +147,57 @@ class LoginTests {
 	@Test
 	void fiveFailuresLockForFifteenMinutes() {
 		Person person = people.customer();
+		String here = Api.address();
 		for (int i = 0; i < 4; i++) {
-			login(person.email(), People.password());
+			login(person.email(), People.password(), here);
 		}
-		assertThat(login(person.email(), person.password()).status()).as("a success clears the counter").isEqualTo(200);
-		lock(person);
-		assertThat(login(person.email(), person.password()).status()).isEqualTo(401);
+		assertThat(login(person.email(), person.password(), here).status()).as("a success clears the counter").isEqualTo(200);
+		lock(person, here);
+		assertThat(login(person.email(), person.password(), here).status()).isEqualTo(401);
 		clock.advance(Duration.ofMinutes(14));
-		login(person.email(), People.password());
-		assertThat(login(person.email(), person.password()).status()).isEqualTo(401);
+		login(person.email(), People.password(), here);
+		assertThat(login(person.email(), person.password(), here).status()).isEqualTo(401);
 		clock.advance(Duration.ofMinutes(1).plusSeconds(1));
-		assertThat(login(person.email(), person.password()).status()).as("not extended").isEqualTo(200);
+		assertThat(login(person.email(), person.password(), here).status()).as("not extended").isEqualTo(200);
+	}
+
+	/** Anybody who knows an email can guess wrong on purpose. */
+	@Test
+	void aStrangersGuessesDoNotLockTheOwnerOut() {
+		Person person = people.customer();
+		String stranger = Api.address();
+		lock(person, stranger);
+		assertThat(login(person.email(), person.password(), Api.address()).status()).as("the owner, elsewhere").isEqualTo(200);
+		assertThat(login(person.email(), person.password(), stranger).status()).as("their success unlocks nobody else").isEqualTo(401);
+	}
+
+	@Test
+	void oneNetworkCannotGetMoreGuessesWithMoreAddresses() {
+		Person person = people.customer();
+		for (int i = 1; i <= 5; i++) {
+			login(person.email(), People.password(), "2001:db8:0:" + Long.toHexString(person.id() % 60000) + "::" + i);
+		}
+		assertThat(login(person.email(), person.password(), "2001:db8:0:" + Long.toHexString(person.id() % 60000) + "::6").status())
+			.isEqualTo(401);
 	}
 
 	@Test
 	void parallelGuessesCannotOutrunTheLock() throws Exception {
 		Person person = people.customer();
-		together(20, () -> login(person.email(), People.password()).status());
-		assertThat(login(person.email(), person.password()).status()).isEqualTo(401);
-		assertThat(jdbc.sql("select locked_until > now() from users where id = ?")
-			.param(person.id())
-			.query(Boolean.class)
-			.single()).isTrue();
+		String here = Api.address();
+		together(20, () -> login(person.email(), People.password(), here).status());
+		assertThat(login(person.email(), person.password(), here).status()).isEqualTo(401);
 	}
 
-	private void lock(Person person) {
+	private void lock(Person person, String address) {
 		for (int i = 0; i < 5; i++) {
-			login(person.email(), People.password());
+			login(person.email(), People.password(), address);
 		}
+	}
+
+	private Answer login(String email, String password, String address) {
+		return api.send("POST", "/api/auth/login", Map.of("email", email, "password", password), null,
+				Map.of("X-Forwarded-For", address));
 	}
 
 	private Answer login(String email, String password) {
