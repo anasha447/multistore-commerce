@@ -12,13 +12,17 @@ import { useEffect, useRef } from "react";
 const CODE = "MATE15";
 const OFFER = "15% OFF";
 
-// Markup, not plain text: the code stands out in yellow on the moving path.
-const DEAL = `USE CODE <tspan fill="#F3CB57">${CODE}</tspan>  ·  ENJOY <tspan fill="#F3CB57">${OFFER}</tspan>  ·  `;
+// SVG squeezes ordinary spaces into one, so the room between two phrases is made of hard spaces.
+const GAP = "\u00A0".repeat(5);
+const DOT = `${GAP}·${GAP}`;
+
+// Markup, not plain text: the code stands out in yellow and the offer in orange on the moving path.
+const DEAL = `USE CODE <tspan fill="#F3CB57">${CODE}</tspan>${DOT}ENJOY <tspan fill="#F26323">${OFFER}</tspan>${DOT}`;
 
 // The offer comes twice, so a phone is never long without it.
 const UNIT =
-  `${DEAL}NATURALLY CAFFEINATED  ·  HAND-BLENDED IN SMALL BATCHES  ·  ` +
-  `${DEAL}SINGLE-ORIGIN LEAF  ·  BREWED HOT OR ICED  ·  `;
+  `${DEAL}NATURALLY CAFFEINATED${DOT}HAND-BLENDED${DOT}` +
+  `${DEAL}SINGLE-ORIGIN LEAF${DOT}BREWED HOT OR ICED${DOT}`;
 
 export function CurvedMarquee() {
   const host = useRef<HTMLElement>(null);

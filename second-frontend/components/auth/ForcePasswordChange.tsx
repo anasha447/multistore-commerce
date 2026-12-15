@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 /** Mandatory first-login password change. Shown after a provisioned manager signs in
  *  with their temporary password (mustChangePassword). Not dismissable — the only way
@@ -66,9 +67,8 @@ export function ForcePasswordChange({
           Your account was created with a temporary password. Choose a new one to continue.
         </p>
         <form className="auth-form" onSubmit={submit}>
-          <input
+          <PasswordInput
             className="text-input"
-            type="password"
             placeholder="New password"
             value={pw}
             onChange={(e) => setPw(e.target.value)}
@@ -77,9 +77,8 @@ export function ForcePasswordChange({
             autoComplete="new-password"
             autoFocus
           />
-          <input
+          <PasswordInput
             className="text-input"
-            type="password"
             placeholder="Confirm new password"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}

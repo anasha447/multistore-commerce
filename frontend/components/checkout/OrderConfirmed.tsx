@@ -74,15 +74,15 @@ export function OrderConfirmed() {
         </svg>
       </div>
       <h1 className="font-heading text-3xl font-bold text-darkgreen">Order placed</h1>
-      <p className="mt-2 font-body text-lg font-bold tracking-wide text-green">{orderNumber}</p>
+      <p className="mt-2 font-body text-lg font-bold tracking-wide text-green">Order number {orderNumber}</p>
       {placed && <p className="mt-1 font-body text-sm text-gray-500">Total {formatMoney(placed.total)}</p>}
       <p className="mt-3 text-gray-600">
         {guest ? (
           <>
             Thanks!{" "}
-            {placed?.email ? (
+            {placed?.name ? (
               <>
-                Your confirmation is on its way to <strong>{placed.email}</strong>.
+                Your confirmation is on its way to <strong>{placed.name}</strong>.
               </>
             ) : (
               <>Your confirmation is on its way by email.</>

@@ -5,6 +5,7 @@ import { Modal } from "./Modal";
 import { Field } from "./ui";
 import { icons } from "./icons";
 import { api, ApiError } from "@/lib/api";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 /** Provision a MANAGER with a temp password (they must change it on first login). */
 export function ProvisionModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
@@ -85,7 +86,7 @@ export function ProvisionModal({ onClose, onCreated }: { onClose: () => void; on
       <Field label="Temporary password" error={errors.password} hint="8–100 characters. They'll replace it on first login.">
         {/* textTransform:none — .mono-input uppercases the display, which is misleading for a
             case-sensitive password (you'd share the wrong case). Show exactly what's typed. */}
-        <input className="text-input mono-input" style={{ textTransform: "none" }} type="text" value={form.password} onChange={set("password")} placeholder="e.g. Trail-Setup-26" autoComplete="off" />
+        <PasswordInput startShown className="text-input mono-input" style={{ textTransform: "none" }} value={form.password} onChange={set("password")} placeholder="e.g. Trail-Setup-26" autoComplete="off" />
       </Field>
     </Modal>
   );

@@ -383,3 +383,15 @@ One visitor can make the storefront do only so much (#266).
   visitor's address, and a busy backend no longer signs anybody out.
 - `lib/api/endpoints/products.ts`, `app/shop/page.tsx`: the shared cache keeps the first 20 pages of a list, and the shop
   page accepts only the store's own categories.
+
+## Thirtieth amendment, 16 December 2026
+
+Small fixes the owner asked for (#284).
+
+- `components/shop/ShopTabs.tsx`: choosing a category keeps the place on the page.
+- `components/product/ProductCard.tsx`: the photo fills the tile, still whole and never cropped.
+- `components/home/CurvedMarquee.tsx`: the offer is orange, the phrases have more room, "in small batches" is gone.
+- `components/checkout/OrderConfirmed.tsx`: "Order number" before the number, and the customer's name instead of the email.
+- `components/ui/PasswordInput.tsx`, `components/ui/password-input.css` (new): an eye on the left of a password field shows
+  or hides it. Used by `components/account/AccountView.tsx`, `components/admin/AccountView.tsx`,
+  `components/admin/ProvisionModal.tsx`, `components/auth/AuthForm.tsx` and `components/auth/ForcePasswordChange.tsx`.

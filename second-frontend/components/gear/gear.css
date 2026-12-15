@@ -178,7 +178,8 @@
   border-radius: var(--gear-radius);
 }
 .gt-link:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.35); }
-.gt-frame { position: relative; aspect-ratio: 1; }
+/* taller than wide: the whole photo, then room for the label under it */
+.gt-frame { position: relative; aspect-ratio: 3 / 4; }
 /* the outline, drawn apart from the photo area so the label can cut into it */
 .gt-frame::before {
   content: "";
@@ -212,12 +213,11 @@
 }
 .gt-media img {
   position: absolute;
-  inset: 12% 12% 18%;
-  width: 76%;
-  height: 70%;
-  object-fit: contain;
+  inset: 0 0 auto;
+  width: 100%;
+  height: calc(100% - 56px); /* the label's own height stays free */
+  object-fit: contain; /* the whole photo, as large as the tile allows */
   filter: saturate(0.94) contrast(1.05) drop-shadow(0 18px 22px rgba(0, 0, 0, 0.45));
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .gt-flag {
   position: absolute;
@@ -298,7 +298,6 @@
 @media (hover: hover) {
   .gt-link:hover { --gt-stroke: rgba(255, 107, 26, 0.55); }
   .gt-link:hover .gt-pattern { background-color: var(--accent); opacity: 0.3; animation-play-state: running; }
-  .gt-link:hover .gt-media img { transform: translateY(-5px) scale(1.03); }
 }
 
 /* entrance: the tiles fade up one after another, each time a page of them is shown */
@@ -373,5 +372,4 @@
   .cg.is-in .gtabs,
   .cg.is-in .gt,
   .shop-gear .gt { animation: none; }
-  .gt-media img { transition: none; }
 }
