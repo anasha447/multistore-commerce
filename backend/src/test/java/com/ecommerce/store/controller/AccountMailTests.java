@@ -16,7 +16,7 @@ import com.ecommerce.store.People.Person;
 import com.ecommerce.store.config.Mailer.Mail;
 import com.ecommerce.store.controller.CheckoutTests.Shop;
 
-/** The welcome code, the new manager's notice and the low-stock alert. */
+/** The new manager's notice and the low-stock alert. */
 @IntegrationTest
 class AccountMailTests {
 
@@ -30,19 +30,6 @@ class AccountMailTests {
 
 	@Autowired
 	private CapturingMailer mails;
-
-	@Test
-	void aFirstSignUpIsMailedItsCodeAndARepeatIsNot() {
-		String email = People.email();
-		String code = api.post("/api/subscribers", Map.of("email", email), null).json().get("couponCode").asString();
-		api.post("/api/subscribers", Map.of("email", email), null);
-
-		List<Mail> sent = mails.await(email, 2);
-		assertThat(sent).hasSize(1);
-		assertThat(sent.getFirst().subject()).isEqualTo("Welcome to Matessa: 15% off your first order");
-		assertThat(sent.getFirst().text()).contains("Your code  " + code, "http://localhost:3000/shop");
-		assertThat(sent.getFirst().html()).contains(code, "#2F3B28", "#EADBA2", "#3E5F2D");
-	}
 
 	@Test
 	void aNewManagerHearsWithoutThePassword() {

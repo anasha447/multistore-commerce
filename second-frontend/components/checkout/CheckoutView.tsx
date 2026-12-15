@@ -107,6 +107,9 @@ interface Problem {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** How the server starts its answer when it refuses the coupon of an order; the reason follows. */
+const COUPON_REFUSED = "Coupon not applicable: ";
+
 export function CheckoutView({
   user,
   initialCoupon,
@@ -414,7 +417,12 @@ export function CheckoutView({
           });
         } else {
           checkoutKey.unlock(); // a definite "no order": the key may follow the basket again
-          if (e.isConflict) {
+          if (e.isConflict && e.message.startsWith(COUPON_REFUSED)) {
+            const reason = e.message.slice(COUPON_REFUSED.length);
+            setApplied(null);
+            setCouponMsg({ text: reason, ok: false });
+            setProblem({ text: `${reason}. The coupon is removed: check the new total and place the order again.` });
+          } else if (e.isConflict) {
             setProblem({ text: "Something in your basket just changed. We've updated it above: review it and place the order again." });
             await refresh();
           } else if (e.isUnavailable) {

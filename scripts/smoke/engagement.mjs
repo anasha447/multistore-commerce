@@ -78,9 +78,9 @@ const query = r.json?.id;
 r = await visitor("GET", "/contact");
 check("contact page renders", r.status === 200, r.status);
 r = await visitor("POST", "/api/bff/api/subscribers", { email: `news-${tag}@example.com` });
-check("newsletter gives a welcome code", r.status === 201 && /^WELCOME15-[A-Z2-9]{6}$/.test(r.json.couponCode ?? ""), r.status);
+check("newsletter sign-up gives no code", r.status === 201 && r.json.couponCode === null, r.status);
 r = await visitor("POST", "/api/bff/api/subscribers", { email: `news-${tag}@example.com` });
-check("a repeat gets no second code", r.status === 201 && r.json.couponCode === null, r.status);
+check("a repeat gets the same answer", r.status === 201 && r.json.couponCode === null, r.status);
 
 // staff: the inbox, the list, and every dashboard
 r = await admin("GET", "/api/bff/api/contact?size=1000");

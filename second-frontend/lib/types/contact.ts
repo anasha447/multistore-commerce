@@ -22,8 +22,7 @@ export interface SubscribeRequest {
   email: string;
 }
 
-/** Returned to the storefront popup after signup. `couponCode` is null for a repeat
- *  signup — the backend never echoes an existing subscriber's stored code. */
+/** Answer to a newsletter sign-up. It gives no code (`couponCode` is always null), and a repeat gets the same answer. */
 export interface SubscribeResponse {
   email: string;
   couponCode: string | null;

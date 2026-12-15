@@ -114,13 +114,6 @@ final class MailTemplates {
 				List.of(), viewLabel(order), orderLink(store, order)));
 	}
 
-	static Mail welcome(MailSettings store, String to, String code, int percent) {
-		return render(store, to, new Message("Welcome to " + store.storeName() + ": " + percent + "% off your first order", "Welcome aboard",
-				List.of("Thank you for joining the " + store.storeName() + " list.",
-						"Here is your code for " + percent + "% off your first order. It works once, for the next 30 days."),
-				List.<String[]>of(new String[] { "Your code", code }), "Shop now", store.link("/shop")));
-	}
-
 	/** No password: the admin passes it on, and it must be changed at first sign-in. */
 	static Mail staffCreated(MailSettings store, String to, String firstName) {
 		return render(store, to, new Message("Your " + store.storeName() + " staff account", "Hello " + firstName,

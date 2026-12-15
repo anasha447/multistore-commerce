@@ -344,3 +344,11 @@ Two checks look at the final form of an address, not only at what was typed (#26
 - `lib/utils/safeNext.ts`: a destination after sign-in that turns into another site once it is tidied up is refused.
 - `lib/server/guard.ts`: a path part with `%`, `?` or `#` left after decoding is refused, so it cannot become another path.
 - `scripts/storefront-guards.test.mjs` proves both for both stores, in CI.
+
+## Twenty-sixth amendment, 15 December 2026
+
+A refused coupon says why (#263).
+
+- `components/checkout/CheckoutView.tsx`: when the server refuses the coupon of an order, the page says why and removes
+  it, instead of "something in your basket just changed".
+- `lib/types/contact.ts`: a comment, as a newsletter sign-up gives no code any more.

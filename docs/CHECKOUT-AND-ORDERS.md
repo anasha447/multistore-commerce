@@ -120,8 +120,7 @@ Cash on delivery has no hold.
 - At checkout the coupon row is locked, the customer's earlier redemptions are counted against `perUserLimit`
   (by user id, or by email for guests), then one use is claimed with a guarded update.
 - `POST /api/coupons/validate` is a preview and never consumes a use.
-- Welcome code: `WELCOME15-` plus six characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`, from `SecureRandom`
-  (the old code used a predictable generator).
+- No welcome codes since December 2026 (#263): the offer is one public coupon per store. Codes given out before run out after 30 days.
 
 ## 6. Order numbers
 

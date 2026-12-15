@@ -168,7 +168,6 @@ listener in a transaction, and no mail goes out inside one. Events carry ids onl
 | `OrderStatusChanged` | orders | notifications (shipped, delivered) |
 | `OrderCancelled` | orders | notifications |
 | `StockLow` | inventory | notifications (staff mail, at most one per variant per day) |
-| `Subscribed` | engagement | notifications (welcome coupon mail) |
 | `StaffCreated` | accounts | notifications |
 
 Stock and coupons are **not** event-driven: they change inside the order's transaction. Neither are audit entries (same transaction) and

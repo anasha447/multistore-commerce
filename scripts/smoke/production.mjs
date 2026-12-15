@@ -260,8 +260,9 @@ check("sign-ups limited by the address Cloudflare reports, not the one claimed",
 r = await browser("matessa")("POST", "/api/session/register", { email: `free-${tag}@example.com`, password: secret(), firstName: "A", lastName: "B" });
 check("another address is not affected", r.status === 201, r.status);
 r = await browser("matessa")("POST", "/api/bff/api/subscribers", { email: `news-${tag}@example.com` });
-check("newsletter gives a welcome code", r.status === 201 && /^WELCOME15-/.test(r.json?.couponCode ?? ""), r.status);
-check("welcome mail went out", (await mails(`news-${tag}@example.com`)).length === 1);
+check("newsletter sign-up gives no code", r.status === 201 && r.json?.couponCode === null, r.status);
+r = await browser("matessa")("POST", "/api/bff/api/subscribers", { email: `news-${tag}@example.com` });
+check("a repeat gets the same answer", r.status === 201 && r.json?.couponCode === null, r.status);
 
 await boss("DELETE", `/api/bff/api/products/${product}`);
 await boss("DELETE", `/api/bff/api/categories/${category}`);
