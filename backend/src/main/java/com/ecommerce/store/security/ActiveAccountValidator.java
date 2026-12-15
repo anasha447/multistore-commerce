@@ -14,7 +14,7 @@ import com.ecommerce.store.model.enums.Role;
 import com.ecommerce.store.repository.UserRepository;
 
 /**
- * Asked for every token: a disabled account is refused on its next request. Postgres decides. Only for
+ * Asked for every token: a disabled account and an ended sign-in are refused on their next request. Postgres decides. Only for
  * shoppers, who are many, is it not asked while nothing speaks against them.
  */
 @Component
@@ -35,7 +35,7 @@ class ActiveAccountValidator implements OAuth2TokenValidator<Jwt> {
 		Long id = Long.valueOf(jwt.getSubject());
 		boolean shopper = List.of(Role.CUSTOMER.name()).equals(jwt.getClaimAsStringList("roles"));
 		boolean unsuspected = shopper && !deniedAccounts.isSuspect(id).orElse(true);
-		return unsuspected || users.existsByIdAndEnabledTrue(id);
+		return unsuspected || users.existsOpenSignIn(id, jwt.getClaimAsString(JwtService.SIGN_IN));
 	}
 
 }

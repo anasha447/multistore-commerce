@@ -16,9 +16,9 @@ import com.ecommerce.store.config.StoreProperties;
 import com.ecommerce.store.repository.UserRepository;
 
 /**
- * Shoppers disabled a moment ago, for as long as an access token of theirs can still be valid. Kept in
+ * Shoppers who were disabled, or had a sign-in ended, a moment ago, for as long as an access token of theirs can still be valid. Kept in
  * Redis, where every copy of the app sees it at once, and read from Postgres every few seconds, because
- * Redis may lose it. Being listed is a suspicion only: Postgres decides, see ActiveAccountValidator.
+ * Redis may lose it; an ended sign-in is remembered by Redis and this copy only. Being listed is a suspicion only: Postgres decides, see ActiveAccountValidator.
  */
 @Component
 @RequiredArgsConstructor
@@ -47,11 +47,6 @@ public class DeniedAccounts {
 			redis.opsForValue().set(key(userId), "1", LONG_ENOUGH);
 			return true;
 		});
-	}
-
-	public void allow(Long userId) {
-		disabledHere.invalidate(userId);
-		guard.ask(() -> redis.delete(key(userId)));
 	}
 
 	public void readFromDatabase() {

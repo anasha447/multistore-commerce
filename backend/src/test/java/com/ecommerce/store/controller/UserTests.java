@@ -67,12 +67,21 @@ class UserTests {
 		for (Person session : List.of(phone, laptop)) {
 			assertThat(api.post("/api/auth/refresh", Map.of("refreshToken", session.refreshToken()), null).status())
 				.isEqualTo(401);
+			assertThat(api.get("/api/users/me", session.accessToken()).status()).as("its access token").isEqualTo(401);
 		}
 		assertThat(login(phone.email(), phone.password())).isEqualTo(401);
 		Person again = people.signIn(phone.email(), next);
 		assertThat(api.get("/api/users/me", again.accessToken()).json().get("mustChangePassword").asBoolean()).isFalse();
 		// roles are back
 		assertThat(api.get("/api/orders/admin", again.accessToken()).status()).isNotEqualTo(403);
+	}
+
+	@Test
+	void aShoppersOldTokensEndWithThePasswordToo() {
+		Person person = people.customer();
+		assertThat(api.get("/api/users/me", person.accessToken()).status()).isEqualTo(200);
+		change(person, person.password(), People.password());
+		assertThat(api.get("/api/users/me", person.accessToken()).status()).isEqualTo(401);
 	}
 
 	@Test

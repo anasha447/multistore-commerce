@@ -9,6 +9,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -23,7 +24,10 @@ import com.ecommerce.store.dto.response.UserResponse;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.User;
 import com.ecommerce.store.model.enums.Role;
+import com.ecommerce.store.repository.SignInFailureRepository;
 import com.ecommerce.store.repository.UserRepository;
+import com.ecommerce.store.security.Caller;
+import com.ecommerce.store.security.Hashes;
 import com.ecommerce.store.security.PasswordPolicy;
 import com.ecommerce.store.service.StaffCreated;
 import com.ecommerce.store.service.interfaces.AuditService;
@@ -38,6 +42,10 @@ class UserServiceImpl implements UserService {
 	private static final Duration LOCK = Duration.ofMinutes(15);
 
 	private final UserRepository users;
+
+	private final SignInFailureRepository failures;
+
+	private final Caller caller;
 
 	private final PasswordEncoder passwordEncoder;
 
@@ -150,13 +158,32 @@ class UserServiceImpl implements UserService {
 	@Transactional
 	public void countFailedSignIn(String email) {
 		Instant now = clock.instant();
-		users.countFailure(User.normaliseEmail(email), ALLOWED_FAILURES, now.plus(LOCK), now);
+		failures.count(User.normaliseEmail(email), network(), ALLOWED_FAILURES, now.plus(LOCK), now);
 	}
 
 	@Override
 	@Transactional(propagation = Propagation.MANDATORY)
 	public boolean clearFailedSignIns(User user) {
-		return users.clearFailures(user.getId(), user.getPasswordHash(), clock.instant()) == 1;
+		User now = lock(user.getId());
+		if (!now.isEnabled() || !now.getPasswordHash().equals(user.getPasswordHash())
+				|| failures.existsLock(user.getId(), network(), clock.instant())) {
+			return false;
+		}
+		failures.delete(user.getId(), network());
+		return true;
+	}
+
+	/** Runs where jobs are on (Jobs enables scheduling). */
+	@Override
+	@Transactional
+	@Scheduled(fixedDelayString = "PT1H", initialDelayString = "PT5M")
+	public int forgetOldFailures() {
+		return failures.deleteOlderThan(clock.instant().minus(Duration.ofDays(1)));
+	}
+
+	/** Pages rendered by the storefront come without an address and share one count. */
+	private String network() {
+		return Hashes.sha256(caller.network().orElse("unknown"));
 	}
 
 	/** Hashing is slow on purpose and happens before the transaction. */

@@ -95,9 +95,19 @@ abstract class RateLimitCases {
 	}
 
 	@Test
+	void loginsAreCountedByAccountAndNetwork() {
+		String email = People.email();
+		String here = Api.address();
+		assertThat(times(10, () -> login(here, email))).containsOnly(401);
+		assertThat(login(here, email.toUpperCase()).status()).isEqualTo(429);
+		assertThat(login(Api.address(), email).status()).as("the owner, elsewhere").isEqualTo(401);
+	}
+
+	/** Guessing from many networks at once still ends. */
+	@Test
 	void loginsAreCountedByAccountFromAnywhere() {
 		String email = People.email();
-		assertThat(times(10, () -> login(Api.address(), email))).containsOnly(401);
+		assertThat(times(100, () -> login(Api.address(), email))).containsOnly(401);
 		assertThat(login(Api.address(), email.toUpperCase()).status()).isEqualTo(429);
 	}
 

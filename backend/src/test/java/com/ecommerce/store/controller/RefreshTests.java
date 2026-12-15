@@ -136,6 +136,29 @@ class RefreshTests {
 		assertThat(refresh(laptop.refreshToken()).status()).isEqualTo(200);
 	}
 
+	/** For shoppers and for staff: their tokens are checked in different ways. */
+	@Test
+	void theAccessTokenEndsWithItsSignIn() {
+		for (Person phone : List.of(people.customer(), people.manager())) {
+			Person laptop = people.signIn(phone.email(), phone.password());
+			assertThat(me(phone)).isEqualTo(200);
+			logout(phone.refreshToken());
+			assertThat(me(phone)).as("signed out").isEqualTo(401);
+			assertThat(me(laptop)).as("another sign-in").isEqualTo(200);
+			assertThat(me(people.signIn(phone.email(), phone.password()))).as("signed in again").isEqualTo(200);
+		}
+	}
+
+	@Test
+	void aStolenSignInEndsWithItsAccessToken() {
+		Person person = people.customer();
+		refresh(person.refreshToken());
+		assertThat(me(person)).as("an exchange ends nothing").isEqualTo(200);
+		clock.advance(Duration.ofSeconds(11));
+		refresh(person.refreshToken());
+		assertThat(me(person)).isEqualTo(401);
+	}
+
 	@Test
 	void logoutAcceptsUnknownTokens() {
 		assertThat(logout("no-such-token").status()).isEqualTo(204);
@@ -172,6 +195,10 @@ class RefreshTests {
 				.query(Integer.class)
 				.single()).isZero();
 		}
+	}
+
+	private int me(Person person) {
+		return api.get("/api/users/me", person.accessToken()).status();
 	}
 
 	private Answer refresh(String token) {

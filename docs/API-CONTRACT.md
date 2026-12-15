@@ -201,7 +201,8 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 - Refresh rotates the token. Reusing an old one revokes its whole family, except within 10 s (two tabs).
 - Logout revokes every refresh token of that sign-in and answers `204` even if the token is unknown.
 - `POST /api/admin/users` creates a MANAGER with `mustChangePassword = true`. An admin cannot change their own status (`409`).
-- Disabling an account revokes its refresh tokens and denies its access token at once.
+- Disabling an account, a new password and a sign-out end the sign-ins they concern at once: refresh tokens and access tokens.
+  Enabling an account again brings no old sign-in back.
 - Changing the password revokes all refresh tokens; the storefront signs in again.
 - The JSON name of the default-address flag is `isDefault`.
 

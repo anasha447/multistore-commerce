@@ -42,6 +42,12 @@ public class Caller {
 				? clientAddress.of(attributes.getRequest()) : Optional.empty();
 	}
 
+	/** The address, or for IPv6 the network it belongs to. */
+	public Optional<String> network() {
+		return (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes)
+				? clientAddress.networkOf(attributes.getRequest()) : Optional.empty();
+	}
+
 	public Optional<String> requestId() {
 		return Optional.ofNullable(MDC.get("requestId"));
 	}

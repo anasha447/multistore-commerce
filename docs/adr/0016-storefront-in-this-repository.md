@@ -362,3 +362,11 @@ A shared device keeps nothing of the last shopper (#264).
 - `components/checkout/CheckoutView.tsx`: a saved form that another account typed is not filled in.
 - `lib/types/order.ts`: a comment, as tracking without an account no longer answers the address.
 - `scripts/storefront-sign-out.test.mjs` proves the first and third for both stores, in CI.
+
+## Twenty-eighth amendment, 15 December 2026
+
+A new password ends every session at once, also the one that set it (#265).
+
+- `lib/session/signInAgain.ts` (new), `components/account/AccountView.tsx`, `components/admin/AccountView.tsx`: after a
+  password change the page signs in with the new password, so the shopper or manager stays where they are. When that
+  fails, the page asks them to sign in.
