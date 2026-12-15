@@ -22,6 +22,8 @@ import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 
+import com.ecommerce.store.People;
+
 /** A mail server that offers no encryption gets neither the password nor the mail. */
 class MailEncryptionTests {
 
@@ -33,7 +35,7 @@ class MailEncryptionTests {
 			new ApplicationContextRunner().withInitializer(new ConfigDataApplicationContextInitializer())
 				.withConfiguration(AutoConfigurations.of(MailSenderAutoConfiguration.class))
 				.withPropertyValues("spring.mail.host=127.0.0.1", "spring.mail.port=" + server.getLocalPort(),
-						"spring.mail.username=shop", "spring.mail.password=not-a-real-one")
+						"spring.mail.username=shop", "spring.mail.password=" + People.password())
 				.run(context -> {
 					SimpleMailMessage mail = new SimpleMailMessage();
 					mail.setFrom("shop@example.com");
