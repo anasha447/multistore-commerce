@@ -18,6 +18,8 @@ public enum RateLimitRule {
 	REGISTER(5, Duration.ofMinutes(1), true),
 	REGISTER_DAY(30, Duration.ofDays(1), true),
 	REFRESH(10, Duration.ofMinutes(1), false),
+	/** Failed ones by network: each made-up token would have a count of its own. */
+	REFRESH_FAILED(60, Duration.ofMinutes(1), true),
 	CHECKOUT(10, Duration.ofMinutes(1), false),
 	TRACK(20, Duration.ofMinutes(1), true),
 	PRICE(120, Duration.ofMinutes(1), false),

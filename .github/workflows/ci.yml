@@ -121,7 +121,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-      - run: node --test scripts/storefront-guards.test.mjs scripts/storefront-sign-out.test.mjs
+      - run: node --test scripts/storefront-guards.test.mjs scripts/storefront-sign-out.test.mjs scripts/storefront-limits.test.mjs
 
   adventure-storefront:
     runs-on: ubuntu-24.04

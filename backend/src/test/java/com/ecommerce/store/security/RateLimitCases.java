@@ -138,6 +138,25 @@ abstract class RateLimitCases {
 		assertThat(refresh(token)).isEqualTo(429);
 	}
 
+	/** Made-up tokens each have a count of their own, so failures are counted by network too. */
+	@Test
+	void failedRefreshesAreCountedByNetwork() {
+		String here = Api.address();
+		String good = people.customer().refreshToken();
+		assertThat(times(60, () -> refresh(People.password(), here))).containsOnly(401);
+		assertThat(refresh(People.password(), here)).isEqualTo(429);
+		assertThat(refresh(good, here)).as("not exchanged, so it still works later").isEqualTo(429);
+		assertThat(refresh(good, Api.address())).as("elsewhere").isEqualTo(200);
+	}
+
+	@Test
+	void refreshesThatWorkAreNotCountedByNetwork() {
+		String here = Api.address();
+		for (int i = 0; i < 70; i++) {
+			assertThat(refresh(people.customer().refreshToken(), here)).isEqualTo(200);
+		}
+	}
+
 	@Test
 	void passwordChangesAreCountedByAccount() {
 		Person person = people.customer();
@@ -190,7 +209,11 @@ abstract class RateLimitCases {
 	}
 
 	private int refresh(String token) {
-		return api.send("POST", "/api/auth/refresh", Map.of("refreshToken", token), null, Map.of("X-Forwarded-For", "")).status();
+		return refresh(token, "");
+	}
+
+	private int refresh(String token, String address) {
+		return api.send("POST", "/api/auth/refresh", Map.of("refreshToken", token), null, Map.of("X-Forwarded-For", address)).status();
 	}
 
 	private Answer change(Person person) {

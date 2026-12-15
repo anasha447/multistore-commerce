@@ -18,21 +18,20 @@ export default async function ShopPage({
   searchParams: Promise<{ category?: string; page?: string }>;
 }) {
   const params = await searchParams;
-  const categoryId = params.category && /^\d+$/.test(params.category) ? Number(params.category) : undefined;
-  const page = params.page && /^\d+$/.test(params.page) ? Number(params.page) : 0;
+  const page = params.page && /^\d{1,4}$/.test(params.page) ? Number(params.page) : 0;
 
-  const [categories, { items, total }] = await Promise.all([
-    getCategoryNav(),
-    getProductsPage({ categoryId, page, size: PAGE_SIZE }),
-  ]);
-  const activeName = categoryId ? categories.find((c) => c.id === categoryId)?.name : undefined;
+  const categories = await getCategoryNav();
+  // only one of the store's own categories can be chosen; anything else shows all products
+  const active = categories.find((c) => String(c.id) === params.category);
+  const categoryId = active?.id;
+  const { items, total } = await getProductsPage({ categoryId, page, size: PAGE_SIZE });
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
     <>
       <SiteHeader />
       <main className="min-h-[70svh]">
-        <ShopHero title={activeName ?? "Products"} />
+        <ShopHero title={active?.name ?? "Products"} />
         <div className="mx-auto max-w-[1200px] px-5 py-10 nav:px-8 nav:py-14">
           <ShopTabs categories={categories} activeId={categoryId} />
 

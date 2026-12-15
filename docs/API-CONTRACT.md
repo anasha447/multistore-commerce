@@ -261,8 +261,9 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 
 Both storefronts have client code for everything above, except that Adventure has none for `/api/analytics/sales/orders-by-state`.
 Browser calls go through `/api/bff/...`; login, register and logout through `/api/session/...`; public catalog reads come
-from the storefront's server. The client address arrives in `X-Forwarded-For` for browser calls, but **not** for
-token refresh or server-rendered reads.
+from the storefront's server. The client address arrives in `X-Forwarded-For` for browser calls and
+token refresh, but **not** for server-rendered reads. The BFF passes on at most 256 KB, and 10 MB for a signed-in picture
+upload (four at a time); more is `413`.
 
 ## 6. Phase 2 additions (not in v1)
 

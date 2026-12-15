@@ -39,7 +39,7 @@ class AuthController {
 		return authService.login(request);
 	}
 
-	/** Never limited by address: all refreshes come from the storefront itself. Limited by token instead. */
+	/** Those that work are counted by token only, failed ones by network too; both in the service. */
 	@PostMapping("/refresh")
 	@RateLimited({})
 	TokenResponse refresh(@Valid @RequestBody RefreshRequest request) {

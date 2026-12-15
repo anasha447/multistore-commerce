@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { GATEWAY, setAuthCookies, STORE_HEADERS } from "@/lib/session/cookies";
 import { clientIp, rejectCrossSite } from "@/lib/server/guard";
+import { readJson } from "@/lib/server/limits";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
   if (blocked) return blocked;
   const ip = clientIp(req);
   const ipHeader: Record<string, string> = ip ? { "X-Forwarded-For": ip } : {};
-  const { email, password } = await req.json().catch(() => ({}));
+  const { email, password } = await readJson(req);
   if (!email || !password) {
     return NextResponse.json({ message: "Email and password are required." }, { status: 400 });
   }

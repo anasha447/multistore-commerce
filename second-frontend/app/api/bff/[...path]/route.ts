@@ -13,6 +13,7 @@ import {
   setAuthCookies,
 } from "@/lib/session/cookies";
 import { allowedGatewayPath, clientIp, rejectCrossSite } from "@/lib/server/guard";
+import { bodyLimit, MAX_BODY, readBody, startUpload } from "@/lib/server/limits";
 import { revalidateTag } from "next/cache";
 import { CATALOG_TAG } from "@/lib/api/http";
 
@@ -29,6 +30,25 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
   }
   const blocked = rejectCrossSite(req);
   if (blocked) return blocked;
+
+  const refresh = (await cookies()).get(REFRESH_COOKIE)?.value;
+  const limit = bodyLimit(req.method, gatewayPath, refresh);
+  if (limit === MAX_BODY) return forward(req, gatewayPath, limit);
+  const endUpload = startUpload();
+  if (!endUpload) {
+    return NextResponse.json(
+      { status: 503, error: "Service Unavailable", message: "Too many uploads at the same time. Please try again in a moment." },
+      { status: 503 },
+    );
+  }
+  try {
+    return await forward(req, gatewayPath, limit);
+  } finally {
+    endUpload();
+  }
+}
+
+async function forward(req: NextRequest, gatewayPath: string, limit: number) {
   const target = `${GATEWAY}${gatewayPath}${req.nextUrl.search}`;
 
   const jar = await cookies();
@@ -38,7 +58,10 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
   // Forward the body as raw bytes so binary payloads (multipart image uploads) pass
   // through intact, and preserve the Content-Type (incl. the multipart boundary).
   const hasBody = req.method !== "GET" && req.method !== "HEAD";
-  const rawBody = hasBody ? await req.arrayBuffer() : undefined;
+  const rawBody = hasBody ? await readBody(req, limit) : undefined;
+  if (rawBody === null) {
+    return NextResponse.json({ status: 413, error: "Payload Too Large", message: "That is too large to send." }, { status: 413 });
+  }
   const contentType = req.headers.get("content-type");
   // Forward the client's idempotency key so a retried checkout dedupes at order-service.
   const idempotencyKey = req.headers.get("idempotency-key");
@@ -67,8 +90,8 @@ async function handle(req: NextRequest, ctx: { params: Promise<{ path: string[] 
   try {
     upstream = await send(access);
     if (upstream.status === 401 && refresh) {
-      const tokens = await refreshTokens(refresh);
-      if (tokens) {
+      const tokens = await refreshTokens(refresh, forwardedFor);
+      if (typeof tokens === "object") {
         rotated = tokens;
         upstream = await send(tokens.accessToken);
       }

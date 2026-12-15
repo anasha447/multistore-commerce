@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { GATEWAY, setAuthCookies, STORE_HEADERS } from "@/lib/session/cookies";
 import { clientIp, rejectCrossSite } from "@/lib/server/guard";
+import { readJson } from "@/lib/server/limits";
 
 /** Register a CUSTOMER, then log them straight in (sets session cookies). */
 export async function POST(req: NextRequest) {
@@ -8,7 +9,7 @@ export async function POST(req: NextRequest) {
   if (blocked) return blocked;
   const ip = clientIp(req);
   const ipHeader: Record<string, string> = ip ? { "X-Forwarded-For": ip } : {};
-  const body = await req.json().catch(() => ({}));
+  const body = await readJson(req);
   const { email, password, firstName, lastName } = body;
   if (!email || !password || !firstName || !lastName) {
     return NextResponse.json({ message: "All fields are required." }, { status: 400 });
