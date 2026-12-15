@@ -327,3 +327,12 @@ level only, because `GET /api/categories` lists nothing below it.
   home page include the products of the category's subcategories (`includeSubcategories=true`).
 - `lib/server/catalog.ts`, `lib/server/product.ts`, `lib/server/wishlist.ts`, `lib/utils/categoryTree.ts` (new): a product
   in a subcategory is shown with that subcategory's name.
+
+## Twenty-fourth amendment, 15 December 2026
+
+The owner replaces the newsletter popup with the offer in the scrolling bar (#260).
+
+- `components/newsletter/NewsletterPopup.tsx` (removed), `app/layout.tsx`: no popup asks for an email any more. Removed files of
+  the baseline are listed in `.github/storefront-removed.txt`; CI checks that they stay away.
+- `components/home/CurvedMarquee.tsx`: the curved bar after the hero also says, twice a round, "Use code MATE15 · Enjoy 15% off", the code
+  and the offer in yellow. Screen readers get the offer once. The code works when the owner has made that coupon.

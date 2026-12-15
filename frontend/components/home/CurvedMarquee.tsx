@@ -8,8 +8,17 @@
 
 import { useEffect, useRef } from "react";
 
+// The code must exist as a coupon in the console for checkout to take it.
+const CODE = "MATE15";
+const OFFER = "15% OFF";
+
+// Markup, not plain text: the code stands out in yellow on the moving path.
+const DEAL = `USE CODE <tspan fill="#F3CB57">${CODE}</tspan>  ·  ENJOY <tspan fill="#F3CB57">${OFFER}</tspan>  ·  `;
+
+// The offer comes twice, so a phone is never long without it.
 const UNIT =
-  "NATURALLY CAFFEINATED  ·  HAND-BLENDED IN SMALL BATCHES  ·  SINGLE-ORIGIN LEAF  ·  BREWED HOT OR ICED  ·  ";
+  `${DEAL}NATURALLY CAFFEINATED  ·  HAND-BLENDED IN SMALL BATCHES  ·  ` +
+  `${DEAL}SINGLE-ORIGIN LEAF  ·  BREWED HOT OR ICED  ·  `;
 
 export function CurvedMarquee() {
   const host = useRef<HTMLElement>(null);
@@ -18,14 +27,14 @@ export function CurvedMarquee() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       // Park a single repetition mid-path so the band still reads.
       host.current?.querySelectorAll<SVGTextPathElement>("[data-mq-tp]").forEach((tp) => {
-        tp.textContent = UNIT.repeat(3);
+        tp.innerHTML = UNIT.repeat(3);
         tp.setAttribute("startOffset", "0");
       });
       return;
     }
     const tps = Array.from(host.current?.querySelectorAll<SVGTextPathElement>("[data-mq-tp]") ?? []);
     const items = tps.map((tp) => {
-      tp.textContent = UNIT;
+      tp.innerHTML = UNIT;
       let L = 0;
       try {
         L = tp.getComputedTextLength();
@@ -36,7 +45,7 @@ export function CurvedMarquee() {
       const ref = (tp.getAttribute("href") || "#mtsa-mq-path").slice(1);
       const path = document.getElementById(ref) as unknown as SVGPathElement | null;
       const pathLen = path?.getTotalLength() ?? 1500;
-      tp.textContent = UNIT.repeat(Math.max(2, Math.ceil((pathLen + L) / L)));
+      tp.innerHTML = UNIT.repeat(Math.max(2, Math.ceil((pathLen + L) / L)));
       return { tp, L };
     });
     const speed = 40;
@@ -55,12 +64,16 @@ export function CurvedMarquee() {
   return (
     <section
       ref={host}
-      aria-hidden="true"
+      aria-label="Welcome offer"
       className="-mt-[72px] nav:-mt-px"
       style={{ position: "relative", zIndex: 10 }}
     >
+      {/* The moving text repeats itself, so screen readers get the offer once, here. */}
+      <p className="sr-only">
+        Use code {CODE}. Enjoy {OFFER.toLowerCase()}.
+      </p>
       {/* Desktop curve (hidden ≤840px via CSS class) */}
-      <div className="hidden nav:block">
+      <div aria-hidden="true" className="hidden nav:block">
         <svg viewBox="0 0 1440 130" style={{ display: "block", width: "100%", height: "auto" }}>
           <path d="M0,78 C420,124 980,110 1440,62 L1440,131 L0,131 Z" fill="#F9F7F3" />
           <path d="M0,30 C420,76 980,62 1440,14 L1440,62 C980,110 420,124 0,78 Z" fill="#2F3B28" />
@@ -70,14 +83,12 @@ export function CurvedMarquee() {
             dominantBaseline="middle"
             style={{ fontFamily: "var(--font-body)", fontSize: 14, fontWeight: 700, letterSpacing: "3.4px", fill: "#EADBA2" }}
           >
-            <textPath data-mq-tp href="#mtsa-mq-path" startOffset="0">
-              {UNIT}
-            </textPath>
+            <textPath data-mq-tp href="#mtsa-mq-path" startOffset="0" dangerouslySetInnerHTML={{ __html: UNIT }} />
           </text>
         </svg>
       </div>
       {/* Mobile curve */}
-      <div className="nav:hidden">
+      <div aria-hidden="true" className="nav:hidden">
         <svg viewBox="0 0 720 130" style={{ display: "block", width: "100%", height: "auto" }}>
           <path d="M0,82 C210,120 490,110 720,68 L720,131 L0,131 Z" fill="#F9F7F3" />
           <path d="M0,26 C210,64 490,54 720,12 L720,68 C490,110 210,120 0,82 Z" fill="#2F3B28" />
@@ -87,9 +98,7 @@ export function CurvedMarquee() {
             dominantBaseline="middle"
             style={{ fontFamily: "var(--font-body)", fontSize: 19, fontWeight: 700, letterSpacing: "2.6px", fill: "#EADBA2" }}
           >
-            <textPath data-mq-tp href="#mtsa-mq-path-m" startOffset="0">
-              {UNIT}
-            </textPath>
+            <textPath data-mq-tp href="#mtsa-mq-path-m" startOffset="0" dangerouslySetInnerHTML={{ __html: UNIT }} />
           </text>
         </svg>
       </div>

@@ -148,9 +148,12 @@ jobs:
         run: |
           excludes=(':(exclude)frontend/package-lock.json')
           while read -r _ file; do excludes+=(":(exclude)$file"); done < .github/storefront-approved.sha256
+          while read -r file; do excludes+=(":(exclude)$file"); done < .github/storefront-removed.txt
           git diff --stat --exit-code storefront-baseline HEAD -- frontend "${excludes[@]}"
       - name: Approved changes are the approved versions
         run: sha256sum -c .github/storefront-approved.sha256
+      - name: Removed files stay removed
+        run: while read -r file; do test ! -e "$file"; done < .github/storefront-removed.txt
 
   scan:
     runs-on: ubuntu-24.04

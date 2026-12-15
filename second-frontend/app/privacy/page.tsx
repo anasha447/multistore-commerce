@@ -132,7 +132,7 @@ function Policies() {
             <b>Messages you send us</b> through the contact form, with the email to reply to.
           </li>
           <li>
-            <b>The newsletter:</b> your email, only if you sign up.
+            <b>The newsletter:</b> your email, only if you signed up for it.
           </li>
         </ul>
 
@@ -152,8 +152,8 @@ function Policies() {
         <h3>Cookies and your browser</h3>
         <p>
           We use two cookies to keep you signed in, and nothing that follows you around the web: no ad trackers, no
-          third-party analytics. Your browser also remembers your cart before you sign in, your light or dark choice
-          and whether you closed the newsletter box. That stays on your device.
+          third-party analytics. Your browser also remembers your cart before you sign in and your light or dark
+          choice. That stays on your device.
         </p>
 
         <h3>How long we keep it</h3>
