@@ -55,7 +55,7 @@ const guestOrder = r.json;
 r = await guest("POST", "/api/bff/api/orders/guest", guestBody, { "Idempotency-Key": guestKey });
 check("guest retry gives the same order", r.status === 201 && r.json.id === guestOrder?.id, r.status);
 r = await guest("GET", `/api/bff/api/orders/track?number=${guestOrder?.orderNumber}&email=${encodeURIComponent(email)}`);
-check("guest tracks with number and email", r.status === 200 && r.json.id === guestOrder?.id, r.status);
+check("guest tracks with number and email", r.status === 200 && r.json.id === guestOrder?.id && r.json.shippingAddress === null, r.status);
 r = await guest("GET", `/api/bff/api/orders/track?number=${guestOrder?.orderNumber}&email=other@example.com`);
 check("wrong email is not found", r.status === 404, r.status);
 r = await guest("GET", `/order-confirmed?number=${guestOrder?.orderNumber}`);

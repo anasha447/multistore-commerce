@@ -52,6 +52,8 @@ class GuestCheckoutTests {
 		String number = order.get("orderNumber").asString();
 		JsonNode tracked = api.get(TRACK + "?number=" + number + "&email=" + email.toLowerCase(), null).json();
 		assertThat(tracked.get("id").asLong()).isEqualTo(order.get("id").asLong());
+		assertNothingPersonal(tracked);
+		assertThat(order.get("shippingAddress").asString()).as("whoever places it gets it back").contains("Mira Das");
 		Answer wrongEmail = api.get(TRACK + "?number=" + number + "&email=someone@example.com", null);
 		assertThat(wrongEmail.status()).isEqualTo(404);
 		assertThat(wrongEmail.message()).isEqualTo("Order not found.");
@@ -74,6 +76,7 @@ class GuestCheckoutTests {
 		Answer cancelled = api.post(CANCEL, Map.of("number", " " + number + " ", "email", email.toUpperCase()), null);
 		assertThat(cancelled.status()).isEqualTo(200);
 		assertShape(cancelled.json(), "OrderResponse");
+		assertNothingPersonal(cancelled.json());
 		assertThat(cancelled.json().get("status").asString()).isEqualTo("CANCELLED");
 		assertThat(Shop.stock(api, variant)).as("the stock is back").isEqualTo(4);
 		assertThat(api.post(CANCEL, Map.of("number", number, "email", email), null).status()).as("twice").isEqualTo(409);
@@ -96,10 +99,18 @@ class GuestCheckoutTests {
 			.get("orderNumber").asString();
 		assertThat(api.get(TRACK + "?number=" + number + "&email=someone-else@example.com", null).status()).isEqualTo(404);
 		assertThat(api.get(TRACK + "?number=" + number + "&email=" + shopper.email().toUpperCase(), null).status()).isEqualTo(200);
+		assertNothingPersonal(api.get(TRACK + "?number=" + number + "&email=" + shopper.email(), null).json());
 		assertThat(api.post(CANCEL, Map.of("number", number, "email", "someone-else@example.com"), null).status()).isEqualTo(404);
 		var cancelled = api.post(CANCEL, Map.of("number", number, "email", shopper.email()), null);
 		assertThat(cancelled.status()).isEqualTo(200);
 		assertThat(cancelled.json().get("status").asString()).isEqualTo("CANCELLED");
+	}
+
+	/** A number and an email are enough to follow an order, not to learn where somebody lives. */
+	private static void assertNothingPersonal(JsonNode order) {
+		for (String field : List.of("shippingAddress", "userId", "transactionId")) {
+			assertThat(order.get(field).isNull()).as(field).isTrue();
+		}
 	}
 
 	@Test

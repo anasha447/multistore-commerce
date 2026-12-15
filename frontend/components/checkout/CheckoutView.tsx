@@ -36,6 +36,7 @@ import {
   type FieldErrors,
 } from "@/lib/checkout/validation";
 import { INDIAN_STATES_AND_UTS } from "@/lib/constants/indianStates";
+import { isOwnForm } from "@/lib/session/signOut";
 import { formatMoney } from "@/lib/utils/money";
 
 const PAYMENT_COPY: Record<string, { title: string; sub: string }> = {
@@ -57,6 +58,7 @@ function restoreForm(user: { email: string; fullName: string } | null): FormStat
   } catch {
     /* unreadable — start empty */
   }
+  if (!isOwnForm(saved, user?.email ?? null)) saved = {};
   return {
     ...EMPTY_FORM,
     ...saved,

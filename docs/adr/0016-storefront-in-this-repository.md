@@ -352,3 +352,13 @@ A refused coupon says why (#263).
 - `components/checkout/CheckoutView.tsx`: when the server refuses the coupon of an order, the page says why and removes
   it, instead of "something in your basket just changed".
 - `lib/types/contact.ts`: a comment, as a newsletter sign-up gives no code any more.
+
+## Twenty-seventh amendment, 15 December 2026
+
+A shared device keeps nothing of the last shopper (#264).
+
+- `lib/session/signOut.ts` (new): signing out also clears what the checkout kept in the tab, and tells the page when it failed.
+- `components/account/AccountView.tsx`, `components/admin/Sidebar.tsx`: a failed sign-out stays on the page, says so and can be tried again.
+- `components/checkout/CheckoutView.tsx`: a saved form that another account typed is not filled in.
+- `lib/types/order.ts`: a comment, as tracking without an account no longer answers the address.
+- `scripts/storefront-sign-out.test.mjs` proves the first and third for both stores, in CI.
