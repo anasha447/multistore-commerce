@@ -182,7 +182,7 @@ const theirs = r.json;
 r = await guest("POST", "/api/bff/api/orders/guest", { ...guestOrder, items: [{ productVariantId: variant, quantity: 2 }] }, { "Idempotency-Key": randomUUID() });
 check("oversell refused: 1 left, 2 asked", r.status === 409, `${r.status} ${r.json?.message ?? ""}`);
 r = await guest("GET", `/api/bff/api/orders/track?number=${theirs?.orderNumber}&email=${encodeURIComponent(guestEmail)}`);
-check("guest tracks with number and email", r.status === 200 && r.json.id === theirs?.id, r.status);
+check("guest tracks with number and email", r.status === 200 && r.json.id === theirs?.id && r.json.shippingAddress === null, r.status);
 r = await guest("GET", `/api/bff/api/orders/track?number=${theirs?.orderNumber}&email=other@example.com`);
 check("tracking with another email is not found", r.status === 404, r.status);
 r = await shopper("GET", `/api/bff/api/orders/${theirs?.id}`);

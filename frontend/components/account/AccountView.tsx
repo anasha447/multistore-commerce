@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { useCart } from "@/components/cart/CartContext";
+import { signOut } from "@/lib/session/signOut";
 import type { UserResponse } from "@/lib/api";
 
 const inputCls =
@@ -94,8 +95,14 @@ export function AccountView({ user }: { user: UserResponse }) {
     }
   };
 
+  const [busyOut, setBusyOut] = useState(false);
+  const [outFailed, setOutFailed] = useState(false);
   const logout = async () => {
-    await fetch("/api/session/logout", { method: "POST" }).catch(() => {});
+    setBusyOut(true);
+    setOutFailed(false);
+    const done = await signOut();
+    setBusyOut(false);
+    if (!done) return setOutFailed(true);
     await refresh();
     router.push("/");
     router.refresh();
@@ -138,12 +145,18 @@ export function AccountView({ user }: { user: UserResponse }) {
             <button
               type="button"
               onClick={logout}
-              className="rounded-full border-2 border-gray-300 px-5 py-2.5 font-body font-bold text-darkgreen transition-colors hover:border-orange hover:text-orange"
+              disabled={busyOut}
+              className="rounded-full border-2 border-gray-300 px-5 py-2.5 font-body font-bold text-darkgreen transition-colors hover:border-orange hover:text-orange disabled:opacity-40"
             >
-              Sign out
+              {busyOut ? "Signing out…" : outFailed ? "Try again" : "Sign out"}
             </button>
           </div>
         </div>
+        {outFailed && (
+          <p role="alert" className="mt-4 font-body text-sm text-orange">
+            Couldn&apos;t sign you out. You are still signed in.
+          </p>
+        )}
       </div>
 
       {/* Profile details */}

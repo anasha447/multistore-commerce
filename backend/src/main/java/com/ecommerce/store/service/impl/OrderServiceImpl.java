@@ -310,14 +310,13 @@ class OrderServiceImpl implements OrderService {
 	@Override
 	@Transactional(readOnly = true)
 	public OrderResponse track(String orderNumber, String email) {
-		Order order = tracked(orderNumber, email);
-		return answer(order, items.findByOrderIdOrderByLineNo(order.getId()));
+		return response(tracked(orderNumber, email)).forTracking();
 	}
 
 	@Override
 	@Transactional
 	public OrderResponse cancelTracked(String orderNumber, String email) {
-		return cancel(tracked(orderNumber, email), null);
+		return cancel(tracked(orderNumber, email), null).forTracking();
 	}
 
 	/** The number and the email it was placed with (a guest's, or the account's) together are the proof. */

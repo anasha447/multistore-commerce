@@ -238,6 +238,7 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 - `shippingAddress` in `OrderResponse` is a **string containing JSON**. The storefront parses it.
 - `GET /api/orders/payment-methods` answers `{ "methods": ["COD"] }` in production, and `{ "methods": ["COD", "UPI"] }` in the adventure store when UPI is on (ADR-0021).
 - Tracking needs `number` and `email`: a guest order's own email, or the email of the account an order belongs to.
+  The answer, and the one to a tracked cancel, has `shippingAddress`, `userId` and `transactionId` null (owner's decision, 15 December 2026).
 - `shippingMethod` is free text, at most 64 characters.
 
 **Fulfilment** (adventure only, ADR-0024)
