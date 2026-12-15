@@ -2,9 +2,7 @@ package com.ecommerce.store.service.impl;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.security.SecureRandom;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -22,9 +20,9 @@ import com.ecommerce.store.dto.response.CouponResponse;
 import com.ecommerce.store.dto.response.CouponValidationResponse;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.Coupon;
-import com.ecommerce.store.model.enums.DiscountType;
 import com.ecommerce.store.repository.CouponRepository;
 import com.ecommerce.store.repository.CouponUseRepository;
+import com.ecommerce.store.security.Caller;
 import com.ecommerce.store.service.Paging;
 import com.ecommerce.store.service.Pricing;
 import com.ecommerce.store.service.interfaces.AuditService;
@@ -36,16 +34,15 @@ class CouponServiceImpl implements CouponService {
 
 	private static final BigDecimal ZERO = new BigDecimal("0.00");
 
-	/** No 0, O, 1, I or L: a code read aloud is not misheard. */
-	private static final String WELCOME_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-
-	private static final SecureRandom RANDOM = new SecureRandom();
+	private static final String USED_UP = "Coupon usage limit reached";
 
 	private final CouponRepository coupons;
 
 	private final CouponUseRepository uses;
 
 	private final AuditService audit;
+
+	private final Caller caller;
 
 	private final TransactionTemplate transaction;
 
@@ -91,7 +88,8 @@ class CouponServiceImpl implements CouponService {
 			return new CouponValidationResponse(false, request.code(), null, null, ZERO, "Coupon not found");
 		}
 		Coupon coupon = found.get();
-		Optional<String> problem = problem(coupon, request.subtotal());
+		Optional<String> problem = problem(coupon, request.subtotal())
+			.or(() -> caller.id().flatMap(id -> usedUpBy(coupon, "u:" + id)));
 		return new CouponValidationResponse(problem.isEmpty(), coupon.getCode(), coupon.getDiscountType(),
 				coupon.getDiscountValue(), problem.isEmpty() ? amount(coupon, request.subtotal()) : ZERO, problem.orElse("Valid"));
 	}
@@ -100,42 +98,15 @@ class CouponServiceImpl implements CouponService {
 	@Transactional(propagation = Propagation.MANDATORY)
 	public BigDecimal claim(String code, String customerKey, String orderNumber, BigDecimal subtotal) {
 		Coupon coupon = coupons.lockByCode(code).orElseThrow(() -> notApplicable("Coupon not found"));
-		Optional<String> problem = problem(coupon, subtotal);
+		Optional<String> problem = problem(coupon, subtotal).or(() -> usedUpBy(coupon, customerKey));
 		if (problem.isPresent()) {
 			throw notApplicable(problem.get());
 		}
-		boolean usedUp = coupon.getPerUserLimit() != null && uses.countOpen(coupon.getId(), customerKey) >= coupon.getPerUserLimit();
-		if (usedUp || !uses.claim(coupon.getId())) {
-			throw notApplicable("Coupon usage limit reached");
+		if (!uses.claim(coupon.getId())) {
+			throw notApplicable(USED_UP);
 		}
 		uses.addRedemption(coupon.getId(), customerKey, orderNumber);
 		return amount(coupon, subtotal);
-	}
-
-	@Override
-	@Transactional(propagation = Propagation.MANDATORY)
-	public String issueWelcome(int percent) {
-		String code;
-		do {
-			StringBuilder name = new StringBuilder("WELCOME15-");
-			for (int i = 0; i < 6; i++) {
-				name.append(WELCOME_ALPHABET.charAt(RANDOM.nextInt(WELCOME_ALPHABET.length())));
-			}
-			code = name.toString();
-		}
-		while (coupons.existsByCode(code));
-		Instant now = clock.instant();
-		Coupon coupon = new Coupon();
-		coupon.setCode(code);
-		coupon.setDiscountType(DiscountType.PERCENTAGE);
-		coupon.setDiscountValue(BigDecimal.valueOf(percent).setScale(2, RoundingMode.HALF_UP));
-		coupon.setMaxUses(1);
-		coupon.setPerUserLimit(1);
-		coupon.setValidFrom(now);
-		coupon.setValidUntil(now.plus(Duration.ofDays(30)));
-		coupon.setActive(true);
-		coupons.save(coupon);
-		return code;
 	}
 
 	@Override
@@ -154,12 +125,17 @@ class CouponServiceImpl implements CouponService {
 			return Optional.of("Coupon is expired or not yet valid");
 		}
 		if (coupon.getMaxUses() != null && coupon.getUsedCount() >= coupon.getMaxUses()) {
-			return Optional.of("Coupon usage limit reached");
+			return Optional.of(USED_UP);
 		}
 		if (coupon.getMinSpend() != null && subtotal.compareTo(coupon.getMinSpend()) < 0) {
 			return Optional.of("Subtotal is below the minimum spend of " + coupon.getMinSpend().setScale(2).toPlainString());
 		}
 		return Optional.empty();
+	}
+
+	private Optional<String> usedUpBy(Coupon coupon, String customerKey) {
+		boolean usedUp = coupon.getPerUserLimit() != null && uses.countOpen(coupon.getId(), customerKey) >= coupon.getPerUserLimit();
+		return usedUp ? Optional.of(USED_UP) : Optional.empty();
 	}
 
 	private static BigDecimal amount(Coupon coupon, BigDecimal subtotal) {

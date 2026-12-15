@@ -227,7 +227,8 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 
 **Engagement**
 - One review per account per product (`409` on the second). Summary average has two decimals.
-- A repeat newsletter sign-up answers `201` with `couponCode: null` and a message: never reveal an existing code.
+- A newsletter sign-up answers `201` with `couponCode: null`, and a repeat the same (owner's decision, 15 December 2026: no welcome codes).
+- `POST /api/coupons/validate` looks at who asks: a signed-in customer who used up their limit gets `valid: false`.
 - Contact form and newsletter work for guests.
 
 **Cart and orders**

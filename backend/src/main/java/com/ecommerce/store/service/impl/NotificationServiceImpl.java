@@ -38,7 +38,6 @@ import com.ecommerce.store.service.OrderPlaced;
 import com.ecommerce.store.service.OrderStatusChanged;
 import com.ecommerce.store.service.StaffCreated;
 import com.ecommerce.store.service.StockLow;
-import com.ecommerce.store.service.Subscribed;
 import com.ecommerce.store.service.interfaces.NotificationService;
 
 /**
@@ -124,16 +123,6 @@ class NotificationServiceImpl implements NotificationService {
 		if (MailTemplates.upiRefundDue(order)) {
 			staffAlert("UPI_TO_REFUND", "upi-to-refund:" + order.getId(), order, MailTemplates.upiToRefund(store, store.staffAlert(), order));
 		}
-	}
-
-	@Override
-	@Async
-	@TransactionalEventListener
-	public void subscribed(Subscribed event) {
-		subscribers.findById(event.subscriberId())
-			.filter(subscriber -> subscriber.getCouponCode() != null)
-			.ifPresent(subscriber -> send("WELCOME", "welcome:" + subscriber.getId(), MailTemplates.welcome(store, subscriber.getEmail(),
-					subscriber.getCouponCode(), SubscriberServiceImpl.WELCOME_PERCENT)));
 	}
 
 	@Override

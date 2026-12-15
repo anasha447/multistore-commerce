@@ -71,6 +71,7 @@ Refresh token: 32 random bytes, base64url without padding; only its SHA-256 hex 
 - Coupon: code unique (409 "Coupon code already exists: ..."); "validUntil must be after validFrom"; `active` missing means true; delete deactivates.
 - Validate, checked in this order, all answers 200 with `valid: false`: "Coupon not found" · "Coupon is not active" · "Coupon is expired or not yet valid" · "Coupon usage limit reached" · "Subtotal is below the minimum spend of ...". Valid: message "Valid". `discountAmount` is 0.00 when invalid.
 - At checkout a bad coupon is 409 "Coupon not applicable: ..." with the same reason.
+- Guests may use every coupon (owner's decision, 15 December 2026). A limit per customer (`perUserLimit`) counts by account, or by email for guests, so a guest with another email gets another use. The preview also tells a signed-in customer who used theirs: "Coupon usage limit reached".
 
 ## 4. Reviews, wishlist, contact, newsletter
 
@@ -78,7 +79,7 @@ Refresh token: 32 random bytes, base64url without padding; only its SHA-256 hex 
 - Summary: average rounded to two decimals, 0 when there are none.
 - Wishlist: created on first use; newest first. Unknown variant 400; already there 409 "Variant already in wishlist: ..."; someone else's item 404.
 - Contact: stored as OPEN; staff set OPEN or RESOLVED; newest first.
-- Newsletter: first time creates a single-use 15% coupon (30 days, one per customer, code `WELCOME15-` + 6) and the subscriber in one transaction, answer contains the code and "Welcome aboard! Use this code for 15% off your first order." Again: `couponCode` null and "You're already on the list — your welcome code was issued when you first signed up."
+- Newsletter: stores the email once and gives no discount code: anybody can type an invented email. Every sign-up, a repeat too, answers `couponCode` null, `discountPercent` 0 and "You're on the list.", so nobody learns who is on it.
 
 ## 5. Cart
 
@@ -137,7 +138,6 @@ Counted as paid: `paymentStatus = COMPLETED`. Old boundaries are in **UTC**; the
 | Shipped, delivered | order status | same; shipping method and tracking number when known |
 | Cancelled | order cancelled | same; a UPI order cancelled unpaid says the payment did not arrive and to reply if it was made; an order paid online (payment `REFUNDED`) says the amount comes back to the way it was paid within 5–7 business days |
 | UPI refund to send | paid UPI order cancelled | staff alert address: the order number and the amount to send back from the Google Pay Business app (the site moves no money) |
-| Welcome coupon | newsletter sign-up | subscriber; the code is also shown on the page as today |
 | Staff account created | admin creates staff | the manager: a notice without the password |
 | Low stock | stock at or below `restockLevel` after a sale | staff alert address, at most once per variant per day |
 

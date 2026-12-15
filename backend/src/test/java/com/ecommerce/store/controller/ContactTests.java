@@ -53,51 +53,44 @@ class ContactTests {
 			.isEqualTo(400);
 	}
 
+	/** Anybody can type an invented email, so a sign-up gives no discount, and nobody learns who is on the list. */
 	@Test
-	void theFirstSignUpGetsAWelcomeCodeAndARepeatNeverSeesIt() {
-		String email = "News-" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
+	void aSignUpGivesNoCodeAndARepeatAnswersTheSame() {
+		String email = "news-" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
+		int before = coupons();
 		Answer first = api.post("/api/subscribers", Map.of("email", email), null);
 		assertThat(first.status()).isEqualTo(201);
 		assertShape(first.json(), "SubscribeResponse");
-		String code = first.json().get("couponCode").asString();
-		assertThat(code).matches("WELCOME15-[ABCDEFGHJKMNPQRSTUVWXYZ2-9]{6}");
-		assertThat(first.json().get("discountPercent").asInt()).isEqualTo(15);
-		assertThat(first.json().get("message").asString()).isEqualTo("Welcome aboard! Use this code for 15% off your first order.");
-		assertThat(jdbc.sql("""
-				select discount_type || ' ' || discount_value || ' ' || max_uses || ' ' || per_user_limit
-				  || ' ' || extract(day from valid_until - valid_from) from coupons where code = ?""").params(code).query(String.class)
-			.single()).isEqualTo("PERCENTAGE 15.00 1 1 30");
-
+		assertThat(first.json().get("couponCode").isNull()).isTrue();
+		assertThat(first.json().get("discountPercent").asInt()).isZero();
+		assertThat(first.json().get("message").asString()).isEqualTo("You're on the list.");
 		Answer again = api.post("/api/subscribers", Map.of("email", email.toUpperCase()), null);
 		assertThat(again.status()).isEqualTo(201);
-		assertThat(again.json().get("couponCode").isNull()).isTrue();
-		assertThat(again.json().get("message").asString())
-			.isEqualTo("You're already on the list \u2014 your welcome code was issued when you first signed up.");
+		assertThat(again.json()).isEqualTo(first.json());
+		assertThat(coupons()).isEqualTo(before);
 
 		JsonNode listed = api.get("/api/subscribers?size=1000", people.manager().accessToken()).json();
 		assertShape(listed, "Page<SubscriberResponse>");
-		assertThat(listed.get("content").findValuesAsString("email")).contains(email.toLowerCase());
+		assertThat(listed.get("content").findValuesAsString("email")).containsOnlyOnce(email);
 	}
 
 	@Test
-	void twoFirstSignUpsAtOnceGiveOneCode() throws Exception {
+	void twoFirstSignUpsAtOnceAreOneSubscriber() throws Exception {
 		String email = "twice-" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
-		List<Callable<JsonNode>> both = new ArrayList<>();
+		List<Callable<Integer>> both = new ArrayList<>();
 		for (int i = 0; i < 2; i++) {
-			both.add(() -> api.post("/api/subscribers", Map.of("email", email), null).json());
+			both.add(() -> api.post("/api/subscribers", Map.of("email", email), null).status());
 		}
-		ExecutorService pool = Executors.newFixedThreadPool(2);
-		List<JsonNode> answers = new ArrayList<>();
-		for (Future<JsonNode> answer : pool.invokeAll(both)) {
-			answers.add(answer.get());
+		try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+			for (Future<Integer> answer : pool.invokeAll(both)) {
+				assertThat(answer.get()).isEqualTo(201);
+			}
 		}
-		pool.shutdown();
-		assertThat(answers).filteredOn(answer -> !answer.get("couponCode").isNull()).hasSize(1);
-		assertThat(jdbc.sql("select count(*) from coupons where code in (select coupon_code from subscribers where email = ?)")
-			.params(email).query(Integer.class).single()).isEqualTo(1);
-		assertThat(jdbc.sql("select count(*) from coupons where code like 'WELCOME15-%' and created_at > now() - interval '1 minute'"
-				+ " and code not in (select coupon_code from subscribers where coupon_code is not null)").query(Integer.class).single())
-			.as("the loser left no coupon").isZero();
+		assertThat(jdbc.sql("select count(*) from subscribers where email = ?").params(email).query(Integer.class).single()).isEqualTo(1);
+	}
+
+	private int coupons() {
+		return jdbc.sql("select count(*) from coupons where code like 'WELCOME15-%'").query(Integer.class).single();
 	}
 
 }

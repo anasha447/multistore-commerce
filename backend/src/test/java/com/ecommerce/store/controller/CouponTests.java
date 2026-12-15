@@ -27,6 +27,7 @@ import com.ecommerce.store.Api;
 import com.ecommerce.store.Api.Answer;
 import com.ecommerce.store.IntegrationTest;
 import com.ecommerce.store.People;
+import com.ecommerce.store.People.Person;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.service.interfaces.CouponService;
 
@@ -162,8 +163,8 @@ class CouponTests {
 		Map<String, Object> body = coupon(code, "PERCENTAGE", 10);
 		body.put("perUserLimit", 1);
 		long id = api.post("/api/coupons", body, staff).json().get("id").asLong();
-		assertThat(claim(code, "e:mira@example.com", "A-" + code)).isEqualByComparingTo("20.00");
-		assertThatThrownBy(() -> claim(code, "e:mira@example.com", "B-" + code))
+		assertThat(claim(code, "u:41", "A-" + code)).isEqualByComparingTo("20.00");
+		assertThatThrownBy(() -> claim(code, "u:41", "B-" + code))
 			.hasMessage("Coupon not applicable: Coupon usage limit reached");
 		claim(code, "u:42", "C-" + code);
 		assertThat(usedCount(id)).isEqualTo(2);
@@ -175,8 +176,25 @@ class CouponTests {
 		transaction.executeWithoutResult(status -> couponService.giveBack("A-" + code));
 		transaction.executeWithoutResult(status -> couponService.giveBack("ORD-NEVER"));
 		assertThat(usedCount(id)).as("given back once").isEqualTo(1);
-		claim(code, "e:mira@example.com", "D-" + code);
+		claim(code, "u:41", "D-" + code);
 		assertThat(usedCount(id)).isEqualTo(2);
+	}
+
+	@Test
+	void thePreviewKnowsWhoAsks() {
+		String code = code();
+		Map<String, Object> body = coupon(code, "PERCENTAGE", 10);
+		body.put("perUserLimit", 1);
+		api.post("/api/coupons", body, people.manager().accessToken());
+		assertThat(validate(code, "200").json().get("valid").asBoolean()).as("a guest").isTrue();
+
+		Person shopper = people.customer();
+		Map<String, Object> question = Map.of("code", code, "subtotal", 200);
+		assertThat(api.post("/api/coupons/validate", question, shopper.accessToken()).json().get("valid").asBoolean()).isTrue();
+		long user = api.get("/api/users/me", shopper.accessToken()).json().get("id").asLong();
+		claim(code, "u:" + user, "E-" + code);
+		assertThat(api.post("/api/coupons/validate", question, shopper.accessToken()).json().get("message").asString())
+			.isEqualTo("Coupon usage limit reached");
 	}
 
 	@Test

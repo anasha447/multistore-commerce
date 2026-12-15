@@ -31,7 +31,7 @@ An automatic markdown set by staff on a product, or on a category and everything
 A code the shopper types. Reduces the whole basket. Has limits. Applies on top of discounts.
 
 **Welcome coupon**
-A single-use 15% coupon minted when an address joins the newsletter. Valid 30 days.
+The public 15% code in a store's scrolling bar, once per customer (guests count by email). Until December 2026: a single-use code for joining the newsletter.
 
 **Quote**
 The price of a basket at one moment: lines, subtotal, coupon amount, total. Produced only by the pricing module.
