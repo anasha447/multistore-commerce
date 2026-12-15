@@ -16,8 +16,8 @@ export const options = {
     // shoppers arrive over a minute and then stay: all at once would move in waves no real crowd makes
     shoppers: { executor: "ramping-vus", startVUs: 0, stages: [{ duration: "1m", target: SHOPPERS }, { duration: DURATION, target: SHOPPERS }],
       gracefulRampDown: "30s", gracefulStop: "30s", exec: "shop" },
-    // below the whole-store limit (100 a second, then 503), and after the shoppers have left
-    app: { executor: "constant-arrival-rate", rate: 50, timeUnit: "1s", duration: "1m", preAllocatedVUs: 10,
+    // below what one address may send (40 a second, then 429), and after the shoppers have left
+    app: { executor: "constant-arrival-rate", rate: 30, timeUnit: "1s", duration: "1m", preAllocatedVUs: 10,
       startTime: `${parseInt(DURATION, 10) * (DURATION.endsWith("m") ? 60 : 1) + 95}s`, exec: "cachedAtTheApp" },
   },
   thresholds: {

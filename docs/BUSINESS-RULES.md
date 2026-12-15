@@ -21,7 +21,7 @@ Messages in quotes are shown to people by the storefronts. Keep their wording.
 | Create staff (admin) | role MANAGER, must change password. Known email: 409 "An account with this email already exists." |
 | Change status (admin) | own account: 409 "You cannot change the status of your own account". Disabling revokes refresh tokens and denies the access token at once |
 | List users (admin) | filters `role` and `enabled`, both optional; users with several roles appear once |
-| Addresses | at most one default per account; setting one clears the other. Someone else's address: 404 |
+| Addresses | at most 50 per account, then 409 "You can save up to 50 addresses. Please delete one first."; at most one default per account; setting one clears the other. Someone else's address: 404 |
 | First admin | created at first start from settings, roles ADMIN and MANAGER |
 
 Refresh token: 32 random bytes, base64url without padding; only its SHA-256 hex is stored.

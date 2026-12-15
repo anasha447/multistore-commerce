@@ -75,6 +75,25 @@ abstract class RateLimitCases {
 		assertThat(allowed).as("a new minute is no new allowance").isBetween(1, 5);
 	}
 
+	/** #157: what was left of the old minute was 4.9 of 5, and a sixth sign-up got in. */
+	@Test
+	void aNewMinuteGivesNoExtraSignUp() {
+		String here = Api.address();
+		clock.advance(Duration.ofSeconds(50));
+		assertThat(times(5, () -> register(here))).containsOnly(201);
+		clock.advance(Duration.ofMillis(60_000 - clock.millis() % 60_000));
+		assertThat(register(here).status()).isEqualTo(429);
+	}
+
+	/** Caddy fetches the pictures for everybody, so missing ones must not count against an address. */
+	@Test
+	void missingPicturesBlockNobody() {
+		Map<String, String> caddy = Map.of("X-Forwarded-For", Api.address());
+		assertThat(times(130, () -> api.send("GET", "/media/matessa/" + "0".repeat(32) + ".webp", null, null, caddy)))
+			.containsOnly(404);
+		assertThat(api.send("GET", "/api/products", null, null, caddy).status()).isEqualTo(200);
+	}
+
 	@Test
 	void loginsAreCountedByAccountFromAnywhere() {
 		String email = People.email();

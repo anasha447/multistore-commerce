@@ -39,6 +39,14 @@ public class ClientAddress {
 			.flatMap(ClientAddress::parse);
 	}
 
+	/** One IPv6 customer has a whole /64 to choose addresses from. */
+	public Optional<String> networkOf(HttpServletRequest request) {
+		return of(request).map(address -> {
+			String[] parts = address.split(":");
+			return (parts.length == 8) ? String.join(":", Arrays.copyOf(parts, 4)) : address;
+		});
+	}
+
 	private static Optional<String> parse(String literal) {
 		try {
 			return Optional.of(InetAddress.getByName(literal).getHostAddress());

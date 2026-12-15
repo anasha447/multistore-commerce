@@ -13,7 +13,8 @@ class RateLimitConfig implements WebMvcConfigurer {
 
 	@Override
 	public void addInterceptors(InterceptorRegistry registry) {
-		registry.addInterceptor(rateLimitInterceptor);
+		// pictures come through Caddy, so every visitor has its address there
+		registry.addInterceptor(rateLimitInterceptor).excludePathPatterns("/media/**");
 	}
 
 }
