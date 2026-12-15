@@ -37,6 +37,12 @@ public class RateLimiter {
 		.expireAfterWrite(Duration.ofDays(2))
 		.build();
 
+	/** Apart from the others, which must last a day: a crowd of visitors must not push those out. */
+	private final Cache<String, Integer> visitors = Caffeine.newBuilder()
+		.maximumSize(50_000)
+		.expireAfterWrite(Duration.ofMinutes(1))
+		.build();
+
 	private final StringRedisTemplate redis;
 
 	private final RedisGuard guard;
@@ -69,6 +75,24 @@ public class RateLimiter {
 		return !store.rateLimits() || allowedLocally("store", store.requestsPerSecond(), 1000, 1);
 	}
 
+	/** Pictures have a count of their own, so a flood of them leaves the shop alone. */
+	public boolean picturesAreCalm() {
+		return !store.rateLimits() || allowedLocally("pictures", store.requestsPerSecond(), 1000, 1);
+	}
+
+	/** Apart from the shop as well: a flood of pages must not end anybody's sign-in, nor made-up tokens the shop. */
+	public boolean refreshesAreCalm() {
+		return !store.rateLimits() || allowedLocally("refreshes", store.requestsPerSecond(), 1000, 1);
+	}
+
+	/** One visitor gets at most two fifths of what the whole store answers in a second. */
+	public void checkVisitor(String who) {
+		int share = Math.max(1, store.requestsPerSecond() * 2 / 5);
+		if (store.rateLimits() && !allowedLocally(visitors, who, share, 1000, 1)) {
+			throw new RateLimitException(1);
+		}
+	}
+
 	private boolean allowed(RateLimitRule rule, String who, int cost) {
 		if (!store.rateLimits()) {
 			return true;
@@ -89,13 +113,18 @@ public class RateLimiter {
 		return allowedLocally(name, limit, window, cost);
 	}
 
-	private synchronized boolean allowedLocally(String name, int limit, long window, int cost) {
+	private boolean allowedLocally(String name, int limit, long window, int cost) {
+		return allowedLocally(local, name, limit, window, cost);
+	}
+
+	private synchronized boolean allowedLocally(Cache<String, Integer> cache, String name, int limit, long window, int cost) {
 		long now = clock.millis();
-		Map<String, Integer> counts = local.asMap();
+		Map<String, Integer> counts = cache.asMap();
 		String current = key(name, now / window);
 		double used = counts.getOrDefault(current, 0)
 				+ counts.getOrDefault(key(name, now / window - 1), 0) * weight(now, window);
-		if (used >= limit) {
+		// a part of a use still counts as a whole one, as in the script: 4.9 of 5 is full
+		if (Math.ceil(used - 0.000001) >= limit) {
 			return false;
 		}
 		if (cost > 0) {

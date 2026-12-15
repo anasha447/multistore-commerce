@@ -21,6 +21,9 @@ import com.ecommerce.store.service.interfaces.UserService;
 @RequiredArgsConstructor
 class AddressServiceImpl implements AddressService {
 
+	/** The list is read whole, so it must stay small. */
+	private static final int MOST = 50;
+
 	private final AddressRepository addresses;
 
 	private final UserService userService;
@@ -36,6 +39,11 @@ class AddressServiceImpl implements AddressService {
 	@CacheEvict(cacheNames = CacheNames.ADDRESSES, key = "#userId")
 	@Transactional
 	public AddressResponse create(Long userId, AddressRequest request) {
+		// the account's row is locked, so many at once cannot pass the limit together
+		userService.lock(userId);
+		if (addresses.countByUserId(userId) >= MOST) {
+			throw ApiException.conflict("You can save up to " + MOST + " addresses. Please delete one first.");
+		}
 		Address address = new Address();
 		address.setUserId(userId);
 		return save(address, request);

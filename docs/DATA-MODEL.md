@@ -15,6 +15,7 @@ Conventions: `timestamptz` in UTC, `numeric(12,2)` money, enum values as `varcha
 |---|---|---|
 | `users` | id, email, password_hash, first_name, last_name, phone, enabled, must_change_password, failed_logins, locked_until, created_at, updated_at | unique `lower(email)`; BCrypt strength 12 |
 | `user_roles` | user_id FK, role | PK both; role in ADMIN, MANAGER, CUSTOMER |
+| `sign_in_failures` | user_id, network (SHA-256), failures, locked_until, updated_at | primary key (user_id, network); rows untouched for a day are deleted. Replaces `failed_logins` and `locked_until` in `users`, which are unused and go one release later |
 | `refresh_tokens` | id, user_id FK, token_hash (SHA-256 hex), family_id, expires_at, revoked, rotated_at | unique token_hash; index family_id, user_id |
 | `addresses` | id, user_id FK, line1, line2, city, state, postal_code, country, type, is_default, created_at | at most one default per user (partial unique index) |
 

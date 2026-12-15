@@ -327,3 +327,59 @@ level only, because `GET /api/categories` lists nothing below it.
   home page include the products of the category's subcategories (`includeSubcategories=true`).
 - `lib/server/catalog.ts`, `lib/server/product.ts`, `lib/server/wishlist.ts`, `lib/utils/categoryTree.ts` (new): a product
   in a subcategory is shown with that subcategory's name.
+
+## Twenty-fourth amendment, 15 December 2026
+
+The owner replaces the newsletter popup with the offer in the scrolling bar (#260).
+
+- `components/newsletter/NewsletterPopup.tsx` (removed), `app/layout.tsx`: no popup asks for an email any more. Removed files of
+  the baseline are listed in `.github/storefront-removed.txt`; CI checks that they stay away.
+- `components/home/CurvedMarquee.tsx`: the curved bar after the hero also says, twice a round, "Use code MATE15 · Enjoy 15% off", the code
+  and the offer in yellow. Screen readers get the offer once. The code works when the owner has made that coupon.
+
+## Twenty-fifth amendment, 15 December 2026
+
+Two checks look at the final form of an address, not only at what was typed (#261).
+
+- `lib/utils/safeNext.ts`: a destination after sign-in that turns into another site once it is tidied up is refused.
+- `lib/server/guard.ts`: a path part with `%`, `?` or `#` left after decoding is refused, so it cannot become another path.
+- `scripts/storefront-guards.test.mjs` proves both for both stores, in CI.
+
+## Twenty-sixth amendment, 15 December 2026
+
+A refused coupon says why (#263).
+
+- `components/checkout/CheckoutView.tsx`: when the server refuses the coupon of an order, the page says why and removes
+  it, instead of "something in your basket just changed".
+- `lib/types/contact.ts`: a comment, as a newsletter sign-up gives no code any more.
+
+## Twenty-seventh amendment, 15 December 2026
+
+A shared device keeps nothing of the last shopper (#264).
+
+- `lib/session/signOut.ts` (new): signing out also clears what the checkout kept in the tab, and tells the page when it failed.
+- `components/account/AccountView.tsx`, `components/admin/Sidebar.tsx`: a failed sign-out stays on the page, says so and can be tried again.
+- `components/checkout/CheckoutView.tsx`: a saved form that another account typed is not filled in.
+- `lib/types/order.ts`: a comment, as tracking without an account no longer answers the address.
+- `scripts/storefront-sign-out.test.mjs` proves the first and third for both stores, in CI.
+
+## Twenty-eighth amendment, 15 December 2026
+
+A new password ends every session at once, also the one that set it (#265).
+
+- `lib/session/signInAgain.ts` (new), `components/account/AccountView.tsx`, `components/admin/AccountView.tsx`: after a
+  password change the page signs in with the new password, so the shopper or manager stays where they are. When that
+  fails, the page asks them to sign in.
+
+## Twenty-ninth amendment, 15 December 2026
+
+One visitor can make the storefront do only so much (#266).
+
+- `lib/server/limits.ts` (new): the shape of a refresh token, and how large a request may be: 256 KB, or 10 MB for a
+  signed-in picture upload, four at a time.
+- `app/api/bff/[...path]/route.ts`, `app/api/session/login/route.ts`, `app/api/session/register/route.ts`: read a body up
+  to that size only.
+- `lib/session/cookies.ts`, `middleware.ts`: a made-up refresh cookie is not sent to the backend, a refresh carries the
+  visitor's address, and a busy backend no longer signs anybody out.
+- `lib/api/endpoints/products.ts`, `app/shop/page.tsx`: the shared cache keeps the first 20 pages of a list, and the shop
+  page accepts only the store's own categories.

@@ -75,10 +75,39 @@ abstract class RateLimitCases {
 		assertThat(allowed).as("a new minute is no new allowance").isBetween(1, 5);
 	}
 
+	/** #157: what was left of the old minute was 4.9 of 5, and a sixth sign-up got in. */
+	@Test
+	void aNewMinuteGivesNoExtraSignUp() {
+		String here = Api.address();
+		clock.advance(Duration.ofSeconds(50));
+		assertThat(times(5, () -> register(here))).containsOnly(201);
+		clock.advance(Duration.ofMillis(60_000 - clock.millis() % 60_000));
+		assertThat(register(here).status()).isEqualTo(429);
+	}
+
+	/** Caddy fetches the pictures for everybody, so missing ones must not count against an address. */
+	@Test
+	void missingPicturesBlockNobody() {
+		Map<String, String> caddy = Map.of("X-Forwarded-For", Api.address());
+		assertThat(times(130, () -> api.send("GET", "/media/matessa/" + "0".repeat(32) + ".webp", null, null, caddy)))
+			.containsOnly(404);
+		assertThat(api.send("GET", "/api/products", null, null, caddy).status()).isEqualTo(200);
+	}
+
+	@Test
+	void loginsAreCountedByAccountAndNetwork() {
+		String email = People.email();
+		String here = Api.address();
+		assertThat(times(10, () -> login(here, email))).containsOnly(401);
+		assertThat(login(here, email.toUpperCase()).status()).isEqualTo(429);
+		assertThat(login(Api.address(), email).status()).as("the owner, elsewhere").isEqualTo(401);
+	}
+
+	/** Guessing from many networks at once still ends. */
 	@Test
 	void loginsAreCountedByAccountFromAnywhere() {
 		String email = People.email();
-		assertThat(times(10, () -> login(Api.address(), email))).containsOnly(401);
+		assertThat(times(100, () -> login(Api.address(), email))).containsOnly(401);
 		assertThat(login(Api.address(), email.toUpperCase()).status()).isEqualTo(429);
 	}
 
@@ -107,6 +136,25 @@ abstract class RateLimitCases {
 		String token = People.password();
 		assertThat(times(10, () -> refresh(token))).containsOnly(401);
 		assertThat(refresh(token)).isEqualTo(429);
+	}
+
+	/** Made-up tokens each have a count of their own, so failures are counted by network too. */
+	@Test
+	void failedRefreshesAreCountedByNetwork() {
+		String here = Api.address();
+		String good = people.customer().refreshToken();
+		assertThat(times(60, () -> refresh(People.password(), here))).containsOnly(401);
+		assertThat(refresh(People.password(), here)).isEqualTo(429);
+		assertThat(refresh(good, here)).as("not exchanged, so it still works later").isEqualTo(429);
+		assertThat(refresh(good, Api.address())).as("elsewhere").isEqualTo(200);
+	}
+
+	@Test
+	void refreshesThatWorkAreNotCountedByNetwork() {
+		String here = Api.address();
+		for (int i = 0; i < 70; i++) {
+			assertThat(refresh(people.customer().refreshToken(), here)).isEqualTo(200);
+		}
 	}
 
 	@Test
@@ -161,7 +209,11 @@ abstract class RateLimitCases {
 	}
 
 	private int refresh(String token) {
-		return api.send("POST", "/api/auth/refresh", Map.of("refreshToken", token), null, Map.of("X-Forwarded-For", "")).status();
+		return refresh(token, "");
+	}
+
+	private int refresh(String token, String address) {
+		return api.send("POST", "/api/auth/refresh", Map.of("refreshToken", token), null, Map.of("X-Forwarded-For", address)).status();
 	}
 
 	private Answer change(Person person) {

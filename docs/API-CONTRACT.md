@@ -201,7 +201,8 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 - Refresh rotates the token. Reusing an old one revokes its whole family, except within 10 s (two tabs).
 - Logout revokes every refresh token of that sign-in and answers `204` even if the token is unknown.
 - `POST /api/admin/users` creates a MANAGER with `mustChangePassword = true`. An admin cannot change their own status (`409`).
-- Disabling an account revokes its refresh tokens and denies its access token at once.
+- Disabling an account, a new password and a sign-out end the sign-ins they concern at once: refresh tokens and access tokens.
+  Enabling an account again brings no old sign-in back.
 - Changing the password revokes all refresh tokens; the storefront signs in again.
 - The JSON name of the default-address flag is `isDefault`.
 
@@ -227,7 +228,8 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 
 **Engagement**
 - One review per account per product (`409` on the second). Summary average has two decimals.
-- A repeat newsletter sign-up answers `201` with `couponCode: null` and a message: never reveal an existing code.
+- A newsletter sign-up answers `201` with `couponCode: null`, and a repeat the same (owner's decision, 15 December 2026: no welcome codes).
+- `POST /api/coupons/validate` looks at who asks: a signed-in customer who used up their limit gets `valid: false`.
 - Contact form and newsletter work for guests.
 
 **Cart and orders**
@@ -237,6 +239,7 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 - `shippingAddress` in `OrderResponse` is a **string containing JSON**. The storefront parses it.
 - `GET /api/orders/payment-methods` answers `{ "methods": ["COD"] }` in production, and `{ "methods": ["COD", "UPI"] }` in the adventure store when UPI is on (ADR-0021).
 - Tracking needs `number` and `email`: a guest order's own email, or the email of the account an order belongs to.
+  The answer, and the one to a tracked cancel, has `shippingAddress`, `userId` and `transactionId` null (owner's decision, 15 December 2026).
 - `shippingMethod` is free text, at most 64 characters.
 
 **Fulfilment** (adventure only, ADR-0024)
@@ -258,8 +261,9 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 
 Both storefronts have client code for everything above, except that Adventure has none for `/api/analytics/sales/orders-by-state`.
 Browser calls go through `/api/bff/...`; login, register and logout through `/api/session/...`; public catalog reads come
-from the storefront's server. The client address arrives in `X-Forwarded-For` for browser calls, but **not** for
-token refresh or server-rendered reads.
+from the storefront's server. The client address arrives in `X-Forwarded-For` for browser calls and
+token refresh, but **not** for server-rendered reads. The BFF passes on at most 256 KB, and 10 MB for a signed-in picture
+upload (four at a time); more is `413`.
 
 ## 6. Phase 2 additions (not in v1)
 

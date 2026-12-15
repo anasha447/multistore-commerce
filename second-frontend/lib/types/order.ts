@@ -54,7 +54,7 @@ export interface OrderResponse {
   discountAmount: number;
   total: number;
   couponCode: string | null;
-  /** JSON **string** snapshot — JSON.parse for display. */
+  /** JSON **string** snapshot — JSON.parse for display. Null when tracking without an account. */
   shippingAddress: string;
   paymentStatus: PaymentStatus;
   paymentMethod: PaymentMethod;

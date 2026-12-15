@@ -105,7 +105,6 @@ class NoDatabaseOnGetTests {
 		deniedAccounts.deny(person.id());
 		assertThat(redis.getExpire("s:matessa:v1:me:" + person.id())).isPositive();
 		assertThat(redis.getExpire("s:matessa:deny:" + person.id())).isBetween(960L, 1020L);
-		deniedAccounts.allow(person.id());
 	}
 
 	@Test

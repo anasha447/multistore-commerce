@@ -111,6 +111,18 @@ jobs:
       - run: npm run lint
         continue-on-error: true
 
+  storefront-guards:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - run: node --test scripts/storefront-guards.test.mjs scripts/storefront-sign-out.test.mjs scripts/storefront-limits.test.mjs
+
   adventure-storefront:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -148,9 +160,12 @@ jobs:
         run: |
           excludes=(':(exclude)frontend/package-lock.json')
           while read -r _ file; do excludes+=(":(exclude)$file"); done < .github/storefront-approved.sha256
+          while read -r file; do excludes+=(":(exclude)$file"); done < .github/storefront-removed.txt
           git diff --stat --exit-code storefront-baseline HEAD -- frontend "${excludes[@]}"
       - name: Approved changes are the approved versions
         run: sha256sum -c .github/storefront-approved.sha256
+      - name: Removed files stay removed
+        run: while read -r file; do test ! -e "$file"; done < .github/storefront-removed.txt
 
   scan:
     runs-on: ubuntu-24.04

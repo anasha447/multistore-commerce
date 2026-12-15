@@ -36,6 +36,7 @@ import {
   type FieldErrors,
 } from "@/lib/checkout/validation";
 import { INDIAN_STATES_AND_UTS } from "@/lib/constants/indianStates";
+import { isOwnForm } from "@/lib/session/signOut";
 import { formatMoney } from "@/lib/utils/money";
 
 const PAYMENT_COPY: Record<string, { title: string; sub: string }> = {
@@ -57,6 +58,7 @@ function restoreForm(user: { email: string; fullName: string } | null): FormStat
   } catch {
     /* unreadable — start empty */
   }
+  if (!isOwnForm(saved, user?.email ?? null)) saved = {};
   return {
     ...EMPTY_FORM,
     ...saved,
@@ -73,6 +75,9 @@ interface Issue {
   /** Quantity that fixes it (0 = remove). Undefined for price-only notices. */
   fixTo?: number;
 }
+
+/** How the server starts its answer when it refuses the coupon of an order; the reason follows. */
+const COUPON_REFUSED = "Coupon not applicable: ";
 
 export function CheckoutView({
   user,
@@ -386,7 +391,12 @@ export function CheckoutView({
         } else {
           // A definite "no order" answer: the key can move with the basket again.
           checkoutKey.unlock();
-          if (e.isConflict) {
+          if (e.isConflict && e.message.startsWith(COUPON_REFUSED)) {
+            const reason = e.message.slice(COUPON_REFUSED.length);
+            setApplied(null);
+            setCouponMsg(reason);
+            setError({ text: `${reason}. The coupon is removed — please check the new total and place the order again.` });
+          } else if (e.isConflict) {
             setError({ text: "Something in your basket just changed — we've updated it below. Please review and place the order again." });
             await refresh();
           } else if (e.isUnavailable) {

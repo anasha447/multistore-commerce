@@ -90,6 +90,7 @@ class LayerTests {
 	/** Who changes which table. Others may read it; security reads accounts. */
 	private static final Map<String, String> OWNERS = Map.ofEntries(
 			Map.entry("UserRepository", "UserServiceImpl"),
+			Map.entry("SignInFailureRepository", "UserServiceImpl"),
 			Map.entry("RefreshTokenRepository", "RefreshTokenServiceImpl"),
 			Map.entry("AddressRepository", "AddressServiceImpl"),
 			Map.entry("AuditRepository", "AuditServiceImpl"),

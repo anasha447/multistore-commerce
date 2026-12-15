@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { signOut } from "@/lib/session/signOut";
 import { icons } from "./icons";
 
 interface NavItem {
@@ -61,8 +62,10 @@ export function Sidebar({
     it.exact ? pathname === it.path : pathname === it.path || pathname.startsWith(it.path + "/");
 
   const logout = async () => {
+    while (!(await signOut())) {
+      if (!window.confirm("Couldn't sign you out. You are still signed in. Try again?")) return;
+    }
     onCloseMobile();
-    await fetch("/api/session/logout", { method: "POST" }).catch(() => {});
     router.push("/login");
     router.refresh();
   };

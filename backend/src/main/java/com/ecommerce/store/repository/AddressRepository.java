@@ -13,6 +13,8 @@ public interface AddressRepository extends JpaRepository<Address, Long> {
 
 	List<Address> findByUserIdOrderByCreatedAt(Long userId);
 
+	int countByUserId(Long userId);
+
 	Optional<Address> findByIdAndUserId(Long id, Long userId);
 
 	@Modifying

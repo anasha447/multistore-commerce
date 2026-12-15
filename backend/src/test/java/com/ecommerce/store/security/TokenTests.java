@@ -63,6 +63,8 @@ class TokenTests {
 
 	private User user;
 
+	private static final String SIGN_IN = "token-tests";
+
 	@BeforeEach
 	void createAccount() {
 		user = users.save(User.builder()
@@ -72,6 +74,12 @@ class TokenTests {
 			.lastName("B")
 			.roles(Set.of(Role.CUSTOMER))
 			.build());
+		jdbc.sql("delete from refresh_tokens where family_id = ?").param(SIGN_IN).update();
+		jdbc.sql("""
+				insert into refresh_tokens (id, user_id, token_hash, family_id, expires_at, revoked, created_at)
+				values (?, ?, ?, ?, now() + interval '7 days', false, now())""")
+			.params(BaseEntity.newId(), user.getId(), user.getId().toString(), SIGN_IN)
+			.update();
 	}
 
 	@AfterEach
@@ -82,7 +90,7 @@ class TokenTests {
 	@Test
 	void carriesWhatTheStorefrontReads() throws Exception {
 		user.setRoles(Set.of(Role.MANAGER, Role.ADMIN));
-		String token = jwt.issue(user);
+		String token = jwt.issue(user, SIGN_IN);
 		assertThat(token.split("\\.")[1]).matches("[A-Za-z0-9_-]+");
 		SignedJWT parsed = SignedJWT.parse(token);
 		assertThat(parsed.getHeader().getAlgorithm()).isEqualTo(JWSAlgorithm.RS256);
@@ -98,7 +106,7 @@ class TokenTests {
 	@Test
 	void hasNoRolesWhileThePasswordMustBeChanged() throws Exception {
 		user.setMustChangePassword(true);
-		JWTClaimsSet claims = SignedJWT.parse(jwt.issue(user)).getJWTClaimsSet();
+		JWTClaimsSet claims = SignedJWT.parse(jwt.issue(user, SIGN_IN)).getJWTClaimsSet();
 		assertThat(claims.getStringListClaim("roles")).isEmpty();
 		assertThat(claims.getBooleanClaim("pwd_change")).isTrue();
 	}
@@ -106,29 +114,29 @@ class TokenTests {
 	@Test
 	void aValidTokenIsAccepted() {
 		// nothing is open yet, so a known caller is told so
-		assertThat(status(jwt.issue(user))).isEqualTo(403);
+		assertThat(status(jwt.issue(user, SIGN_IN))).isEqualTo(403);
 	}
 
 	@Test
 	void isRefusedOnceExpired() {
 		// Spring allows a minute for clocks that disagree
 		clock.advance(Duration.ofMinutes(-15));
-		assertThat(status(jwt.issue(user))).isEqualTo(403);
+		assertThat(status(jwt.issue(user, SIGN_IN))).isEqualTo(403);
 		clock.advance(Duration.ofSeconds(-61));
-		assertThat(status(jwt.issue(user))).isEqualTo(401);
+		assertThat(status(jwt.issue(user, SIGN_IN))).isEqualTo(401);
 	}
 
 	@Test
 	void disabledStaffAreRefusedAtOnce() {
 		user.setRoles(Set.of(Role.MANAGER));
-		String token = jwt.issue(user);
+		String token = jwt.issue(user, SIGN_IN);
 		jdbc.sql("update users set enabled = false where id = ?").param(user.getId()).update();
 		assertThat(status(token)).isEqualTo(401);
 	}
 
 	@Test
 	void forgeriesAreRefused() throws Exception {
-		String good = jwt.issue(user);
+		String good = jwt.issue(user, SIGN_IN);
 		String[] parts = good.split("\\.");
 		String admin = Base64.getUrlEncoder()
 			.withoutPadding()

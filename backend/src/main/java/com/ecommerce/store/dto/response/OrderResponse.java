@@ -27,4 +27,11 @@ public record OrderResponse(Long id, String orderNumber, Long userId, String cus
 				order.getCreatedAt());
 	}
 
+	/** For somebody who gave a number and an email but did not sign in: without the address, the phone in it, or the account. */
+	public OrderResponse forTracking() {
+		return new OrderResponse(id, orderNumber, null, customerName, customerEmail, status, subtotal, discountAmount, total,
+				couponCode, null, paymentStatus, paymentMethod, null, shippingStatus, shippingMethod, trackingNumber, items,
+				createdAt);
+	}
+
 }

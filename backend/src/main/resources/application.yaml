@@ -126,6 +126,8 @@ spring:
     properties:
       "[mail.smtp.auth]": ${SMTP_AUTH:true}
       "[mail.smtp.starttls.enable]": ${SMTP_STARTTLS:true}
+      # without it, a server that offers no encryption gets the password and the mail in the clear
+      "[mail.smtp.starttls.required]": ${SMTP_STARTTLS:true}
       "[mail.smtp.connectiontimeout]": 5000
       "[mail.smtp.timeout]": 10000
       "[mail.smtp.writetimeout]": 10000

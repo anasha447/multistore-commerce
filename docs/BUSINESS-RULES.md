@@ -12,16 +12,16 @@ Messages in quotes are shown to people by the storefronts. Keep their wording.
 | Email | trimmed and lower-cased before every write and lookup |
 | Register | role CUSTOMER, enabled. Known email: 409 "An account with this email already exists. Sign in instead." The storefront signs the new account in right away with a second call |
 | Login | any failure (unknown email, wrong password, locked, disabled): 401 with one and the same message. Unknown email still runs a BCrypt comparison |
-| Lock | 5 wrong passwords: locked for 15 minutes and the counter goes back to 0. A locked account is refused even with the right password, and attempts while locked don't extend the lock. Success clears counter and lock |
+| Lock | 5 wrong passwords for an account from one network (an address, or an IPv6 /64): that network is refused for the account for 15 minutes, even with the right password, and the counter goes back to 0. Attempts while locked don't extend the lock. Success clears counter and lock of that network. Other networks are not affected, so a stranger cannot lock the owner out |
 | Failure counter | must be saved although the request fails: the transaction may not roll back on this error |
 | Refresh | single use. Unknown: 401 "Invalid refresh token". Expired or used: 401 "Refresh token expired or revoked". Disabled account: 401 |
 | Reuse | a used token shown again later than 10 s after its exchange revokes **every** token of that sign-in (its family). Within 10 s it is just 401, so two tabs refreshing together don't end the session |
 | Logout | revokes the **whole family** of the given token; 204 even when the token is unknown |
-| Change password | wrong current password: 400 "Current password is incorrect". Success clears the must-change flag and revokes all refresh tokens |
+| Change password | wrong current password: 400 "Current password is incorrect". Success clears the must-change flag and ends every sign-in at once, access tokens too. The storefront then signs in again with the new password |
 | Create staff (admin) | role MANAGER, must change password. Known email: 409 "An account with this email already exists." |
 | Change status (admin) | own account: 409 "You cannot change the status of your own account". Disabling revokes refresh tokens and denies the access token at once |
 | List users (admin) | filters `role` and `enabled`, both optional; users with several roles appear once |
-| Addresses | at most one default per account; setting one clears the other. Someone else's address: 404 |
+| Addresses | at most 50 per account, then 409 "You can save up to 50 addresses. Please delete one first."; at most one default per account; setting one clears the other. Someone else's address: 404 |
 | First admin | created at first start from settings, roles ADMIN and MANAGER |
 
 Refresh token: 32 random bytes, base64url without padding; only its SHA-256 hex is stored.
@@ -71,6 +71,7 @@ Refresh token: 32 random bytes, base64url without padding; only its SHA-256 hex 
 - Coupon: code unique (409 "Coupon code already exists: ..."); "validUntil must be after validFrom"; `active` missing means true; delete deactivates.
 - Validate, checked in this order, all answers 200 with `valid: false`: "Coupon not found" · "Coupon is not active" · "Coupon is expired or not yet valid" · "Coupon usage limit reached" · "Subtotal is below the minimum spend of ...". Valid: message "Valid". `discountAmount` is 0.00 when invalid.
 - At checkout a bad coupon is 409 "Coupon not applicable: ..." with the same reason.
+- Guests may use every coupon (owner's decision, 15 December 2026). A limit per customer (`perUserLimit`) counts by account, or by email for guests, so a guest with another email gets another use. The preview also tells a signed-in customer who used theirs: "Coupon usage limit reached".
 
 ## 4. Reviews, wishlist, contact, newsletter
 
@@ -78,7 +79,7 @@ Refresh token: 32 random bytes, base64url without padding; only its SHA-256 hex 
 - Summary: average rounded to two decimals, 0 when there are none.
 - Wishlist: created on first use; newest first. Unknown variant 400; already there 409 "Variant already in wishlist: ..."; someone else's item 404.
 - Contact: stored as OPEN; staff set OPEN or RESOLVED; newest first.
-- Newsletter: first time creates a single-use 15% coupon (30 days, one per customer, code `WELCOME15-` + 6) and the subscriber in one transaction, answer contains the code and "Welcome aboard! Use this code for 15% off your first order." Again: `couponCode` null and "You're already on the list — your welcome code was issued when you first signed up."
+- Newsletter: stores the email once and gives no discount code: anybody can type an invented email. Every sign-up, a repeat too, answers `couponCode` null, `discountPercent` 0 and "You're on the list.", so nobody learns who is on it.
 
 ## 5. Cart
 
@@ -137,7 +138,6 @@ Counted as paid: `paymentStatus = COMPLETED`. Old boundaries are in **UTC**; the
 | Shipped, delivered | order status | same; shipping method and tracking number when known |
 | Cancelled | order cancelled | same; a UPI order cancelled unpaid says the payment did not arrive and to reply if it was made; an order paid online (payment `REFUNDED`) says the amount comes back to the way it was paid within 5–7 business days |
 | UPI refund to send | paid UPI order cancelled | staff alert address: the order number and the amount to send back from the Google Pay Business app (the site moves no money) |
-| Welcome coupon | newsletter sign-up | subscriber; the code is also shown on the page as today |
 | Staff account created | admin creates staff | the manager: a notice without the password |
 | Low stock | stock at or below `restockLevel` after a sale | staff alert address, at most once per variant per day |
 

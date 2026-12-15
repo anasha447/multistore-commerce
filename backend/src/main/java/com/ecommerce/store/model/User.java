@@ -48,13 +48,6 @@ public class User extends BaseEntity implements UserDetails {
 
 	private boolean mustChangePassword;
 
-	// changed by guarded updates only, see UserRepository
-	@Column(insertable = false, updatable = false)
-	private int failedLogins;
-
-	@Column(insertable = false, updatable = false)
-	private Instant lockedUntil;
-
 	@CreationTimestamp
 	private Instant createdAt;
 

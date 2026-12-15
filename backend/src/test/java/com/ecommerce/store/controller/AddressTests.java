@@ -106,6 +106,32 @@ class AddressTests {
 	}
 
 	@Test
+	void fiftyAddressesAreEnough() throws Exception {
+		Person person = people.customer();
+		for (int i = 0; i < 45; i++) {
+			assertThat(api.post(PATH, body("x", false), person.accessToken()).status()).isEqualTo(201);
+		}
+		List<Integer> statuses = new ArrayList<>();
+		try (ExecutorService pool = Executors.newFixedThreadPool(10)) {
+			List<Future<Integer>> answers = new ArrayList<>();
+			for (int i = 0; i < 10; i++) {
+				answers.add(pool.submit(() -> api.post(PATH, body("x", false), person.accessToken()).status()));
+			}
+			for (Future<Integer> answer : answers) {
+				statuses.add(answer.get());
+			}
+		}
+		assertThat(statuses).filteredOn(status -> status == 201).as("ten at once").hasSize(5);
+		Answer refused = api.post(PATH, body("x", false), person.accessToken());
+		assertThat(refused.status()).isEqualTo(409);
+		assertThat(refused.message()).isEqualTo("You can save up to 50 addresses. Please delete one first.");
+		long id = api.get(PATH, person.accessToken()).json().get("content").get(0).get("id").asLong();
+		assertThat(api.put(PATH + "/" + id, body("y", false), person.accessToken()).status()).as("changing one").isEqualTo(200);
+		api.delete(PATH + "/" + id, person.accessToken());
+		assertThat(api.post(PATH, body("x", false), person.accessToken()).status()).as("after deleting one").isEqualTo(201);
+	}
+
+	@Test
 	void someoneElsesAddressDoesNotExist() {
 		Person owner = people.customer();
 		long id = api.post(PATH, body("private", true), owner.accessToken()).json().get("id").asLong();

@@ -37,6 +37,7 @@ import {
   type FieldErrors,
 } from "@/lib/checkout/validation";
 import { INDIAN_STATES_AND_UTS } from "@/lib/constants/indianStates";
+import { isOwnForm } from "@/lib/session/signOut";
 import { formatMoney } from "@/lib/utils/money";
 
 const SUBMIT_TIMEOUT_MS = 20_000;
@@ -78,6 +79,7 @@ function restoreForm(user: { email: string; fullName: string } | null): FormStat
   } catch {
     /* unreadable: start empty */
   }
+  if (!isOwnForm(saved, user?.email ?? null)) saved = {};
   return { ...EMPTY_FORM, ...saved, email: user?.email ?? "", fullName: saved.fullName || user?.fullName || "" };
 }
 
@@ -106,6 +108,9 @@ interface Problem {
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** How the server starts its answer when it refuses the coupon of an order; the reason follows. */
+const COUPON_REFUSED = "Coupon not applicable: ";
 
 export function CheckoutView({
   user,
@@ -414,7 +419,12 @@ export function CheckoutView({
           });
         } else {
           checkoutKey.unlock(); // a definite "no order": the key may follow the basket again
-          if (e.isConflict) {
+          if (e.isConflict && e.message.startsWith(COUPON_REFUSED)) {
+            const reason = e.message.slice(COUPON_REFUSED.length);
+            setApplied(null);
+            setCouponMsg({ text: reason, ok: false });
+            setProblem({ text: `${reason}. The coupon is removed: check the new total and place the order again.` });
+          } else if (e.isConflict) {
             setProblem({ text: "Something in your basket just changed. We've updated it above: review it and place the order again." });
             await refresh();
           } else if (e.isUnavailable) {
@@ -778,7 +788,7 @@ export function CheckoutView({
             </button>
           </div>
           <p className="cko-hint cko-terms">
-            By placing the order you agree to our <Link href="/privacy">privacy policy</Link>.
+            By placing the order you agree to our <Link href="/privacy#privacy">privacy policy</Link>.
           </p>
         </aside>
       </div>

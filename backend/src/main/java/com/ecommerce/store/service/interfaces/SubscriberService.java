@@ -6,7 +6,7 @@ import com.ecommerce.store.dto.request.SubscribeRequest;
 import com.ecommerce.store.dto.response.SubscribeResponse;
 import com.ecommerce.store.dto.response.SubscriberResponse;
 
-/** Owns subscribers. The first sign-up of an email gets a welcome code; a repeat never sees it again. */
+/** Owns subscribers. A sign-up gives no discount code, and a repeat gets the same answer. */
 public interface SubscriberService {
 
 	SubscribeResponse subscribe(SubscribeRequest request);

@@ -3,6 +3,7 @@
 // handlers read them and talk to the gateway with a Bearer header.
 import type { NextResponse } from "next/server";
 import { STORE_HEADERS } from "@/lib/api/config";
+import { isRefreshToken } from "@/lib/server/limits";
 
 export { STORE_HEADERS };
 
@@ -50,19 +51,22 @@ export interface TokenPair {
   refreshToken: string;
 }
 
-/** Exchange a refresh token for a fresh pair via the gateway. Null if refresh fails. */
-export async function refreshTokens(refreshToken: string): Promise<TokenPair | null> {
+/** Exchange a refresh token for a fresh pair via the gateway. "refused": the sign-in is over. "busy": the backend could
+ *  not answer now, so the cookies stay and the next request tries again. */
+export async function refreshTokens(refreshToken: string, ip: string | null): Promise<TokenPair | "refused" | "busy"> {
+  if (!isRefreshToken(refreshToken)) return "refused";
   try {
     const r = await fetch(`${GATEWAY}/api/auth/refresh`, {
       method: "POST",
-      headers: { ...STORE_HEADERS, "Content-Type": "application/json" },
+      headers: { ...STORE_HEADERS, ...(ip ? { "X-Forwarded-For": ip } : {}), "Content-Type": "application/json" },
       body: JSON.stringify({ refreshToken }),
       cache: "no-store",
     });
-    if (!r.ok) return null;
+    if (r.status === 429 || r.status >= 500) return "busy";
+    if (!r.ok) return "refused";
     const t = await r.json();
     return { accessToken: t.accessToken, refreshToken: t.refreshToken };
   } catch {
-    return null;
+    return "busy";
   }
 }

@@ -32,6 +32,8 @@ class RequestFilter extends OncePerRequestFilter {
 
 	private final RateLimiter rateLimiter;
 
+	private final ClientAddress clientAddress;
+
 	private final HandlerExceptionResolver handlerExceptionResolver;
 
 	@Override
@@ -52,8 +54,14 @@ class RequestFilter extends OncePerRequestFilter {
 			if (!image && !store.id().equals(request.getHeader("X-Tenant-ID"))) {
 				throw ApiException.badRequest("Unknown store.");
 			}
-			// the storefront signs people out when a refresh fails, so a flood must not stop those
-			if (!request.getServletPath().equals("/api/auth/refresh") && !rateLimiter.storeIsCalm()) {
+			boolean refresh = request.getServletPath().equals("/api/auth/refresh");
+			if (!image) {
+				// first, so what one visitor sends too much does not use up what all share
+				clientAddress.networkOf(request).ifPresent(rateLimiter::checkVisitor);
+			}
+			boolean calm = image ? rateLimiter.picturesAreCalm()
+					: refresh ? rateLimiter.refreshesAreCalm() : rateLimiter.storeIsCalm();
+			if (!calm) {
 				throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "The shop is very busy. Please try again.", null);
 			}
 			chain.doFilter(request, response);

@@ -76,7 +76,7 @@ class DeniedAccountsTests {
 		api.put("/api/admin/users/" + person.id() + "/status", Map.of("enabled", false), admin.accessToken());
 		assertThat(status(person)).isEqualTo(401);
 		enabled(person, true, "now()");
-		assertThat(status(person)).isEqualTo(200);
+		assertThat(status(people.signIn(person.email(), person.password()))).isEqualTo(200);
 	}
 
 	@Test

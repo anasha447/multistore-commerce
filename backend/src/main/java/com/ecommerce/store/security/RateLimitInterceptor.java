@@ -1,7 +1,6 @@
 package com.ecommerce.store.security;
 
 import java.security.Principal;
-import java.util.Arrays;
 import java.util.Optional;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -54,13 +53,7 @@ public class RateLimitInterceptor implements HandlerInterceptor {
 		if (account != null && !byAddress) {
 			return Optional.of("u:" + account.getName());
 		}
-		return clientAddress.of(request).map(RateLimitInterceptor::network);
-	}
-
-	/** One IPv6 customer has a whole /64 to choose addresses from. */
-	private static String network(String address) {
-		String[] parts = address.split(":");
-		return (parts.length == 8) ? String.join(":", Arrays.copyOf(parts, 4)) : address;
+		return clientAddress.networkOf(request);
 	}
 
 }

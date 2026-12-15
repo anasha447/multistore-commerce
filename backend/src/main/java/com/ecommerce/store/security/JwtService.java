@@ -25,14 +25,16 @@ public class JwtService {
 
 	public static final Duration LIFETIME = Duration.ofMinutes(15);
 
+	static final String SIGN_IN = "sid";
+
 	private final JwtEncoder encoder;
 
 	private final StoreProperties store;
 
 	private final Clock clock;
 
-	/** While the password must be changed the token carries no roles. */
-	public String issue(User user) {
+	/** While the password must be changed the token carries no roles. It ends with its sign-in, see ActiveAccountValidator. */
+	public String issue(User user, String signIn) {
 		Instant now = clock.instant();
 		return encoder.encode(JwtEncoderParameters.from(JwtClaimsSet.builder()
 			.issuer(store.id())
@@ -40,6 +42,7 @@ public class JwtService {
 			.subject(user.getId().toString())
 			.claim("roles", user.isMustChangePassword() ? List.of() : user.getRoles().stream().map(Role::name).sorted().toList())
 			.claim("tenant", store.id())
+			.claim(SIGN_IN, signIn)
 			.claim("pwd_change", user.isMustChangePassword())
 			.issuedAt(now)
 			.expiresAt(now.plus(LIFETIME))

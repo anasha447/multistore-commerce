@@ -25,17 +25,19 @@ const ALLOWED_BASES = [
 ];
 
 const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+const URL_SYNTAX = /[/\\%?#]/;
 
 /**
  * The gateway path for `/api/bff/<segments>`, or null when the browser must not reach it.
  * Segments arrive already decoded by Next, so an encoded "%2e%2e" or "%2f" shows up here as
- * ".." or a "/" inside a segment — both refused. /api/auth/* (which returns raw tokens),
+ * ".." or a "/" inside a segment — both refused. A "%", "?" or "#" left after that is refused too:
+ * fetch would read "%2e%2e" as "..", and no id, slug or order number has one. /api/auth/* (which returns raw tokens),
  * /actuator and /internal are simply not on the list.
  */
 export function allowedGatewayPath(segments: string[]): string | null {
   if (segments.length === 0) return null;
   for (const s of segments) {
-    if (s === "" || s === "." || s === ".." || s.includes("/") || s.includes("\\") || CONTROL_CHARS.test(s)) {
+    if (s === "" || s === "." || s === ".." || URL_SYNTAX.test(s) || CONTROL_CHARS.test(s)) {
       return null;
     }
   }

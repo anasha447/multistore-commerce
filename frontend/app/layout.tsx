@@ -6,7 +6,6 @@ import { cookies } from "next/headers";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/lib/session/cookies";
 import { CartProvider } from "@/components/cart/CartContext";
 import { CartDrawer } from "@/components/cart/CartDrawer";
-import { NewsletterPopup } from "@/components/newsletter/NewsletterPopup";
 import { SiteLoader } from "@/components/layout/SiteLoader";
 
 // Matessa brand fonts (BRAND.md §3) → --font-asul / --font-quicksand, consumed by
@@ -60,7 +59,6 @@ export default async function RootLayout({
         <CartProvider authed={authed}>
           {children}
           <CartDrawer />
-          <NewsletterPopup guest={!authed} />
         </CartProvider>
       </body>
     </html>
