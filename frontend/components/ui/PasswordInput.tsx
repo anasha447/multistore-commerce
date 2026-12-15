@@ -1,6 +1,6 @@
 "use client";
 
-// A password field with an eye on its left: open while the password can be read, closed while it is hidden.
+// A password field with an eye on its right: open while the password can be read, closed while it is hidden.
 import { useState, type ComponentProps } from "react";
 import "./password-input.css";
 

@@ -390,8 +390,8 @@ Small fixes the owner asked for (#284).
 
 - `components/shop/ShopTabs.tsx`: choosing a category keeps the place on the page.
 - `components/product/ProductCard.tsx`: the photo fills the tile, still whole and never cropped.
-- `components/home/CurvedMarquee.tsx`: the offer is orange, the phrases have more room, "in small batches" is gone.
+- `components/home/CurvedMarquee.tsx`: the offer is orange, the phrases have more room, "hand-blended in small batches" is gone and it moves a bit faster.
 - `components/checkout/OrderConfirmed.tsx`: "Order number" before the number, and the customer's name instead of the email.
-- `components/ui/PasswordInput.tsx`, `components/ui/password-input.css` (new): an eye on the left of a password field shows
+- `components/ui/PasswordInput.tsx`, `components/ui/password-input.css` (new): an eye on the right of a password field shows
   or hides it. Used by `components/account/AccountView.tsx`, `components/admin/AccountView.tsx`,
   `components/admin/ProvisionModal.tsx`, `components/auth/AuthForm.tsx` and `components/auth/ForcePasswordChange.tsx`.

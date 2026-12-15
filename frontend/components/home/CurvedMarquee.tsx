@@ -3,7 +3,7 @@
 // Curved marquee band — faithful port of Matessa Landing v4 §Marquee.
 // Cream Quicksand caps travel left→right along a curved <textPath>; the text is
 // repeated to cover pathLength + one text-length, and startOffset animates from
-// -L to 0 (speed 40 px/s), exactly like the design runtime. The desktop and mobile
+// -L to 0 (speed 60 px/s). The desktop and mobile
 // curves are the design's own geometry. Reduced motion → static text on the curve.
 
 import { useEffect, useRef } from "react";
@@ -13,7 +13,7 @@ const CODE = "MATE15";
 const OFFER = "15% OFF";
 
 // SVG squeezes ordinary spaces into one, so the room between two phrases is made of hard spaces.
-const GAP = "\u00A0".repeat(5);
+const GAP = "\u00A0".repeat(3);
 const DOT = `${GAP}·${GAP}`;
 
 // Markup, not plain text: the code stands out in yellow and the offer in orange on the moving path.
@@ -21,7 +21,7 @@ const DEAL = `USE CODE <tspan fill="#F3CB57">${CODE}</tspan>${DOT}ENJOY <tspan f
 
 // The offer comes twice, so a phone is never long without it.
 const UNIT =
-  `${DEAL}NATURALLY CAFFEINATED${DOT}HAND-BLENDED${DOT}` +
+  `${DEAL}NATURALLY CAFFEINATED${DOT}` +
   `${DEAL}SINGLE-ORIGIN LEAF${DOT}BREWED HOT OR ICED${DOT}`;
 
 export function CurvedMarquee() {
@@ -52,7 +52,7 @@ export function CurvedMarquee() {
       tp.innerHTML = UNIT.repeat(Math.max(2, Math.ceil((pathLen + L) / L)));
       return { tp, L };
     });
-    const speed = 40;
+    const speed = 60;
     const t0 = performance.now();
     let raf = 0;
     const tick = (now: number) => {
