@@ -778,7 +778,7 @@ export function CheckoutView({
             </button>
           </div>
           <p className="cko-hint cko-terms">
-            By placing the order you agree to our <Link href="/privacy">privacy policy</Link>.
+            By placing the order you agree to our <Link href="/privacy#privacy">privacy policy</Link>.
           </p>
         </aside>
       </div>
