@@ -1,5 +1,7 @@
 package com.ecommerce.store.service.impl;
 
+import java.util.Optional;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -68,8 +70,16 @@ class AuthServiceImpl implements AuthService {
 
 	@Override
 	public TokenResponse refresh(String refreshToken) {
+		Optional<String> network = caller.network();
+		network.ifPresent(from -> rateLimiter.look(RateLimitRule.REFRESH_FAILED, from));
 		rateLimiter.check(RateLimitRule.REFRESH, refreshToken);
-		return refreshTokens.refresh(refreshToken);
+		try {
+			return refreshTokens.refresh(refreshToken);
+		}
+		catch (ApiException ex) {
+			network.ifPresent(from -> rateLimiter.count(RateLimitRule.REFRESH_FAILED, from));
+			throw ex;
+		}
 	}
 
 	@Override

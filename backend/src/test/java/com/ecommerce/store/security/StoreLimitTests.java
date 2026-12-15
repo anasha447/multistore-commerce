@@ -46,6 +46,18 @@ class StoreLimitTests {
 	}
 
 	@Test
+	void aFloodOfRefreshesLeavesTheShopAlone() throws Exception {
+		for (int i = 0; i < 11; i++) {
+			send("/api/auth/refresh", "198.51.100." + i);
+		}
+		assertThat(refused).as("only beyond their own limit").singleElement()
+			.isInstanceOfSatisfying(ApiException.class, ex -> assertThat(ex.getStatus().value()).isEqualTo(503));
+		refused.clear();
+		send("/api/products", "198.51.100.20");
+		assertThat(refused).isEmpty();
+	}
+
+	@Test
 	void oneVisitorCannotUseUpTheShop() throws Exception {
 		for (int i = 0; i < 50; i++) {
 			send("/api/products", "203.0.113.7");

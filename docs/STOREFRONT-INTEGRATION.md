@@ -42,7 +42,7 @@ A new endpoint outside these areas cannot be called by the browser without a sto
 3. Tokens go into httpOnly, SameSite=Lax cookies, Secure in production, for 7 days. Browser scripts never see them.
 4. Expiry: the middleware decodes `exp` from the token without checking the signature. So the access token **must be a JWT with a numeric `exp`**, and the payload must be base64url JSON.
 5. When it is expired, the middleware (page loads) or the BFF (on 401) posts `{refreshToken}` to `/api/auth/refresh` and expects `accessToken` and `refreshToken` back.
-6. If refresh answers anything but success, the middleware **clears both cookies: the shopper is signed out.** Never limit refresh by address (they all come from one container), and don't answer 5xx lightly.
+6. A refresh that is refused (4xx but 429) **clears both cookies: the shopper is signed out.** After 429, 5xx or no answer the cookies stay and the next page tries again. Both send the visitor's address along; only failed refreshes are counted by it. A cookie without the shape of a refresh token (43 base64url characters) is never sent.
 7. Register route: registers, then logs in. Logout route: posts the refresh token, ignores the result, clears cookies.
 
 The BFF repeats a call after refreshing **only on 401**. So an expired token must answer 401, also on public paths, never 403.

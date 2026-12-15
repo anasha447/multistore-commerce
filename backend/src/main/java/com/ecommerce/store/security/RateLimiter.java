@@ -80,6 +80,11 @@ public class RateLimiter {
 		return !store.rateLimits() || allowedLocally("pictures", store.requestsPerSecond(), 1000, 1);
 	}
 
+	/** Apart from the shop as well: a flood of pages must not end anybody's sign-in, nor made-up tokens the shop. */
+	public boolean refreshesAreCalm() {
+		return !store.rateLimits() || allowedLocally("refreshes", store.requestsPerSecond(), 1000, 1);
+	}
+
 	/** One visitor gets at most two fifths of what the whole store answers in a second. */
 	public void checkVisitor(String who) {
 		int share = Math.max(1, store.requestsPerSecond() * 2 / 5);

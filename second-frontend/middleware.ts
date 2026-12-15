@@ -11,6 +11,7 @@ import {
   refreshTokens,
   setAuthCookies,
 } from "@/lib/session/cookies";
+import { clientIp } from "@/lib/server/guard";
 
 export async function middleware(req: NextRequest) {
   const access = req.cookies.get(ACCESS_COOKIE)?.value;
@@ -18,8 +19,9 @@ export async function middleware(req: NextRequest) {
 
   if (!refresh || !isAccessExpired(access)) return NextResponse.next();
 
-  const tokens = await refreshTokens(refresh);
-  if (!tokens) {
+  const tokens = await refreshTokens(refresh, clientIp(req));
+  if (tokens === "busy") return NextResponse.next(); // still signed in: the next page tries again
+  if (tokens === "refused") {
     const res = NextResponse.next();
     clearAuthCookies(res);
     return res;

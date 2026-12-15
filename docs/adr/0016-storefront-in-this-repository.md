@@ -370,3 +370,16 @@ A new password ends every session at once, also the one that set it (#265).
 - `lib/session/signInAgain.ts` (new), `components/account/AccountView.tsx`, `components/admin/AccountView.tsx`: after a
   password change the page signs in with the new password, so the shopper or manager stays where they are. When that
   fails, the page asks them to sign in.
+
+## Twenty-ninth amendment, 15 December 2026
+
+One visitor can make the storefront do only so much (#266).
+
+- `lib/server/limits.ts` (new): the shape of a refresh token, and how large a request may be: 256 KB, or 10 MB for a
+  signed-in picture upload, four at a time.
+- `app/api/bff/[...path]/route.ts`, `app/api/session/login/route.ts`, `app/api/session/register/route.ts`: read a body up
+  to that size only.
+- `lib/session/cookies.ts`, `middleware.ts`: a made-up refresh cookie is not sent to the backend, a refresh carries the
+  visitor's address, and a busy backend no longer signs anybody out.
+- `lib/api/endpoints/products.ts`, `app/shop/page.tsx`: the shared cache keeps the first 20 pages of a list, and the shop
+  page accepts only the store's own categories.
