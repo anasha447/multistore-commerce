@@ -21,6 +21,8 @@ store:
     upi: ${UPI_PAYMENTS:false}
     upi-hold: ${UPI_HOLD:PT24H}
   mail:
+    # whose words and colours the mails have: always this store's own
+    look: ${store.id}
     store-name: ${STORE_NAME:Matessa}
     # links in mails point here, never at the address a request came in on
     public-url: ${STORE_PUBLIC_URL:http://localhost:3000}

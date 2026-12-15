@@ -24,6 +24,8 @@ import com.ecommerce.store.model.Order;
 import com.ecommerce.store.model.User;
 import com.ecommerce.store.model.enums.MailStatus;
 import com.ecommerce.store.model.enums.OrderStatus;
+import com.ecommerce.store.model.enums.PaymentMethod;
+import com.ecommerce.store.model.enums.PaymentStatus;
 import com.ecommerce.store.repository.OrderItemRepository;
 import com.ecommerce.store.repository.OrderRepository;
 import com.ecommerce.store.repository.ProductRepository;
@@ -103,6 +105,10 @@ class NotificationServiceImpl implements NotificationService {
 	@Async
 	@TransactionalEventListener
 	public void orderStatusChanged(OrderStatusChanged event) {
+		if (event.status() == OrderStatus.PAID) {
+			paymentReceived(orders.findById(event.orderId()).orElseThrow());
+			return;
+		}
 		if (event.status() != OrderStatus.SHIPPED && event.status() != OrderStatus.DELIVERED) {
 			return;
 		}
@@ -111,6 +117,15 @@ class NotificationServiceImpl implements NotificationService {
 		recipient(order).ifPresent(to -> send("ORDER_" + event.status().name(), key,
 				(event.status() == OrderStatus.SHIPPED) ? MailTemplates.orderShipped(store, to, order)
 						: MailTemplates.orderDelivered(store, to, order)));
+	}
+
+	/** UPI only: cash changes hands at the door. Not when the order was cancelled before this ran. */
+	private void paymentReceived(Order order) {
+		if (order.getPaymentMethod() != PaymentMethod.UPI || order.getPaymentStatus() != PaymentStatus.COMPLETED) {
+			return;
+		}
+		recipient(order).ifPresent(to -> send("PAYMENT_RECEIVED", "payment-received:" + order.getId(),
+				MailTemplates.paymentReceived(store, to, order)));
 	}
 
 	@Override
