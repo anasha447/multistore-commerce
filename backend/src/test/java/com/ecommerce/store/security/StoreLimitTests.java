@@ -16,37 +16,63 @@ import org.springframework.web.servlet.ModelAndView;
 
 import com.ecommerce.store.config.StoreProperties;
 import com.ecommerce.store.exception.ApiException;
+import com.ecommerce.store.exception.RateLimitException;
 
 class StoreLimitTests {
 
-	private final StoreProperties store = new StoreProperties("matessa", "", "", "", true, 3, 1);
+	private final StoreProperties store = new StoreProperties("matessa", "", "", "storefront.invalid", true, 10, 1);
 
 	private final RateLimiter limiter = new RateLimiter(null, null, store,
 			Clock.fixed(Instant.parse("2026-11-24T10:00:00Z"), ZoneOffset.UTC));
 
 	private final List<Exception> refused = new ArrayList<>();
 
-	private final RequestFilter filter = new RequestFilter(store, limiter, (request, response, handler, ex) -> {
+	private final RequestFilter filter = new RequestFilter(store, limiter, new ClientAddress(store), (request, response, handler, ex) -> {
 		refused.add(ex);
 		return new ModelAndView();
 	});
 
 	@Test
 	void aFloodIsRefusedButNobodyIsSignedOut() throws Exception {
-		for (int i = 0; i < 3; i++) {
-			send("/api/products");
+		for (int i = 0; i < 10; i++) {
+			send("/api/products", "198.51.100." + i);
 		}
 		assertThat(refused).isEmpty();
-		send("/api/products");
+		send("/api/products", "198.51.100.10");
 		assertThat(refused).singleElement()
 			.isInstanceOfSatisfying(ApiException.class, ex -> assertThat(ex.getStatus().value()).isEqualTo(503));
-		send("/api/auth/refresh");
+		send("/api/auth/refresh", "198.51.100.10");
 		assertThat(refused).hasSize(1);
 	}
 
-	private void send(String path) throws Exception {
+	@Test
+	void oneVisitorCannotUseUpTheShop() throws Exception {
+		for (int i = 0; i < 50; i++) {
+			send("/api/products", "203.0.113.7");
+		}
+		assertThat(refused).hasSize(46).allSatisfy(ex -> assertThat(ex).isInstanceOf(RateLimitException.class));
+		refused.clear();
+		for (int i = 0; i < 6; i++) {
+			send("/api/products", "198.51.100." + i);
+		}
+		assertThat(refused).as("the others").isEmpty();
+	}
+
+	@Test
+	void aFloodOfPicturesLeavesTheShopAlone() throws Exception {
+		for (int i = 0; i < 11; i++) {
+			send("/media/matessa/x.webp", "172.18.0.2");
+		}
+		assertThat(refused).as("only beyond the pictures' own limit").hasSize(1);
+		refused.clear();
+		send("/api/products", "172.18.0.2");
+		assertThat(refused).isEmpty();
+	}
+
+	private void send(String path, String from) throws Exception {
 		MockHttpServletRequest request = new MockHttpServletRequest("GET", path);
 		request.setServletPath(path);
+		request.setRemoteAddr(from);
 		request.addHeader("X-Tenant-ID", "matessa");
 		filter.doFilter(request, new MockHttpServletResponse(), new MockFilterChain());
 	}
