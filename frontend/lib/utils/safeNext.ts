@@ -15,7 +15,9 @@ export function safeNext(raw: string | null | undefined): string | null {
     const base = "https://same.origin.invalid";
     const url = new URL(raw, base);
     if (url.origin !== base) return null;
-    return url.pathname + url.search + url.hash;
+    const path = url.pathname + url.search + url.hash;
+    // "/.//host" passes the checks above and becomes "//host" here, which is another site
+    return path.startsWith("//") ? null : path;
   } catch {
     return null;
   }
