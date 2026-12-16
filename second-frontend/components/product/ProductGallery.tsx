@@ -2,7 +2,7 @@
 "use client";
 
 // The product's photos in the gear tiles' frame: a thin outline cut away at the bottom-right, where the counter
-// sits (01 / 04), over the brand's contour lines (grey at rest, drifting in orange under the pointer).
+// sits (01 / 04). The photo fills the frame (3:4); the brand's contour lines show only where there is no photo yet.
 // On a phone the photos swipe sideways; on a computer they crossfade in the frame and thumbnails sit below it.
 import { useEffect, useRef, useState } from "react";
 import type { ProductImageView } from "@/lib/server/product";

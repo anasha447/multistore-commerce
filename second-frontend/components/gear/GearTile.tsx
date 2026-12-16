@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
-// One product as a gear tile: a square frame with a thin outline, the product floating in it over the brand's
-// contour lines, and the outline cut away at the bottom-right corner where the name sits (the shop adds the price).
-// At rest the lines are grey and faint; under the pointer they warm to orange and drift. See gear.css.
+// One product as a gear tile: a 3:4 frame with a thin outline, filled by the photo, and the outline cut away at the
+// bottom-right corner where the name sits (the shop adds the price). Without a photo, the winged mark stands over the
+// brand's contour lines: grey and faint at rest, orange and drifting under the pointer. See gear.css.
 import Link from "next/link";
 import type { GearTileData } from "@/lib/server/catalog";
 import { formatMoney } from "@/lib/utils/money";

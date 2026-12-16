@@ -178,7 +178,7 @@
   border-radius: var(--gear-radius);
 }
 .gt-link:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.35); }
-/* taller than wide: the whole photo, then room for the label under it */
+/* 3:4, the shape product photos are made in (the product page has the same) */
 .gt-frame { position: relative; aspect-ratio: 3 / 4; }
 /* the outline, drawn apart from the photo area so the label can cut into it */
 .gt-frame::before {
@@ -197,7 +197,8 @@
   border-radius: var(--gear-radius);
   background: radial-gradient(ellipse 70% 60% at 50% 45%, #1f252d, #171b21 70%);
 }
-/* the contour lines: grey and faint at rest; orange and drifting under the pointer */
+/* the contour lines, only where there is no photo yet: grey and faint at rest; orange and drifting under the pointer */
+.gt:not(.is-placeholder) .gt-pattern { display: none; }
 .gt-pattern {
   position: absolute;
   inset: -20%;
@@ -213,11 +214,11 @@
 }
 .gt-media img {
   position: absolute;
-  inset: 0 0 auto;
+  inset: 0;
   width: 100%;
-  height: calc(100% - 56px); /* the label's own height stays free */
-  object-fit: contain; /* the whole photo, as large as the tile allows */
-  filter: saturate(0.94) contrast(1.05) drop-shadow(0 18px 22px rgba(0, 0, 0, 0.45));
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.94) contrast(1.05);
 }
 .gt-flag {
   position: absolute;
@@ -235,7 +236,7 @@
 }
 .gt.is-sold-out .gt-media img { opacity: 0.55; filter: grayscale(0.6); }
 /* no photo yet: the winged mark, light and quiet */
-.gt.is-placeholder .gt-media img { inset: 30% 26% 34%; width: 48%; height: 36%; filter: invert(1); opacity: 0.28; }
+.gt.is-placeholder .gt-media img { inset: 30% 26% 34%; width: 48%; height: 36%; object-fit: contain; filter: invert(1); opacity: 0.28; }
 
 /* the cut corner: the label sits on the field colour, its own top and left edges carry the outline, and two
    small quarter rings join them back to the frame */

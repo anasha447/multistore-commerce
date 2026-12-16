@@ -17,7 +17,7 @@
 
 /* ---------- gallery ---------- */
 .pg { display: grid; gap: 12px; }
-.pg-frame { position: relative; aspect-ratio: 1; }
+.pg-frame { position: relative; aspect-ratio: 3 / 4; }
 .pg-frame::before {
   content: "";
   position: absolute;
@@ -35,6 +35,8 @@
   border-radius: var(--gear-radius);
   background: radial-gradient(ellipse 70% 60% at 50% 45%, #1f252d, #171b21 70%);
 }
+/* the contour lines, only where there is no photo yet */
+.pg:not(.is-placeholder) .pg-pattern { display: none; }
 .pg-pattern {
   position: absolute;
   inset: -20%;
@@ -53,13 +55,13 @@
 .pg-slide.is-active { opacity: 1; }
 .pg-slide img {
   position: absolute;
-  inset: 8%;
-  width: 84%;
-  height: 84%;
-  object-fit: contain;
-  filter: saturate(0.94) contrast(1.05) drop-shadow(0 24px 30px rgba(0, 0, 0, 0.45));
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.94) contrast(1.05);
 }
-.pg.is-placeholder .pg-slide img { inset: 32% 30%; width: 40%; height: 36%; filter: invert(1); opacity: 0.28; }
+.pg.is-placeholder .pg-slide img { inset: 32% 30%; width: 40%; height: 36%; object-fit: contain; filter: invert(1); opacity: 0.28; }
 /* the cut corner, holding the photo counter */
 .pg-corner {
   position: absolute;
@@ -100,15 +102,16 @@
 .pg-thumbs::-webkit-scrollbar { display: none; }
 .pg-thumb {
   flex: 0 0 72px;
-  height: 72px;
-  padding: 6px;
+  height: 96px;
+  padding: 0;
+  overflow: hidden;
   border: 1px solid var(--gear-line);
   border-radius: 8px;
   background: #171b21;
   cursor: pointer;
   transition: border-color 0.15s ease-out;
 }
-.pg-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.pg-thumb img { width: 100%; height: 100%; object-fit: cover; }
 .pg-thumb:hover { border-color: rgba(255, 107, 26, 0.55); }
 .pg-thumb.is-active { border-color: var(--accent); }
 .pg-thumb:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 107, 26, 0.3); }
