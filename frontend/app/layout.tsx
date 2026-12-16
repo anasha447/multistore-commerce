@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Asul, Quicksand } from "next/font/google";
 import "./globals.css";
 import "./matessa.css";
@@ -26,6 +26,10 @@ export const metadata: Metadata = {
   description:
     "Premium yerba mate for India — Masala, Lemon & Ginger and Raw loose-leaf blends, plus gourds and bombillas. Natural, focused energy from matessa.in.",
 };
+
+// Never smaller than the screen: a phone zooms a page out when something in it is wider than the screen, and the header
+// then shrinks and its logo leaves the middle. Zooming in stays possible.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, minimumScale: 1 };
 
 const SCROLL_TOP_ON_RELOAD = `(function(){try{
 var nav=performance.getEntriesByType("navigation")[0];

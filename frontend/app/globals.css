@@ -26,6 +26,7 @@
     background: var(--color-white);
     color: #374151;
     font-family: var(--font-body);
+    overflow-x: clip; /* nothing makes the page wider than the screen */
   }
   h1, h2, h3, h4 {
     font-family: var(--font-heading);
