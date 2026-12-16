@@ -401,3 +401,6 @@ Small fixes the owner asked for (#284).
   swiped. The photos show a "1 / 4" counter there instead of the small pictures, and each step plays its own video.
 - `components/home/BlendCards.tsx`: the row of blends moves sideways only, so the first downward swipe on a phone scrolls
   the page.
+- `components/home/domeMotion.ts` (new), `components/home/DomeGallery.tsx`, `app/matessa.css`,
+  `public/brand/gal-*-tile.webp` (new): "Who Drinks Mate?" follows the finger closely and glides. A quick swipe, or one
+  past the dome's top or bottom edge, scrolls the page. The photos on the dome are small and already grey.
