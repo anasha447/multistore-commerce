@@ -5,7 +5,8 @@
 // to typed React + framer-motion. Honors prefers-reduced-motion throughout.
 
 import { LazyVideo } from "@/components/media/LazyVideo";
-import { useRef, useState } from "react";
+import { SWIPE_SLIDE, SWIPE_TRACK, useSwipeTrack } from "@/components/media/useSwipeTrack";
+import { useRef } from "react";
 import Image from "next/image";
 import { motion, useScroll, useSpring, useTransform, useReducedMotion } from "framer-motion";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/ui/icons";
@@ -177,7 +178,7 @@ const NEEDS = [
 ];
 
 export function HowToPrepare() {
-  const [slide, setSlide] = useState(0);
+  const { ref: track, active: slide, onScroll, step } = useSwipeTrack();
   return (
     <section className="bg-[#FDFBF7] px-4 py-16 nav:px-8">
       <div className="mx-auto max-w-[1400px]">
@@ -211,11 +212,17 @@ export function HowToPrepare() {
             ))}
           </div>
 
-          {/* Steps — mobile slider */}
+          {/* Steps — mobile slider: swiped by hand, or with the arrows */}
           <div className="order-1 w-full xl:hidden">
-            <StepCard step={STEPS[slide]} n={slide + 1} />
+            <div ref={track} onScroll={onScroll} role="group" aria-label="Steps" className={`${SWIPE_TRACK} gap-4 rounded-3xl`}>
+              {STEPS.map((s, i) => (
+                <div key={s.title} className={`${SWIPE_SLIDE} [&>div]:h-full`}>
+                  <StepCard step={s} n={i + 1} />
+                </div>
+              ))}
+            </div>
             <div className="mt-4 flex items-center justify-center gap-4">
-              <button type="button" aria-label="Previous step" onClick={() => setSlide((s) => (s === 0 ? STEPS.length - 1 : s - 1))} className="grid h-10 w-10 place-items-center rounded-full bg-white text-darkgreen shadow hover:text-orange">
+              <button type="button" aria-label="Previous step" onClick={() => step(-1)} className="grid h-10 w-10 place-items-center rounded-full bg-white text-darkgreen shadow hover:text-orange">
                 <ChevronLeftIcon size={18} />
               </button>
               <div className="flex gap-1.5">
@@ -223,7 +230,7 @@ export function HowToPrepare() {
                   <span key={i} className={`h-2 rounded-full transition-all ${i === slide ? "w-5 bg-green" : "w-2 bg-gray-300"}`} />
                 ))}
               </div>
-              <button type="button" aria-label="Next step" onClick={() => setSlide((s) => (s === STEPS.length - 1 ? 0 : s + 1))} className="grid h-10 w-10 place-items-center rounded-full bg-white text-darkgreen shadow hover:text-orange">
+              <button type="button" aria-label="Next step" onClick={() => step(1)} className="grid h-10 w-10 place-items-center rounded-full bg-white text-darkgreen shadow hover:text-orange">
                 <ChevronRightIcon size={18} />
               </button>
             </div>

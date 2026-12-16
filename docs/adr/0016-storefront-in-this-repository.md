@@ -395,3 +395,7 @@ Small fixes the owner asked for (#284).
 - `components/ui/PasswordInput.tsx`, `components/ui/password-input.css` (new): an eye on the right of a password field shows
   or hides it. Used by `components/account/AccountView.tsx`, `components/admin/AccountView.tsx`,
   `components/admin/ProvisionModal.tsx`, `components/auth/AuthForm.tsx` and `components/auth/ForcePasswordChange.tsx`.
+- `app/product/[slug]/page.tsx`: the "Shop / product" line above the product is gone.
+- `components/media/useSwipeTrack.ts` (new), `components/product/ProductGallery.tsx`,
+  `components/what-is-mate/WhatIsMateSections.tsx`: on a phone the product photos and the "How To Prepare" steps are
+  swiped. The photos show a "1 / 4" counter there instead of the small pictures, and each step plays its own video.
