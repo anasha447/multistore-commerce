@@ -38,7 +38,7 @@ export default async function ShopPage({
           {items.length === 0 ? (
             <p className="py-24 text-center text-gray-500">Nothing here yet — new blends are on their way.</p>
           ) : (
-            <div className="mt-10 grid grid-cols-2 gap-4 nav:grid-cols-3 nav:gap-7 lg:grid-cols-4">
+            <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 nav:grid-cols-3 nav:gap-x-6 nav:gap-y-10 lg:grid-cols-4">
               {items.map((p) => (
                 <ProductCard key={p.href} product={p} />
               ))}

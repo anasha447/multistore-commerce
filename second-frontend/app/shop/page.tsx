@@ -10,7 +10,7 @@ import { getGearCategories, getGearPage, isGearSort, type GearCategory, type Gea
 import "@/components/gear/gear.css";
 import { pageMetadata } from "@/lib/seo";
 
-// The shop: every product of the store, or one category's, as gear tiles with their prices. The category, the page
+// The shop: every product of the store, or one category's, as gear tiles. The category, the page
 // and the sort are in the address, so the back button, a reload and a shared link all show the same thing.
 export const dynamic = "force-dynamic";
 export const metadata = pageMetadata("Shop", "Helmets, apparel and printed art from Adventure Dose. Gear that has been there, on the road and in the air.", "/shop");
@@ -74,7 +74,7 @@ function ShopGear({
       ) : (
         <ul className="gt-grid">
           {page.items.map((t, i) => (
-            <GearTile key={t.id} tile={t} index={i} showPrice />
+            <GearTile key={t.id} tile={t} index={i} />
           ))}
         </ul>
       )}

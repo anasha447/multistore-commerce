@@ -73,7 +73,7 @@ function MoreFrom({ product, tiles }: { product: ProductDetail; tiles: GearTileD
       </div>
       <ul className="gt-grid">
         {tiles.map((t, i) => (
-          <GearTile key={t.id} tile={t} index={i} showPrice />
+          <GearTile key={t.id} tile={t} index={i} />
         ))}
       </ul>
     </section>

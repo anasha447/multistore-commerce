@@ -286,16 +286,6 @@
   overflow: hidden;
   overflow-wrap: anywhere;
 }
-.gt-price {
-  margin: 4px 0 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--accent);
-  display: flex;
-  gap: 8px;
-  align-items: baseline;
-}
-.gt-price s { color: #9aa7b5; font-size: 11px; }
 
 @media (hover: hover) {
   .gt-link:hover { --gt-stroke: rgba(255, 107, 26, 0.55); }

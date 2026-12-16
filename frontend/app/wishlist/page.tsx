@@ -28,7 +28,7 @@ export default async function WishlistPage() {
               <PillLink href="/shop">Browse blends</PillLink>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-4 nav:grid-cols-3 nav:gap-7 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 nav:grid-cols-3 nav:gap-x-6 nav:gap-y-10 lg:grid-cols-4">
               {entries.map((e) => (
                 <ProductCard key={e.wishlistItemId} product={e.product} />
               ))}

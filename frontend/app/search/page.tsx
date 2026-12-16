@@ -42,7 +42,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
               No matches for “{q}”. Try <Link href="/shop" className="font-bold text-green hover:text-orange">the full shop</Link>.
             </p>
           ) : (
-            <div className="grid grid-cols-2 gap-4 nav:grid-cols-3 nav:gap-7 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 nav:grid-cols-3 nav:gap-x-6 nav:gap-y-10 lg:grid-cols-4">
               {results.map((p) => (
                 <ProductCard key={p.href} product={p} />
               ))}
