@@ -393,7 +393,8 @@ Small fixes the owner asked for (#284).
 - `components/layout/HeaderAfterHero.tsx`, `app/matessa.css`: on a phone the home page's header fades in at its
   full size after the hero, stays whole while scrolling, and fades into the hero's own header at the top.
 - `app/layout.tsx`, `app/globals.css`, `components/cart/CartDrawer.tsx`: nothing makes the page wider than a phone's
-  screen, so the header keeps its size and the logo stays in the middle.
+  screen, so the header keeps its size and the logo stays in the middle. The closed cart and menu cast no shadow on
+  the edges of the page.
 - `components/product/ProductCard.tsx`, `app/shop/page.tsx`, `app/search/page.tsx`, `app/wishlist/page.tsx`: a square
   white tile with a dark green outline and the whole photo, with the name and the price under it.
 - `components/home/CurvedMarquee.tsx`: the offer is orange, the phrases have more room, "hand-blended in small batches" is gone and it moves a bit faster.
