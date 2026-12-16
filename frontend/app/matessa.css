@@ -377,9 +377,12 @@
   transition: transform 0.45s cubic-bezier(0.22, 0.68, 0.2, 1);
 }
 .header-after-hero[data-shown] { transform: none; }
-/* On a phone it leaves by fading where it stands: sliding out, it looked as if the header was shrinking. */
+/* On a phone it comes and goes by fading where it stands: while sliding, it looked as if the header changed size. The
+   line under it keeps it apart from the offer strip, which is the same green. */
 @media (max-width: 839.98px) {
-  .header-after-hero:not([data-shown]) { opacity: 0; transition: opacity 0.2s ease, transform 0s 0.2s; }
+  .header-after-hero { transform: none; opacity: 0; visibility: hidden; transition: opacity 0.2s ease, visibility 0s 0.2s; }
+  .header-after-hero[data-shown] { opacity: 1; visibility: visible; transition: opacity 0.2s ease; }
+  .header-after-hero > header { box-shadow: 0 1px 0 rgba(234, 219, 162, 0.45), 0 6px 16px rgba(18, 18, 18, 0.28); }
 }
 @media (prefers-reduced-motion: reduce) {
   .header-after-hero { transition: none; }

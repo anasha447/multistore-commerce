@@ -2,9 +2,10 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 
-/** Holds a second, solid header fixed to the top of the window. It slides in once the hero (`#top`) has
- *  scrolled out of view. On a computer it slides away again when the hero comes back. On a phone it stays, at its full
- *  size, until the page is back at its top, and fades there into the hero's own header, whose logo is in the same place. */
+/** Holds a second, solid header fixed to the top of the window, shown once the hero (`#top`) has scrolled out of view.
+ *  On a computer it slides in, and away again when the hero comes back. On a phone it never slides, as a part of it
+ *  looks like a smaller header: it fades in at its full size, stays until the page is back at its top, and fades there
+ *  into the hero's own header, whose logo is in the same place. */
 export function HeaderAfterHero({ children }: { children: ReactNode }) {
   const [shown, setShown] = useState(false);
 
@@ -16,14 +17,14 @@ export function HeaderAfterHero({ children }: { children: ReactNode }) {
     const hideWhenBack = () => {
       if (!gone && (!phone.matches || window.scrollY <= 2)) setShown(false);
     };
-    // the hero counts as gone once its bottom passes under where the header sits
+    // the hero counts as gone once its bottom, with the green offer strip, is behind where the header sits
     const io = new IntersectionObserver(
       ([entry]) => {
         gone = !entry.isIntersecting;
         if (gone) setShown(true);
         else hideWhenBack();
       },
-      { rootMargin: "-80px 0px 0px 0px" },
+      { rootMargin: `-${phone.matches ? 56 : 80}px 0px 0px 0px` },
     );
     io.observe(hero);
     window.addEventListener("scroll", hideWhenBack, { passive: true });

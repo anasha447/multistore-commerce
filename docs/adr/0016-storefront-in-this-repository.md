@@ -389,9 +389,9 @@ One visitor can make the storefront do only so much (#266).
 Small fixes the owner asked for (#284).
 
 - `components/shop/ShopTabs.tsx`: choosing a category keeps the place on the page.
-- `components/layout/SiteHeader.tsx`: the logo is 15% smaller.
-- `components/layout/HeaderAfterHero.tsx`, `app/matessa.css`: on a phone the home page's header stays whole while
-  scrolling up, and fades into the hero's own header at the top.
+- `components/layout/SiteHeader.tsx`: the logo is 15% smaller, and the cream one stands exactly in the middle.
+- `components/layout/HeaderAfterHero.tsx`, `app/matessa.css`: on a phone the home page's header fades in at its
+  full size after the hero, stays whole while scrolling, and fades into the hero's own header at the top.
 - `app/layout.tsx`, `app/globals.css`, `components/cart/CartDrawer.tsx`: nothing makes the page wider than a phone's
   screen, so the header keeps its size and the logo stays in the middle.
 - `components/product/ProductCard.tsx`, `app/shop/page.tsx`, `app/search/page.tsx`, `app/wishlist/page.tsx`: a square
