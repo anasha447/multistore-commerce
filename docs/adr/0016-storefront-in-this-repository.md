@@ -390,7 +390,7 @@ Small fixes the owner asked for (#284).
 
 - `components/shop/ShopTabs.tsx`: choosing a category keeps the place on the page.
 - `components/product/ProductCard.tsx`, `app/shop/page.tsx`, `app/search/page.tsx`, `app/wishlist/page.tsx`: a square
-  cream tile with a dark green outline and the whole photo, with the name and the price under it.
+  white tile with a dark green outline and the whole photo, with the name and the price under it.
 - `components/home/CurvedMarquee.tsx`: the offer is orange, the phrases have more room, "hand-blended in small batches" is gone and it moves a bit faster.
 - `components/checkout/OrderConfirmed.tsx`: "Order number" before the number, and the customer's name instead of the email.
 - `components/ui/PasswordInput.tsx`, `components/ui/password-input.css` (new): an eye on the right of a password field shows
