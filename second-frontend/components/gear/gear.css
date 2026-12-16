@@ -117,6 +117,7 @@
   margin: clamp(32px, 4vw, 52px) 0 clamp(16px, 2vw, 22px);
   border-bottom: 1px solid var(--gear-line);
   overflow-x: auto;
+  overflow-y: hidden; /* sideways only: an up or down swipe belongs to the page */
   scrollbar-width: none;
 }
 .gtabs::-webkit-scrollbar { display: none; }

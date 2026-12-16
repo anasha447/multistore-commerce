@@ -310,7 +310,7 @@
 
 /* swipe on phones: the photos sit side by side and snap */
 @media (max-width: 1023px) {
-  .pg-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .pg-track { display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .pg-track::-webkit-scrollbar { display: none; }
   .pg-slide { position: relative; flex: 0 0 100%; opacity: 1; scroll-snap-align: center; }
 }

@@ -5,7 +5,7 @@
 import { useRef, useState } from "react";
 
 export const SWIPE_TRACK =
-  "relative flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+  "relative flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 export const SWIPE_SLIDE = "w-full shrink-0 snap-center snap-always";
 
 export function useSwipeTrack() {

@@ -399,3 +399,5 @@ Small fixes the owner asked for (#284).
 - `components/media/useSwipeTrack.ts` (new), `components/product/ProductGallery.tsx`,
   `components/what-is-mate/WhatIsMateSections.tsx`: on a phone the product photos and the "How To Prepare" steps are
   swiped. The photos show a "1 / 4" counter there instead of the small pictures, and each step plays its own video.
+- `components/home/BlendCards.tsx`: the row of blends moves sideways only, so the first downward swipe on a phone scrolls
+  the page.

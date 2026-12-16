@@ -87,7 +87,9 @@ export function BlendCards({ blends }: { blends: BlendCardData[] }) {
         <div
           ref={scroller}
           onScroll={onScroll}
-          className="flex snap-x snap-mandatory overflow-x-auto [-webkit-overflow-scrolling:touch] [scrollbar-width:none] nav:grid nav:snap-none nav:overflow-visible nav:[grid-template-columns:repeat(auto-fit,minmax(290px,1fr))]"
+          // Sideways only: a card still waiting to rise in hangs 26px low, and without overflow-y-hidden the row would
+          // take the first downward swipe for itself instead of leaving it to the page.
+          className="flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden [-webkit-overflow-scrolling:touch] [scrollbar-width:none] nav:grid nav:snap-none nav:overflow-visible nav:[grid-template-columns:repeat(auto-fit,minmax(290px,1fr))]"
           style={
             isMobile
               ? { gap: 14, margin: "0 calc(-1 * clamp(20px, 4vw, 48px))", padding: "4px 11% 20px" }
