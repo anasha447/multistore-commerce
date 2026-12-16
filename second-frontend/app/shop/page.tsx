@@ -53,7 +53,6 @@ function ShopGear({
   return (
     <section className="shop-gear" aria-labelledby={`shop-title-${at}`}>
       <header className="shop-head">
-        <p className="cg-kicker">{"// The gear"}</p>
         <h1 id={`shop-title-${at}`} className="shop-title">
           {title}
         </h1>

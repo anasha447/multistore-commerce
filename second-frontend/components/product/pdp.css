@@ -123,17 +123,9 @@
 
 /* ---------- details ---------- */
 .pdp-page .pdp-info { padding: 0; background: none; border: 0; }
-.pdp-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.pdp-kicker {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent);
-  text-decoration: none;
-  padding: 12px 0;
-}
-.pdp-kicker:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pdp-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.pdp-meta .pdp-name { min-width: 0; }
+.pdp-meta .pdp-share { flex: none; }
 .pdp-page .pdp-share { color: #9aa7b5; background: none; border: 0; cursor: pointer; }
 .pdp-page .pdp-share:hover { color: #eef1f4; }
 .pdp-name {

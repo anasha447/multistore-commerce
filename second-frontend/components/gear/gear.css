@@ -17,14 +17,6 @@
   padding: clamp(64px, 9vw, 120px) clamp(16px, 5vw, 64px) clamp(56px, 8vw, 104px);
   border-top: 1px solid var(--gear-line);
 }
-.cg-kicker {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin: 0 0 14px;
-}
 .cg-title {
   font-family: var(--font-display);
   font-weight: 400;

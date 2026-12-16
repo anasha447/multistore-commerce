@@ -83,7 +83,7 @@ function HeaderBar({ user, dark }: { user: HeaderUser | null; dark: boolean }) {
           width={160}
           height={56}
           priority
-          className={`h-[46px] nav:h-[56px] w-auto transition-transform duration-500 hover:scale-105 ${
+          className={`h-[39px] nav:h-[48px] w-auto transition-transform duration-500 hover:scale-105 ${
             dark ? "" : "[filter:brightness(0.62)_sepia(0.35)]"
           }`}
         />

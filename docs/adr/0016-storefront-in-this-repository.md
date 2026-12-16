@@ -389,6 +389,7 @@ One visitor can make the storefront do only so much (#266).
 Small fixes the owner asked for (#284).
 
 - `components/shop/ShopTabs.tsx`: choosing a category keeps the place on the page.
+- `components/layout/SiteHeader.tsx`: the logo is 15% smaller.
 - `components/product/ProductCard.tsx`, `app/shop/page.tsx`, `app/search/page.tsx`, `app/wishlist/page.tsx`: a square
   white tile with a dark green outline and the whole photo, with the name and the price under it.
 - `components/home/CurvedMarquee.tsx`: the offer is orange, the phrases have more room, "hand-blended in small batches" is gone and it moves a bit faster.
