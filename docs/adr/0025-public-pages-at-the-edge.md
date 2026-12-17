@@ -1,0 +1,36 @@
+# ADR-0025: Cloudflare may keep public pages for a minute
+
+Status: accepted, 17 December 2026.
+
+## Context
+
+The storefronts build every page for every visitor and answer `no-store`, so each page view reaches our one server.
+Public pages are the same for every visitor without a session: the cart lives in the browser until sign-in. Next.js
+cannot set this header itself: it starts sending a page before it knows how the page ends, and Matessa's storefront is
+frozen (ADR-0016).
+
+## Decision
+
+1. **Caddy marks the pages.** It adds `Cloudflare-CDN-Cache-Control: public, max-age=60`. Only Cloudflare reads that
+   header, and removes it. `Cache-Control` stays `no-store`, so a browser never keeps a page and a visitor who signs in
+   does not see the signed-out copy.
+2. **A list, not a pattern.** `/`, `/shop`, `/product/*`, `/about`, `/contact`, `/what-is-mate`, `/privacy-policy`,
+   `/privacy` and `/shipping-returns`. A new page is not kept until it is added here.
+3. **All of these must hold:** `GET`, answer 200, no session cookie of either store.
+4. **Menu preloads are kept apart.** Next.js answers the same path with a page or with preload data, depending on the
+   `RSC` header, which Cloudflare does not look at. A preload is marked only at an address with `_rsc`, a page only
+   without it.
+5. **Not while the app is down.** A page built then answers 200 with an empty shop. Before a page that could be marked,
+   Caddy asks the app's readiness (the app and its database). Not ready, or no answer within about two seconds: the page is
+   served, unmarked.
+
+Nothing is kept until Cloudflare's cache rules are switched on (#280). Those rules must respect this header, never replace it
+with a fixed time.
+
+## Consequences
+
+- A price or stock change can take a minute more to show to visitors without a session, on top of the storefront's own minute
+  (ADR-0016, third amendment). Checkout reads live values.
+- One small readiness call for each public page that reaches the server.
+- If the app fails between that call and the page's own reads, an incomplete page can be kept, for a minute at most.
+- `scripts/edge-pages.test.mjs` runs the real Caddyfile in CI against stand-in servers and proves points 1 to 5.

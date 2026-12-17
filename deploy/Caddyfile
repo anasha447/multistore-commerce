@@ -5,6 +5,17 @@
 	persist_config off
 }
 
+(storefront) {
+	# the visitor's address as Cloudflare saw it; whatever the visitor sent is replaced
+	reverse_proxy {args[0]} {
+		header_up X-Real-IP {http.request.header.Cf-Connecting-Ip}
+		header_up X-Forwarded-For {http.request.header.Cf-Connecting-Ip}
+		header_up X-Forwarded-Proto https
+		# never from the storefront itself: the rule below decides
+		header_down -Cloudflare-CDN-Cache-Control
+	}
+}
+
 (shop) {
 	encode zstd gzip
 	header -Server
@@ -31,11 +42,48 @@
 		@publicFiles path /brand/* /wim/* /packaging/* /*.webp /*.png /*.jpg /*.svg /*.mp4 /*.ico
 		header @publicFiles >Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
 
-		# the visitor's address as Cloudflare saw it; whatever the visitor sent is replaced
-		reverse_proxy {args[1]} {
-			header_up X-Real-IP {http.request.header.Cf-Connecting-Ip}
-			header_up X-Forwarded-For {http.request.header.Cf-Connecting-Ip}
-			header_up X-Forwarded-Proto https
+		# Public pages Cloudflare may keep for a minute (ADR-0025). Only these, only for a visitor without a session, and
+		# only when the address and the headers agree on "page" or "menu preload" (Cloudflare keys on the address alone).
+		@public {
+			method GET
+			path / /shop /product/* /about /contact /what-is-mate /privacy-policy /privacy /shipping-returns
+			not header_regexp Cookie (mt|ad)_(access|refresh)=
+			expression `({http.request.uri.query._rsc} == "") == ({http.request.header.Rsc} == "")`
+		}
+		# A page built while the app is down answers 200 with an empty shop: ask the app first.
+		route @public {
+			vars asked yes
+			reverse_proxy {args[0]}:8081 {
+				method GET
+				rewrite /actuator/health/readiness
+				header_up -Cookie
+				transport http {
+					dial_timeout 1s
+					response_header_timeout 2s
+				}
+				@up status 200
+				handle_response @up {
+					vars ready yes
+				}
+				handle_response {
+					vars ready no
+				}
+			}
+			@ready vars ready yes
+			# Only Cloudflare reads and removes this header; browsers still get Next's "no-store".
+			header @ready >Cloudflare-CDN-Cache-Control "public, max-age=60" {
+				match status 200
+			}
+		}
+
+		import storefront {args[1]}
+	}
+
+	# the app did not answer the question above: the page is still served, unmarked
+	handle_errors {
+		@asked vars asked yes
+		handle @asked {
+			import storefront {args[1]}
 		}
 	}
 }
