@@ -4,7 +4,6 @@ import Link from "next/link";
 export interface GearChip {
   key: string;
   name: string;
-  count: number;
   href: string;
 }
 
@@ -20,7 +19,6 @@ export function GearChips({ chips, active, label }: { chips: GearChip[]; active:
           scroll={false}
         >
           {c.name}
-          <span className="gtab-count">{String(c.count).padStart(2, "0")}</span>
         </Link>
       ))}
     </nav>

@@ -11,14 +11,13 @@ const PLACEHOLDER_IMAGE = "/logo/logo.webp";
 
 // ---------- the gear: the store's own categories and products, as tiles ----------
 
-/** A top-level category as the gear tabs show it: staff's order, live count, staff's description. */
+/** A category as the gear tabs show it, with staff's description. */
 export interface GearCategory {
   id: number;
   name: string;
   slug: string;
   description: string | null;
-  count: number;
-  /** the categories right below it; empty unless asked for */
+  /** the categories right below it */
   subcategories: GearCategory[];
 }
 
@@ -55,37 +54,20 @@ const SORT_PARAM: Record<GearSort, string> = {
 
 export const isGearSort = (v: unknown): v is GearSort => typeof v === "string" && v in SORT_PARAM;
 
-/** Active top-level categories in the order staff set (then by name), each with its number of products, counting
- *  the products of its subcategories too. */
-export async function getGearCategories(opts?: { withSubcategories?: boolean }): Promise<GearCategory[]> {
-  let cats: CategoryResponse[];
+/** Active top-level categories in the order staff set (then by name), each with the ones right below it. */
+export async function getGearCategories(): Promise<GearCategory[]> {
   try {
-    cats = opts?.withSubcategories ? await api.categories.tree() : await api.categories.list();
+    return toGearCategories(await api.categories.tree());
   } catch {
     return [];
   }
-  return countGear(
-    cats.filter((c) => c.parentId == null),
-    opts?.withSubcategories ? 1 : 0,
-  );
 }
 
-async function countGear(cats: CategoryResponse[], levelsBelow: number): Promise<GearCategory[]> {
-  const shown = cats
+function toGearCategories(cats: CategoryResponse[]): GearCategory[] {
+  return cats
     .filter((c) => c.active)
-    .sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name));
-  return Promise.all(
-    shown.map(async (c): Promise<GearCategory> => {
-      let count = 0;
-      try {
-        count = (await api.products.list({ categoryId: c.id, includeSubcategories: true, size: 1 })).page.totalElements;
-      } catch {
-        // the tab still shows; its count is unknown rather than wrong
-      }
-      const subcategories = levelsBelow > 0 ? await countGear(c.children ?? [], levelsBelow - 1) : [];
-      return { id: c.id, name: c.name, slug: c.slug, description: c.description, count, subcategories };
-    }),
-  );
+    .sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name))
+    .map((c) => ({ id: c.id, name: c.name, slug: c.slug, description: c.description, subcategories: toGearCategories(c.children ?? []) }));
 }
 
 /** A page of a category's products, its subcategories' too (all products when no category), as gear tiles. */
