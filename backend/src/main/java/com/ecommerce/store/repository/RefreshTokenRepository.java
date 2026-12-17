@@ -15,6 +15,9 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
 	@Query("select t.userId from RefreshToken t where t.tokenHash = :tokenHash")
 	Optional<Long> findOwner(String tokenHash);
 
+	/** An exchange leaves a newer token behind; a sign-out, a new password or a disabled account leaves none. */
+	boolean existsByFamilyIdAndRevokedFalse(String familyId);
+
 	@Modifying
 	@Query("update RefreshToken t set t.revoked = true where t.familyId = :familyId")
 	void revokeFamily(String familyId);
