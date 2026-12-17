@@ -97,7 +97,6 @@ export function MobileMenu() {
               inert={!open}
             >
               <div className="drawer-head">
-                <span className="logo-mark" role="img" aria-label="Adventure Dose logo" />
                 <div className="who">
                   <div className="name">Adventure Dose</div>
                 </div>

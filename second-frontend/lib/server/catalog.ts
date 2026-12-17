@@ -18,6 +18,8 @@ export interface GearCategory {
   slug: string;
   description: string | null;
   count: number;
+  /** the categories right below it; empty unless asked for */
+  subcategories: GearCategory[];
 }
 
 /** One product as a gear tile. The price is the lowest a shopper pays today (after discounts). */
@@ -55,25 +57,33 @@ export const isGearSort = (v: unknown): v is GearSort => typeof v === "string" &
 
 /** Active top-level categories in the order staff set (then by name), each with its number of products, counting
  *  the products of its subcategories too. */
-export async function getGearCategories(): Promise<GearCategory[]> {
+export async function getGearCategories(opts?: { withSubcategories?: boolean }): Promise<GearCategory[]> {
   let cats: CategoryResponse[];
   try {
-    cats = await api.categories.list();
+    cats = opts?.withSubcategories ? await api.categories.tree() : await api.categories.list();
   } catch {
     return [];
   }
-  const top = cats
-    .filter((c) => c.active && c.parentId == null)
+  return countGear(
+    cats.filter((c) => c.parentId == null),
+    opts?.withSubcategories ? 1 : 0,
+  );
+}
+
+async function countGear(cats: CategoryResponse[], levelsBelow: number): Promise<GearCategory[]> {
+  const shown = cats
+    .filter((c) => c.active)
     .sort((a, b) => a.displayOrder - b.displayOrder || a.name.localeCompare(b.name));
   return Promise.all(
-    top.map(async (c): Promise<GearCategory> => {
+    shown.map(async (c): Promise<GearCategory> => {
       let count = 0;
       try {
         count = (await api.products.list({ categoryId: c.id, includeSubcategories: true, size: 1 })).page.totalElements;
       } catch {
         // the tab still shows; its count is unknown rather than wrong
       }
-      return { id: c.id, name: c.name, slug: c.slug, description: c.description, count };
+      const subcategories = levelsBelow > 0 ? await countGear(c.children ?? [], levelsBelow - 1) : [];
+      return { id: c.id, name: c.name, slug: c.slug, description: c.description, count, subcategories };
     }),
   );
 }

@@ -91,11 +91,8 @@ export function Sidebar({
     <aside className="sidebar">
       <div className="sb-top">
         <span className="sb-brand-name">
-          <span className="sb-logo" aria-hidden="true" />
-          <span className="sb-brand-words">
-            <b>Adventure Dose</b>
-            <small>Console</small>
-          </span>
+          <b>Adventure Dose</b>
+          <small>Console</small>
         </span>
         {/* desktop: collapse the rail to icons only */}
         <button
