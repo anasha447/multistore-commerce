@@ -198,7 +198,8 @@ More rules and the exact messages are in `BUSINESS-RULES.md`; what the storefron
 **Identity**
 - Emails are trimmed and lower-cased on every write and lookup. Register with a known email is `409`.
 - Login answers `{ accessToken, refreshToken, tokenType: "Bearer", expiresIn: 900 }`. The storefront reads `exp` from the token payload.
-- Refresh rotates the token. Reusing an old one revokes its whole family, except within 10 s (two tabs).
+- Refresh rotates the token. Reusing an old one revokes its whole family, except within 10 s of its
+  exchange: then it gives another pair, if the sign-in was not ended (two tabs).
 - Logout revokes every refresh token of that sign-in and answers `204` even if the token is unknown.
 - `POST /api/admin/users` creates a MANAGER with `mustChangePassword = true`. An admin cannot change their own status (`409`).
 - Disabling an account, a new password and a sign-out end the sign-ins they concern at once: refresh tokens and access tokens.

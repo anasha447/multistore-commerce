@@ -34,7 +34,10 @@ class RefreshTokenServiceImpl implements RefreshTokenService {
 
 	private static final Duration LIFETIME = Duration.ofDays(7);
 
-	/** Two tabs refreshing together are not a theft. */
+	/**
+	 * A page and what it loads refresh together with the one token they have. That is not a theft, and each needs a pair:
+	 * the storefront signs the shopper out when one is refused.
+	 */
 	private static final Duration GRACE = Duration.ofSeconds(10);
 
 	private static final StringKeyGenerator RANDOM = new Base64StringKeyGenerator(
@@ -76,14 +79,19 @@ class RefreshTokenServiceImpl implements RefreshTokenService {
 			boolean justRotated = token.getRotatedAt() != null && !now.isAfter(token.getRotatedAt().plus(GRACE));
 			if (!justRotated) {
 				end(token);
+				throw over;
 			}
-			throw over;
+			if (!tokens.existsByFamilyIdAndRevokedFalse(token.getFamilyId())) {
+				throw over;
+			}
 		}
 		if (!token.getExpiresAt().isAfter(now) || !user.isEnabled()) {
 			throw over;
 		}
-		token.setRevoked(true);
-		token.setRotatedAt(now);
+		if (!token.isRevoked()) {
+			token.setRevoked(true);
+			token.setRotatedAt(now);
+		}
 		return issue(user, token.getFamilyId());
 	}
 

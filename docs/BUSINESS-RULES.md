@@ -14,8 +14,8 @@ Messages in quotes are shown to people by the storefronts. Keep their wording.
 | Login | any failure (unknown email, wrong password, locked, disabled): 401 with one and the same message. Unknown email still runs a BCrypt comparison |
 | Lock | 5 wrong passwords for an account from one network (an address, or an IPv6 /64): that network is refused for the account for 15 minutes, even with the right password, and the counter goes back to 0. Attempts while locked don't extend the lock. Success clears counter and lock of that network. Other networks are not affected, so a stranger cannot lock the owner out |
 | Failure counter | must be saved although the request fails: the transaction may not roll back on this error |
-| Refresh | single use. Unknown: 401 "Invalid refresh token". Expired or used: 401 "Refresh token expired or revoked". Disabled account: 401 |
-| Reuse | a used token shown again later than 10 s after its exchange revokes **every** token of that sign-in (its family). Within 10 s it is just 401, so two tabs refreshing together don't end the session |
+| Refresh | single use, but see Reuse. Unknown: 401 "Invalid refresh token". Expired, ended or used: 401 "Refresh token expired or revoked". Disabled account: 401 |
+| Reuse | a used token shown again later than 10 s after its exchange revokes **every** token of that sign-in (its family). Within 10 s it gives another new pair, so requests refreshing together all stay signed in, but only while the sign-in is open: after a sign-out, a new password or disabling it is 401 |
 | Logout | revokes the **whole family** of the given token; 204 even when the token is unknown |
 | Change password | wrong current password: 400 "Current password is incorrect". Success clears the must-change flag and ends every sign-in at once, access tokens too. The storefront then signs in again with the new password |
 | Create staff (admin) | role MANAGER, must change password. Known email: 409 "An account with this email already exists." |

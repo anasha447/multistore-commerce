@@ -76,14 +76,50 @@ class RefreshTests {
 		assertThat(refresh(" ").status()).isEqualTo(400);
 	}
 
+	/** The storefront deletes its cookies on a 401, so the slower of two tabs must get a pair too. */
 	@Test
-	void twoTabsDoNotEndTheSession() {
+	void twoTabsBothStaySignedIn() {
 		Person person = people.customer();
-		String next = refresh(person.refreshToken()).json().get("refreshToken").asString();
-		refused(refresh(person.refreshToken()), OVER);
+		String first = next(refresh(person.refreshToken()));
+		String second = next(refresh(person.refreshToken()));
 		clock.advance(Duration.ofSeconds(8));
+		String third = next(refresh(person.refreshToken()));
+		assertThat(List.of(first, second, third)).doesNotHaveDuplicates();
+		for (String token : List.of(first, second, third)) {
+			next(refresh(token));
+		}
+	}
+
+	@Test
+	void theTenSecondsCountFromTheFirstExchange() {
+		Person person = people.customer();
+		refresh(person.refreshToken());
+		clock.advance(Duration.ofSeconds(8));
+		String late = next(refresh(person.refreshToken()));
+		clock.advance(Duration.ofSeconds(3));
 		refused(refresh(person.refreshToken()), OVER);
-		assertThat(refresh(next).status()).isEqualTo(200);
+		refused(refresh(late), OVER);
+	}
+
+	@Test
+	void aUsedTokenCannotReopenASignInThatWasEnded() {
+		Person signedOut = people.customer();
+		logout(next(refresh(signedOut.refreshToken())));
+		refused(refresh(signedOut.refreshToken()), OVER);
+
+		Person newPassword = people.customer();
+		String access = refresh(newPassword.refreshToken()).json().get("accessToken").asString();
+		assertThat(api
+			.put("/api/users/me/password",
+					Map.of("currentPassword", newPassword.password(), "newPassword", "Another-" + newPassword.password()),
+					access)
+			.status()).isLessThan(300);
+		refused(refresh(newPassword.refreshToken()), OVER);
+
+		Person disabled = people.customer();
+		refresh(disabled.refreshToken());
+		jdbc.sql("update users set enabled = false where id = ?").param(disabled.id()).update();
+		refused(refresh(disabled.refreshToken()), OVER);
 	}
 
 	@Test
@@ -164,20 +200,16 @@ class RefreshTests {
 		assertThat(logout("no-such-token").status()).isEqualTo(204);
 	}
 
+	/** A page and what it loads, all asking with the one token they have. Ten a minute is the limit of a token. */
 	@Test
-	void twentyExchangesAtOnceGiveOnePair() throws Exception {
+	void exchangesAtOnceAllGetAPair() throws Exception {
 		Person person = people.customer();
-		List<Answer> answers = together(Collections.nCopies(20, () -> refresh(person.refreshToken())));
-		assertThat(answers).filteredOn(answer -> answer.status() == 200).hasSize(1);
-		assertThat(answers).filteredOn(answer -> answer.status() == 401).hasSize(19);
-		String next = answers.stream()
-			.filter(answer -> answer.status() == 200)
-			.findFirst()
-			.orElseThrow()
-			.json()
-			.get("refreshToken")
-			.asString();
-		assertThat(refresh(next).status()).isEqualTo(200);
+		List<Answer> answers = together(Collections.nCopies(8, () -> refresh(person.refreshToken())));
+		List<String> tokens = answers.stream().map(RefreshTests::next).toList();
+		assertThat(tokens).doesNotHaveDuplicates();
+		for (String token : tokens) {
+			next(refresh(token));
+		}
 	}
 
 	/** Whatever the order, no token of the sign-in may work after the logout has answered. */
@@ -207,6 +239,11 @@ class RefreshTests {
 
 	private Answer logout(String token) {
 		return api.post("/api/auth/logout", Map.of("refreshToken", token), null);
+	}
+
+	private static String next(Answer answer) {
+		assertThat(answer.status()).isEqualTo(200);
+		return answer.json().get("refreshToken").asString();
 	}
 
 	private static void refused(Answer answer, String message) {
