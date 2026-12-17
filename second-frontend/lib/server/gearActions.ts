@@ -10,9 +10,9 @@ const HOME_PAGE_SIZE = 8;
 /** Anybody can call this with anything, so it answers only for a category the store has and a page that category has. */
 export async function loadHomeGearPage(categoryId: number, page: number): Promise<GearPage> {
   const category = (await getGearCategories()).find((c) => c.id === categoryId);
-  const pages = Math.max(1, Math.ceil((category?.count ?? 0) / HOME_PAGE_SIZE));
-  if (!category || !Number.isInteger(page) || page < 0 || page >= pages) {
-    return { items: [], page: 0, totalPages: 0, total: 0 };
-  }
+  const nothing: GearPage = { items: [], page: 0, totalPages: 0, total: 0 };
+  if (!category || !Number.isInteger(page) || page < 0) return nothing;
+  const { total } = await getGearPage({ categoryId, size: 1 });
+  if (page >= Math.max(1, Math.ceil(total / HOME_PAGE_SIZE))) return nothing;
   return getGearPage({ categoryId, page, size: HOME_PAGE_SIZE });
 }

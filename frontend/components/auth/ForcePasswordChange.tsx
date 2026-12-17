@@ -4,6 +4,7 @@
 // setting a new password is the only way out, then onDone() routes to the dashboard.
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export function ForcePasswordChange({ email, current, onDone }: { email: string; current: string; onDone: () => void }) {
   const [pw, setPw] = useState("");
@@ -47,8 +48,8 @@ export function ForcePasswordChange({ email, current, onDone }: { email: string;
         <h2 className="mb-1 font-heading text-xl font-bold text-darkgreen">Set a new password</h2>
         <p className="mb-4 font-body text-sm text-gray-500">Choose a password to replace your temporary one.</p>
         <div className="grid gap-3">
-          <input className={field} type="password" placeholder="New password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />
-          <input className={field} type="password" placeholder="Confirm new password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+          <PasswordInput className={field} placeholder="New password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus />
+          <PasswordInput className={field} placeholder="Confirm new password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
           {error && <p className="font-body text-sm text-orange">{error}</p>}
           <button type="submit" disabled={busy} className="rounded-full bg-green py-3 font-body font-bold text-white transition-colors hover:bg-orange disabled:opacity-40">
             {busy ? "Saving…" : "Save & continue"}

@@ -68,7 +68,9 @@ export function SiteFooter({
       style={{ position: "relative", marginTop: overlap ? "calc(-100vw * 130 / 1440)" : 0 }}
     >
       {/* Curved top with pattern texture + yellow stroke (design geometry) */}
-      <div style={{ marginBottom: -1 }}>
+      {/* The band below covers the last 4px of the curve: with 1px, a screen that shows the page scaled down let a thin
+          light line through between the two. */}
+      <div style={{ marginBottom: -4 }}>
         <svg viewBox="0 0 1440 130" aria-hidden="true" style={{ display: "block", width: "100%", height: "auto" }}>
           <defs>
             <pattern id="mtsa-ftp" patternUnits="userSpaceOnUse" width="480" height="480">

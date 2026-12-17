@@ -25,17 +25,9 @@ function variantLabel(sku: string | null | undefined): string | null {
 function EmptyCart() {
   return (
     <div className="empty-state">
-      <div className="sad-mark" role="img" aria-label="Adventure Dose logo with drooping wings">
-        <span className="sad-wing-wrap left">
-          <span className="sad-wing" />
-        </span>
-        <span className="sad-helmet" />
-        <span className="sad-wing-wrap right">
-          <span className="sad-wing" />
-        </span>
-      </div>
+      <span className="logo-mark" role="img" aria-label="Adventure Dose logo" />
       <h2>Cart&apos;s empty</h2>
-      <p>Even the wings are down about it. Find something worth the ride.</p>
+      <p>Nothing in here yet. Find something worth the ride.</p>
       <Link className="btn btn-primary" href="/shop">
         Shop the gear
       </Link>

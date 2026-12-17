@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -60,14 +59,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <SiteHeader />
       <main>
         <div className="mx-auto max-w-[1280px] px-5 py-8 nav:px-8 nav:py-12">
-          {/* Breadcrumb */}
-          <nav aria-label="Breadcrumb" className="mb-6 font-body text-sm text-gray-500">
-            <Link href="/shop" className="hover:text-orange">
-              Shop
-            </Link>{" "}
-            / <span className="text-darkgreen">{product.name}</span>
-          </nav>
-
           <div className="grid gap-10 nav:grid-cols-2 nav:gap-14">
             <ProductGallery images={product.images} name={product.name} />
 

@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { safeNext } from "@/lib/utils/safeNext";
 import { useCart } from "@/components/cart/CartContext";
 import { ForcePasswordChange } from "./ForcePasswordChange";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 type Mode = "login" | "register";
 
@@ -117,7 +118,7 @@ export function AuthForm() {
           </div>
         )}
         <input className="text-input" type="email" placeholder="Email" aria-label="Email" maxLength={255} value={form.email} onChange={set("email")} required autoComplete="email" />
-        <input className="text-input" type="password" placeholder="Password" aria-label="Password" value={form.password} onChange={set("password")} required minLength={8} maxLength={100} autoComplete={mode === "login" ? "current-password" : "new-password"} />
+        <PasswordInput className="text-input" placeholder="Password" aria-label="Password" value={form.password} onChange={set("password")} required minLength={8} maxLength={100} autoComplete={mode === "login" ? "current-password" : "new-password"} />
 
         {error && <p className="auth-error" role="alert">{error}</p>}
 

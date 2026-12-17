@@ -45,9 +45,12 @@ export function CartDrawer() {
         aria-hidden="true"
         onClick={close}
       />
+      {/* the closed panel waits well past the right edge (at the edge, a part of a pixel of it showed as a light line):
+          this box cuts it off there, so it never widens the page */}
+      <div className="pointer-events-none fixed inset-0 z-[99] overflow-hidden">
       <aside
-        className={`fixed inset-y-0 right-0 z-[99] flex w-[min(84vw,340px)] flex-col overflow-hidden rounded-l-[var(--radius-2xl)] bg-white shadow-2xl transition-transform duration-300 ${
-          isOpen ? "translate-x-0" : "translate-x-full"
+        className={`pointer-events-auto absolute inset-y-0 right-0 flex w-[min(84vw,340px)] flex-col overflow-hidden rounded-l-[var(--radius-2xl)] bg-white transition-transform duration-300 ${
+          isOpen ? "translate-x-0 shadow-2xl" : "translate-x-[calc(100%+24px)]"
         }`}
         aria-label="Shopping cart"
         aria-hidden={!isOpen}
@@ -136,6 +139,7 @@ export function CartDrawer() {
           </div>
         )}
       </aside>
+      </div>
     </>
   );
 }

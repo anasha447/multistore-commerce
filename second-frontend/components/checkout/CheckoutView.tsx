@@ -550,11 +550,6 @@ export function CheckoutView({
             <h2 id={id("contact")}>
               Contact <span className="cko-step">01 / 03</span>
             </h2>
-            {guest && (
-              <p className="cko-hint">
-                Have an account? <Link href="/login?next=/checkout">Sign in</Link> and your basket comes with you.
-              </p>
-            )}
             <div className="cko-fields">
               <div className="cko-field cko-wide">
                 <label htmlFor={id("email")}>Email</label>

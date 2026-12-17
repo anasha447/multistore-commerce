@@ -8,6 +8,7 @@ import { useCart } from "@/components/cart/CartContext";
 import { signInAgain } from "@/lib/session/signInAgain";
 import { signOut } from "@/lib/session/signOut";
 import type { UserResponse } from "@/lib/api";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 const inputCls =
   "w-full rounded-xl border border-gray-300 bg-white px-4 py-3 font-body text-darkgreen outline-none transition-colors focus:border-green disabled:bg-gray-50 disabled:text-gray-400";
@@ -229,10 +230,9 @@ export function AccountView({ user }: { user: UserResponse }) {
           <div className="grid gap-4">
             <div>
               <label className={labelCls} htmlFor="ac-cur">Current password</label>
-              <input
+              <PasswordInput
                 id="ac-cur"
                 className={inputCls}
-                type="password"
                 value={pw.current}
                 onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))}
                 autoComplete="current-password"
@@ -242,10 +242,9 @@ export function AccountView({ user }: { user: UserResponse }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className={labelCls} htmlFor="ac-new">New password</label>
-                <input
+                <PasswordInput
                   id="ac-new"
                   className={inputCls}
-                  type="password"
                   value={pw.next}
                   onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))}
                   autoComplete="new-password"
@@ -254,10 +253,9 @@ export function AccountView({ user }: { user: UserResponse }) {
               </div>
               <div>
                 <label className={labelCls} htmlFor="ac-confirm">Confirm new password</label>
-                <input
+                <PasswordInput
                   id="ac-confirm"
                   className={inputCls}
-                  type="password"
                   value={pw.confirm}
                   onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))}
                   autoComplete="new-password"

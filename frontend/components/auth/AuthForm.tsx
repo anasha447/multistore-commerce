@@ -9,6 +9,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { safeNext } from "@/lib/utils/safeNext";
 import { useCart } from "@/components/cart/CartContext";
 import { ForcePasswordChange } from "./ForcePasswordChange";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 type Mode = "login" | "register";
 const isStaffRole = (roles: string[]) => roles.includes("ADMIN") || roles.includes("MANAGER");
@@ -114,9 +115,8 @@ export function AuthForm() {
             </div>
           )}
           <input className={field} type="email" placeholder="Email" value={form.email} onChange={set("email")} autoComplete="email" required />
-          <input
+          <PasswordInput
             className={field}
-            type="password"
             placeholder="Password"
             value={form.password}
             onChange={set("password")}

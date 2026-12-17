@@ -1,23 +1,11 @@
-// The category tabs above a gear grid: the store's own categories, in the order staff set, each with its count.
+// The category tabs above a gear grid: the store's own categories, in the order staff set.
 // On the home page they switch the grid in place (buttons); in the shop they are links (the category is in the address).
 import Link from "next/link";
 
 export interface GearTab {
   key: string;
   name: string;
-  count: number | null;
   href?: string;
-}
-
-const pad = (n: number) => String(n).padStart(2, "0");
-
-function Inner({ tab }: { tab: GearTab }) {
-  return (
-    <>
-      <span className="gtab-name">{tab.name}</span>
-      {tab.count !== null && <span className="gtab-count">{pad(tab.count)}</span>}
-    </>
-  );
 }
 
 export function GearTabs({
@@ -47,7 +35,7 @@ export function GearTabs({
             className={`gtab${t.key === active ? " is-active" : ""}`}
             onClick={() => onSelect(t.key)}
           >
-            <Inner tab={t} />
+            <span className="gtab-name">{t.name}</span>
           </button>
         ))}
       </div>
@@ -63,7 +51,7 @@ export function GearTabs({
           className={`gtab${t.key === active ? " is-active" : ""}`}
           scroll={false}
         >
-          <Inner tab={t} />
+          <span className="gtab-name">{t.name}</span>
         </Link>
       ))}
     </nav>

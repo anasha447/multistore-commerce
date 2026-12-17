@@ -78,7 +78,7 @@ export function CategoryGrid({ categories, initial }: { categories: GearCategory
         label="Gear categories"
         controls="cg-panel"
         active={String(active.id)}
-        tabs={categories.map((c) => ({ key: String(c.id), name: c.name, count: c.count }))}
+        tabs={categories.map((c) => ({ key: String(c.id), name: c.name }))}
         onSelect={(key) => {
           const id = Number(key);
           if (id !== active.id) go(id, 0);

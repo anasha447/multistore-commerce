@@ -6,6 +6,7 @@ import { Field } from "./ui";
 import { api, ApiError } from "@/lib/api";
 import { signInAgain } from "@/lib/session/signInAgain";
 import type { Role, UserResponse } from "@/lib/api";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 function RoleBadge({ roles }: { roles: Role[] }) {
   const t = roles.includes("ADMIN") ? "ADMIN" : roles.includes("MANAGER") ? "MANAGER" : "CUSTOMER";
@@ -108,9 +109,9 @@ export function AccountView({ user }: { user: UserResponse }) {
           <div className="card-body">
             <form onSubmit={savePw} noValidate>
               {pwErr._form && <p className="co-error">{pwErr._form}</p>}
-              <Field label="Current password" error={pwErr.current}><input className="text-input" type="password" value={pw.current} onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))} autoComplete="current-password" /></Field>
-              <Field label="New password" error={pwErr.next} hint="8–100 characters."><input className="text-input" type="password" value={pw.next} onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))} autoComplete="new-password" /></Field>
-              <Field label="Confirm new password" error={pwErr.confirm}><input className="text-input" type="password" value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} autoComplete="new-password" /></Field>
+              <Field label="Current password" error={pwErr.current}><PasswordInput className="text-input" value={pw.current} onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))} autoComplete="current-password" /></Field>
+              <Field label="New password" error={pwErr.next} hint="8–100 characters."><PasswordInput className="text-input" value={pw.next} onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))} autoComplete="new-password" /></Field>
+              <Field label="Confirm new password" error={pwErr.confirm}><PasswordInput className="text-input" value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} autoComplete="new-password" /></Field>
               <button className="btn btn-primary" type="submit" disabled={busyPw} style={{ marginTop: 6 }}>{busyPw ? "Changing…" : "Change password"}</button>
             </form>
           </div>

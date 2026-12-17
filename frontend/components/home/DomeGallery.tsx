@@ -2,11 +2,11 @@
 
 // "Who Drinks Mate?" — faithful port of Matessa Landing v4 §Who Drinks Mate.
 // Staggered-column photo sphere (35 segments, 5 rows offset per column) viewed from
-// inside; pointer-drag rotates with smoothing (rot += (target-rot)*0.08) and release
-// inertia; tap (not drag) opens the grayscale overlay. Radius is responsive via
-// ResizeObserver. Vertical flick on touch scrolls the page like the design.
+// inside; a drag turns it and lets it glide, and the page scrolls past it (domeMotion.ts);
+// a tap (not a drag) opens the photo in colour. Radius is responsive via ResizeObserver.
 
 import { useEffect, useRef, useState } from "react";
+import { domeMotion } from "@/components/home/domeMotion";
 
 const IMAGES = [
   "/brand/gal-messi2.webp",
@@ -27,7 +27,8 @@ const UNIT = 360 / SEG / 2;
 const EVEN_YS = [-4, -2, 0, 2, 4];
 const ODD_YS = [-3, -1, 1, 3, 5];
 
-const clampN = (v: number, a: number, b: number) => Math.min(Math.max(v, a), b);
+/** The small photo on the dome: already grey, so the browser has no filter to run on 175 moving tiles. */
+const tileOf = (src: string) => src.replace(".webp", "-tile.webp");
 
 export function DomeGallery() {
   const [mounted, setMounted] = useState(false);
@@ -57,87 +58,11 @@ export function DomeGallery() {
     });
     ro.observe(root);
 
-    const rot = { x: 0, y: 0 };
-    const target = { x: 0, y: 0 };
-    const apply = () => {
-      sphere.style.transform = `translateZ(calc(var(--radius) * -1)) rotateX(${rot.x}deg) rotateY(${rot.y}deg)`;
-    };
-    apply();
-    let raf = 0;
-    const loop = () => {
-      rot.x += (target.x - rot.x) * 0.08;
-      rot.y += (target.y - rot.y) * 0.08;
-      apply();
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-
     const stage = root.querySelector<HTMLElement>(".mtsa-stage");
-    if (!stage) return;
-    const isTouch = window.matchMedia("(pointer: coarse)").matches;
-    if (isTouch) stage.style.touchAction = "none";
-
-    let start: { x: number; y: number } | null = null;
-    let startRot: { x: number; y: number } | null = null;
-    let lastX = 0, lastY = 0, lastT = 0, vx = 0, vy = 0;
-
-    const down = (e: PointerEvent) => {
-      start = { x: e.clientX, y: e.clientY };
-      startRot = { x: target.x, y: target.y };
-      lastX = e.clientX; lastY = e.clientY; lastT = performance.now(); vx = 0; vy = 0;
-      // NB: do NOT capture the pointer here — on desktop a captured pointer swallows the
-      // subsequent click, so tapping a tile to zoom never fired. Capture only once a drag
-      // actually starts (below), so a plain click still reaches the tile.
-    };
-    const move = (e: PointerEvent) => {
-      if (!start || !startRot) return;
-      const dx = e.clientX - start.x;
-      const dy = e.clientY - start.y;
-      if (!moved.current && dx * dx + dy * dy > 36) {
-        moved.current = true;
-        try { stage.setPointerCapture(e.pointerId); } catch { /* best-effort */ }
-      }
-      if (!moved.current) return;
-      target.x = clampN(startRot.x - dy / 26, -15, 15);
-      target.y = startRot.y + dx / 26;
-      const now = performance.now();
-      if (now - lastT > 0) {
-        vx = (e.clientX - lastX) / (now - lastT);
-        vy = (e.clientY - lastY) / (now - lastT);
-      }
-      lastX = e.clientX; lastY = e.clientY; lastT = now;
-    };
-    const end = () => {
-      if (!start) return;
-      start = null;
-      if (moved.current) {
-        if (isTouch && Math.abs(vy) > 0.9 && Math.abs(vy) > Math.abs(vx) * 1.3) {
-          if (vy < 0) {
-            const f = document.getElementById("footer");
-            if (f) window.scrollBy({ top: f.getBoundingClientRect().top, behavior: "smooth" });
-          } else {
-            window.scrollBy({ top: -window.innerHeight * 0.9, behavior: "smooth" });
-          }
-        } else {
-          target.y += clampN(vx, -1.2, 1.2) * 110;
-          target.x = clampN(target.x - clampN(vy, -0.8, 0.8) * 8, -15, 15);
-        }
-        setTimeout(() => {
-          moved.current = false;
-        }, 120);
-      }
-    };
-    stage.addEventListener("pointerdown", down);
-    stage.addEventListener("pointermove", move);
-    stage.addEventListener("pointerup", end);
-    stage.addEventListener("pointercancel", end);
+    const stop = stage ? domeMotion(stage, sphere, moved) : undefined;
     return () => {
-      cancelAnimationFrame(raf);
+      stop?.();
       ro.disconnect();
-      stage.removeEventListener("pointerdown", down);
-      stage.removeEventListener("pointermove", move);
-      stage.removeEventListener("pointerup", end);
-      stage.removeEventListener("pointercancel", end);
     };
   }, [mounted]);
 
@@ -233,7 +158,7 @@ export function DomeGallery() {
                       }}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={t.src} alt="Mate drinker" draggable={false} loading="lazy" />
+                      <img src={tileOf(t.src)} alt="Mate drinker" draggable={false} loading="lazy" decoding="async" />
                     </div>
                   </div>
                 ))}

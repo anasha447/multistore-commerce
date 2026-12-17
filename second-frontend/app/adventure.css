@@ -368,6 +368,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   -webkit-mask: url("/design/asset-a3230b17.png") no-repeat center / contain;
           mask: url("/design/asset-a3230b17.png") no-repeat center / contain;
 }
+.empty-state .logo-mark { width: 184px; height: 115px; margin-bottom: 22px; }
 .empty-state h2 { font-family: var(--font-display); text-transform: uppercase; font-size: 22px; font-weight: 400; letter-spacing: .02em; }
 .empty-state p { color: var(--text-secondary); max-width: 30ch; margin: 8px 0 20px; font-size: 15px; }
 
@@ -430,9 +431,8 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
   display: flex; align-items: center; gap: 12px;
   padding: 16px; border-bottom: 1px solid var(--border);
 }
-.drawer-head .logo-mark { width: 51px; height: 32px; }
 .drawer-head .who { flex: 1; min-width: 0; }
-.drawer-head .who .name { font-family: var(--font-display); text-transform: uppercase; font-size: 15px; letter-spacing: .02em; color: var(--text-primary); line-height: 1.2; }
+.drawer-head .who .name { font-family: var(--font-display); text-transform: uppercase; font-size: clamp(14px, 4.5vw, 17px); letter-spacing: .02em; color: var(--text-primary); line-height: 1.2; white-space: nowrap; }
 .drawer-head .who .sub { font-size: 12.5px; color: var(--cool); font-weight: 600; }
 .drawer-close { width: 44px; height: 44px; display: grid; place-items: center; color: var(--text-secondary); border-radius: var(--radius); }
 .drawer-close:active { background: var(--bg-raised); }
@@ -567,38 +567,6 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 }
 .sticky-cta .btn-primary { flex: 1; }
 
-/* ============ SAD MARK (empty cart — wings drooping) ============ */
-.sad-mark { position: relative; width: 230px; height: 150px; margin: 0 auto 10px; }
-.sad-helmet {
-  position: absolute; left: 50%; top: 0; width: 80px; height: 102px;
-  transform: translateX(-50%);
-  background-color: var(--text-secondary); opacity: .8;
-  -webkit-mask: url("/design/asset-8a17d7cb.png") no-repeat center / contain;
-          mask: url("/design/asset-8a17d7cb.png") no-repeat center / contain;
-}
-.sad-wing-wrap { position: absolute; top: 18px; width: 92px; height: 118px; }
-.sad-wing-wrap.left { left: 8px; }
-.sad-wing-wrap.right { right: 8px; transform: scaleX(-1); }
-.sad-wing {
-  position: absolute; inset: 0;
-  background-color: var(--text-secondary); opacity: .55;
-  -webkit-mask: url("/design/asset-a3230b17.png") no-repeat center / contain;
-          mask: url("/design/asset-a3230b17.png") no-repeat center / contain;
-  transform: rotate(-26deg); transform-origin: 88% 20%;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sad-wing { animation: wing-sag 4.5s ease-in-out infinite; }
-  .sad-helmet { animation: helmet-sag 4.5s ease-in-out infinite; }
-  @keyframes wing-sag {
-    0%, 100% { transform: rotate(-26deg); }
-    50%      { transform: rotate(-31deg); }
-  }
-  @keyframes helmet-sag {
-    0%, 100% { transform: translateX(-50%) translateY(0); }
-    50%      { transform: translateX(-50%) translateY(4px); }
-  }
-}
-
 /* ============ SWITCH (sharp-technical toggle) ============ */
 .switch {
   width: 52px; height: 30px; flex: 0 0 52px; position: relative;
@@ -678,7 +646,6 @@ button { font: inherit; cursor: pointer; border: none; background: none; color: 
 .cd-remove { font-size: 12px; font-weight: 600; color: var(--text-secondary); min-height: 32px; }
 .cd-remove:active { color: var(--danger); }
 .cd-empty { text-align: center; color: var(--text-secondary); padding: 48px 24px; font-size: 14px; }
-.cd-empty .sad-mark { transform: scale(.72); margin-bottom: -14px; }
 .cd-foot {
   padding: 14px 16px calc(14px + env(safe-area-inset-bottom, 0));
   border-top: 1px solid var(--border); background: var(--bg-surface);

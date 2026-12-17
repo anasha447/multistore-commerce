@@ -75,7 +75,8 @@ function HeaderBar({ user, dark }: { user: HeaderUser | null; dark: boolean }) {
         <MobileDrawer user={user} dark={dark} />
       </div>
 
-      {/* Center: logo — cream mark on the dark header, gold-tinted-green on overlay */}
+      {/* Center: logo — cream mark on the dark header, gold-tinted-green on overlay. The cream file's drawing sits 3%
+          right of its middle, so it is moved back by that. */}
       <Link href="/" aria-label="Matessa home" className="justify-self-center">
         <Image
           src={dark ? "/brand/logo-cream.webp" : "/brand/logo.webp"}
@@ -83,8 +84,8 @@ function HeaderBar({ user, dark }: { user: HeaderUser | null; dark: boolean }) {
           width={160}
           height={56}
           priority
-          className={`h-[46px] nav:h-[56px] w-auto transition-transform duration-500 hover:scale-105 ${
-            dark ? "" : "[filter:brightness(0.62)_sepia(0.35)]"
+          className={`h-[39px] nav:h-[48px] w-auto transition-transform duration-500 hover:scale-105 ${
+            dark ? "-translate-x-[3%]" : "[filter:brightness(0.62)_sepia(0.35)]"
           }`}
         />
       </Link>

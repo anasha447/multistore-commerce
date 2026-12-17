@@ -383,3 +383,32 @@ One visitor can make the storefront do only so much (#266).
   visitor's address, and a busy backend no longer signs anybody out.
 - `lib/api/endpoints/products.ts`, `app/shop/page.tsx`: the shared cache keeps the first 20 pages of a list, and the shop
   page accepts only the store's own categories.
+
+## Thirtieth amendment, 16 December 2026
+
+Small fixes the owner asked for (#284).
+
+- `components/shop/ShopTabs.tsx`: choosing a category keeps the place on the page.
+- `components/layout/SiteHeader.tsx`: the logo is 15% smaller, and the cream one stands exactly in the middle.
+- `components/layout/HeaderAfterHero.tsx`, `app/matessa.css`: on a phone the home page's header fades in at its
+  full size after the hero, stays whole while scrolling, and fades into the hero's own header at the top.
+- `app/layout.tsx`, `app/globals.css`, `components/cart/CartDrawer.tsx`: nothing makes the page wider than a phone's
+  screen, so the header keeps its size and the logo stays in the middle. The closed cart and menu cast no shadow on
+  the edges of the page, and no part of the closed cart shows there.
+- `components/layout/SiteFooter.tsx`: no thin line between the footer's curve and the band under it.
+- `components/product/ProductCard.tsx`, `app/shop/page.tsx`, `app/search/page.tsx`, `app/wishlist/page.tsx`: a square
+  white tile with a dark green outline and the whole photo, with the name and the price under it.
+- `components/home/CurvedMarquee.tsx`: the offer is orange, the phrases have more room, "hand-blended in small batches" is gone and it moves a bit faster.
+- `components/checkout/OrderConfirmed.tsx`: "Order number" before the number, and the customer's name instead of the email.
+- `components/ui/PasswordInput.tsx`, `components/ui/password-input.css` (new): an eye on the right of a password field shows
+  or hides it. Used by `components/account/AccountView.tsx`, `components/admin/AccountView.tsx`,
+  `components/admin/ProvisionModal.tsx`, `components/auth/AuthForm.tsx` and `components/auth/ForcePasswordChange.tsx`.
+- `app/product/[slug]/page.tsx`: the "Shop / product" line above the product is gone.
+- `components/media/useSwipeTrack.ts` (new), `components/product/ProductGallery.tsx`,
+  `components/what-is-mate/WhatIsMateSections.tsx`: on a phone the product photos and the "How To Prepare" steps are
+  swiped. The photos show a "1 / 4" counter there instead of the small pictures, and each step plays its own video.
+- `components/home/BlendCards.tsx`: the row of blends moves sideways only, so the first downward swipe on a phone scrolls
+  the page.
+- `components/home/domeMotion.ts` (new), `components/home/DomeGallery.tsx`, `app/matessa.css`,
+  `public/brand/gal-*-tile.webp` (new): "Who Drinks Mate?" follows the finger closely and glides. A quick swipe, or one
+  past the dome's top or bottom edge, scrolls the page. The photos on the dome are small and already grey.

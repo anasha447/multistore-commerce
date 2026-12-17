@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CategoryNavItem } from "@/lib/server/catalog";
 
-/** Category tabs fed by the API (never hardcoded — BRAND.md §10.6). */
+/** Category tabs fed by the API (never hardcoded — BRAND.md §10.6). Choosing one keeps the place on the page. */
 export function ShopTabs({
   categories,
   activeId,
@@ -13,6 +13,7 @@ export function ShopTabs({
     <Link
       key={href}
       href={href}
+      scroll={false}
       aria-current={active ? "page" : undefined}
       className={`rounded-full px-5 py-2 font-body text-sm font-bold transition-colors duration-300 ${
         active ? "bg-darkgreen text-craemy" : "bg-white text-darkgreen hover:text-orange"

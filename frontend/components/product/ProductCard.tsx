@@ -7,19 +7,16 @@ import { BrandBadge } from "@/components/ui/brand";
 
 export type { ProductCardData };
 
-/** Product card (DESIGN-SYSTEM.md §5): white card, 2rem image tile with the photo
- *  shown whole at its own proportions (contained, never cropped), thin gray border → orange on hover, shadow lift +
- *  slight scale, Asul name, ₹ price in green. No category line: the shop's tabs already say which one. */
+/** Product card: a square white tile with a dark green outline, and under it, on the page itself, the name in Asul and
+ *  the price in green. The photo is shown whole, never cropped. Under the pointer only the outline changes, to orange.
+ *  No category line: the shop's tabs already say which one. */
 export function ProductCard({ product }: { product: ProductCardData }) {
   const { name, price, image, alt, href, badge } = product;
   return (
-    <Link
-      href={href}
-      className="group block overflow-hidden rounded-[22px] border border-gray-300 bg-[#FFFFFF] shadow-lg transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:border-orange hover:shadow-2xl"
-    >
-      <div className="relative bg-gray-100">
+    <Link href={href} className="group block rounded-[22px] outline-none">
+      <div className="relative overflow-hidden rounded-[22px] border-2 border-darkgreen bg-[#FFFFFF] transition-colors duration-300 group-hover:border-orange group-focus-visible:border-orange">
         {badge && (
-          <div className="absolute left-3 top-3 z-10">
+          <div className="absolute right-3 top-3 z-10">
             <BrandBadge tone={badge.tone === "low" ? "orange" : "yellow"}>{badge.label}</BrandBadge>
           </div>
         )}
@@ -28,12 +25,14 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           alt={alt}
           width={420}
           height={420}
-          className="aspect-square w-full object-contain p-3 transition-transform duration-500 group-hover:scale-105"
+          className="aspect-square w-full object-contain"
         />
       </div>
-      <div className="px-4 pb-4 pt-3.5">
-        <h3 className="font-heading text-lg font-bold text-darkgreen">{name}</h3>
-        <p className="mt-1 font-body text-lg font-bold text-green">{formatMoney(price)}</p>
+      <div className="px-1 pt-4">
+        <h3 className="font-heading text-lg font-bold leading-snug text-darkgreen nav:text-xl">
+          {name}
+        </h3>
+        <p className="mt-1 font-body text-base font-bold text-green nav:text-lg">{formatMoney(price)}</p>
       </div>
     </Link>
   );

@@ -41,7 +41,7 @@
   --font-mono: var(--font-jetbrains), monospace;
   --shadow-overlay: 0 12px 32px rgba(20,23,28,.18);
 
-  --sidebar-w: 232px;
+  --sidebar-w: 248px;
   --sidebar-cw: 72px;
 }
 
@@ -85,20 +85,13 @@
   z-index: 60;
 }
 .sb-top {
-  display: flex; align-items: center; gap: 10px;
-  padding: 16px 12px 14px 16px; min-height: 60px;
+  display: flex; align-items: center; gap: 6px;
+  padding: 16px 8px 14px 16px; min-height: 60px;
   border-bottom: 1px solid rgba(238,241,244,.12);
 }
-.sb-brand-name { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
-/* the winged helmet, filled with the light ink as a mask (brand guidelines §5: never an inverted bitmap) */
-.sb-logo {
-  display: block; flex: 0 0 auto; width: 70px; height: 70px;
-  background-color: var(--fog);
-  -webkit-mask: url("/logo/logo.webp") no-repeat center / contain;
-          mask: url("/logo/logo.webp") no-repeat center / contain;
-}
-.sb-brand-words { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
-.sb-brand-name b { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: 13px; letter-spacing: .04em; white-space: nowrap; }
+/* the name alone: it starts where the icons of the menu start and runs to the button */
+.sb-brand-name { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; line-height: 1.1; }
+.sb-brand-name b { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; font-size: 14.5px; letter-spacing: .02em; white-space: nowrap; }
 .sb-brand-name small { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); }
 .sb-collapse, .sb-close {
   flex: 0 0 auto; width: 32px; height: 32px;
@@ -180,7 +173,7 @@
   .sidebar .sb-brand-name, .sidebar .sb-label, .sidebar .sb-section, .sidebar .sb-role-note { display: revert; }
   .sidebar .sb-brand-name { display: flex; }
   .sidebar .sb-link { justify-content: flex-start; gap: 12px; padding: 0 10px; border-left-width: 2px; }
-  .sidebar .sb-top { justify-content: space-between; padding: 16px 12px 14px 16px; }
+  .sidebar .sb-top { justify-content: space-between; padding: 16px 8px 14px 16px; }
   .sb-collapse { display: none; }
   .sb-close { display: grid; }
   .adm-menu-btn { display: grid; }
@@ -567,7 +560,6 @@ select.text-input { appearance: none; background-image: url("data:image/svg+xml;
 }
 .auth-card.wide { max-width: 480px; }
 .auth-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
-.auth-brand .sb-logo { background-color: var(--text-primary); width: 51px; height: 32px; flex: 0 0 51px; }
 .auth-brand .nm { font-family: var(--font-display); text-transform: uppercase; font-size: 16px; letter-spacing: .04em; }
 .auth-brand .nm small { display: block; font-family: var(--font-mono); font-size: 9px; letter-spacing: .18em; color: var(--accent); }
 .auth-card h1 { font-family: var(--font-display); text-transform: uppercase; font-weight: 400; font-size: 28px; letter-spacing: .02em; line-height: 1.1; }
