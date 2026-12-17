@@ -116,7 +116,7 @@ for (const store of ["frontend", "second-frontend"]) {
 test("second-frontend: the home grid asks only for pages there are", async () => {
   const asked = [];
   globalThis.testApi = {
-    categories: { list: async () => [{ id: 7, name: "Boots", slug: "boots", description: null, active: true, parentId: null, displayOrder: 0 }] },
+    categories: { tree: async () => [{ id: 7, name: "Boots", slug: "boots", description: null, active: true, parentId: null, displayOrder: 0, children: [] }] },
     products: {
       list: async (p) => (p.size > 1 && asked.push(p), { content: [], page: { size: p.size, number: p.page ?? 0, totalElements: 17, totalPages: 3 } }),
     },
