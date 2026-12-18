@@ -14,8 +14,8 @@ on:
         description: "ghcr.io/<owner>/<name>@sha256:<digest>, when pushed"
         value: ${{ jobs.build.outputs.image }}
 
-permissions:
-  contents: read
+# No permissions block here: a called workflow that sets one replaces what its caller gives. The release grants
+# packages: write for the push; CI grants only contents: read and never pushes.
 
 jobs:
   build:
