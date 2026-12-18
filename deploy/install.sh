@@ -52,12 +52,13 @@ ask() {
 }
 
 check() {
-  local missing=0 file key value
+  local missing=0 file name key value
   for file in "$env"/*.env; do
+    name=$(basename "$file")
     while IFS='=' read -r key value; do
       [[ $key =~ ^[A-Z0-9_]+$ ]] || continue
       case $key in ADVENTURE_*|QIKINK_*|UPI_*) continue ;; esac
-      if [[ -z $value ]]; then echo "missing: $(basename "$file") $key"; missing=1; fi
+      if [[ -z $value ]]; then echo "missing: $name $key"; missing=1; fi
     done < "$file"
   done
   local domain endpoint
