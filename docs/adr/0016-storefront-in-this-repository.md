@@ -412,3 +412,11 @@ Small fixes the owner asked for (#284).
 - `components/home/domeMotion.ts` (new), `components/home/DomeGallery.tsx`, `app/matessa.css`,
   `public/brand/gal-*-tile.webp` (new): "Who Drinks Mate?" follows the finger closely and glides. A quick swipe, or one
   past the dome's top or bottom edge, scrolls the page. The photos on the dome are small and already grey.
+
+## Thirty-first amendment, 18 December 2026
+
+The release builds and scans the storefront's image (#281).
+
+- `Dockerfile`: the image that runs the storefront keeps only Node. npm, yarn and corepack, which came with the base
+  image and carried fixable high and critical findings, are removed, and Alpine's packages are upgraded. The
+  storefront's code does not change.
