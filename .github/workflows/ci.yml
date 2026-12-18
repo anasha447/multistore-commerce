@@ -83,14 +83,24 @@ jobs:
         run: node --test scripts/purge-edge.test.mjs
       - name: Scripts the server runs are executable
         run: |
-          for f in deploy/deploy.sh deploy/postgres/init.sh deploy/redis/start.sh deploy/backup/backup.sh deploy/backup/restore.sh; do
+          for f in deploy/deploy.sh deploy/bootstrap.sh deploy/postgres/init.sh deploy/redis/start.sh deploy/backup/backup.sh deploy/backup/restore.sh; do
             test -x "$f" || { echo "::error::$f is not executable (git update-index --chmod=+x $f)"; exit 1; }
           done
       - name: Shell scripts
         run: >
           docker run --rm -v "$PWD/deploy:/mnt:ro"
           koalaman/shellcheck@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d
-          /mnt/deploy.sh /mnt/postgres/init.sh /mnt/redis/start.sh /mnt/backup/backup.sh /mnt/backup/restore.sh
+          /mnt/deploy.sh /mnt/bootstrap.sh /mnt/postgres/init.sh /mnt/redis/start.sh /mnt/backup/backup.sh /mnt/backup/restore.sh
+
+  # deploy/bootstrap.sh on a fresh Ubuntu 24.04 machine like the server: run twice, close SSH, run again
+  server-bootstrap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo scripts/bootstrap-check.sh
 
   storefront:
     runs-on: ubuntu-24.04
