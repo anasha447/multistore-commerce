@@ -1,7 +1,8 @@
 name: release
 
 # After CI passes on main: build, scan and push by digest each part whose folder the commit changed (backend/,
-# frontend/, second-frontend/), then deploy only those parts once the owner approves.
+# frontend/, second-frontend/), then deploy only those parts once the owner approves, and clear Cloudflare's copies
+# of each store whose storefront was released.
 # A missed or failed release is done again by hand: Actions, release, Run workflow, with the parts to release.
 on:
   workflow_run:
@@ -103,7 +104,12 @@ jobs:
     timeout-minutes: 20
     environment: production
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.changes.outputs.sha }}
+          persist-credentials: false
       - name: Deploy through Cloudflare Access
+        id: deploy
         env:
           BACKEND: ${{ needs.backend.outputs.image }}
           MATESSA_WEB: ${{ needs.matessa-web.outputs.image }}
@@ -126,3 +132,17 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           ssh -o ProxyCommand="$PWD/cloudflared access ssh --hostname %h" "deploy@$HOST" \
             "cd /opt/shop && ./deploy.sh$args"
+      # Also after a failed deploy: a store moved before the failure has a new storefront, and clearing a store
+      # that went back to its old one only costs a refill. Never fails the release (scripts/purge-edge.mjs).
+      - name: Clear Cloudflare's copies of each released storefront
+        if: always() && steps.deploy.conclusion != 'skipped'
+        env:
+          PARTS: >-
+            ${{ needs.matessa-web.outputs.image != '' && 'matessa-web' || '' }}
+            ${{ needs.adventure-web.outputs.image != '' && 'adventure-web' || '' }}
+          CLOUDFLARE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
+          MATESSA_ZONE_ID: ${{ vars.MATESSA_ZONE_ID }}
+          MATESSA_DOMAIN: ${{ vars.MATESSA_DOMAIN }}
+          ADVENTURE_ZONE_ID: ${{ vars.ADVENTURE_ZONE_ID }}
+          ADVENTURE_DOMAIN: ${{ vars.ADVENTURE_DOMAIN }}
+        run: node scripts/purge-edge.mjs
