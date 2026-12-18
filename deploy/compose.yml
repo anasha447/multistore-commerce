@@ -51,6 +51,8 @@ services:
     command: tunnel --no-autoupdate run
     environment: { TUNNEL_TOKEN: "${TUNNEL_TOKEN:?}" }
     networks: [edge]
+    # ssh.<domain> in the tunnel points at ssh://host.docker.internal:22, the server's own SSH (CLOUDFLARE 5)
+    extra_hosts: ["host.docker.internal:host-gateway"]
     mem_limit: 128m
     read_only: true
     cap_drop: [ALL]

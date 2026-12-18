@@ -14,14 +14,21 @@ mode=${1:-setup}
 ((EUID == 0)) || { echo "run with sudo" >&2; exit 1; }
 say() { echo "== $*"; }
 export DEBIAN_FRONTEND=noninteractive
-# Docker's bridge networks; cloudflared reaches the host's SSH from one of them (CLOUDFLARE 5)
-docker_nets=172.16.0.0/12
+# Docker's networks get addresses from 10.200.0.0/15 only (daemon.json below), so the SSH rule can name them exactly.
+# The usual 172.16.0.0/12 would also cover Azure's own virtual network (172.16.0.0/24 here).
+docker_nets=10.200.0.0/15
+old_docker_nets=172.16.0.0/12
 # written by close-ssh, so running the setup again does not open port 22 again
 closed=/etc/shop-ssh-closed
 
+ssh_rules() {
+  ufw allow from "$docker_nets" to any port 22 proto tcp comment 'ssh through the tunnel' > /dev/null
+  ufw --force delete allow from "$old_docker_nets" to any port 22 proto tcp > /dev/null 2>&1 || true
+}
+
 if [[ $mode == close-ssh ]]; then
   say "port 22: only from Docker's networks (the tunnel)"
-  ufw allow from "$docker_nets" to any port 22 proto tcp comment 'ssh through the tunnel' > /dev/null
+  ssh_rules
   for _ in 1 2 3; do
     ufw status | grep -Eq '^22/tcp( \(v6\))? +ALLOW +Anywhere' || break
     ufw --force delete allow 22/tcp > /dev/null
@@ -76,6 +83,23 @@ else
   apt-get update -q
   apt-get -y -q install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 fi
+say "Docker's networks: 10.200.0.0/15"
+python3 - <<'PY'
+import json, os
+path = "/etc/docker/daemon.json"
+conf = json.load(open(path)) if os.path.exists(path) else {}
+want = {"bip": "10.201.0.1/24", "default-address-pools": [{"base": "10.200.0.0/16", "size": 24}]}
+if any(conf.get(k) != v for k, v in want.items()):
+    conf.update(want)
+    os.makedirs("/etc/docker", exist_ok=True)
+    json.dump(conf, open(path, "w"), indent=2)
+    open("/run/shop-docker-changed", "w").close()
+PY
+if [[ -e /run/shop-docker-changed ]]; then
+  rm -f /run/shop-docker-changed
+  # only networks made from now on use the new range; the shop's networks are made when it first starts
+  systemctl restart docker
+fi
 systemctl enable --now docker > /dev/null 2>&1 || true
 
 say "user deploy"
@@ -110,7 +134,7 @@ systemctl reload ssh 2> /dev/null || systemctl reload sshd 2> /dev/null || true
 say "firewall: nothing in but SSH, everything out"
 ufw default deny incoming > /dev/null
 ufw default allow outgoing > /dev/null
-ufw allow from "$docker_nets" to any port 22 proto tcp comment 'ssh through the tunnel' > /dev/null
+ssh_rules
 if [[ ! -e $closed ]]; then
   # until close-ssh: also from anywhere, so this sign-in keeps working (the Azure NSG limits it to your address)
   ufw allow 22/tcp comment 'ssh until close-ssh' > /dev/null
