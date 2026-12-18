@@ -5,7 +5,8 @@
 // ADVENTURE_DOMAIN. Never fails the release: a missing token skips the step, a failed clearing is a warning,
 // and Cloudflare's copies then expire on their own within a minute or two.
 const api = process.env.CF_API ?? 'https://api.cloudflare.com/client/v4';
-const token = process.env.CLOUDFLARE_PURGE_TOKEN ?? '';
+// pasted values often end with a line break
+const token = (process.env.CLOUDFLARE_PURGE_TOKEN ?? '').trim();
 const parts = (process.env.PARTS ?? '').split(/\s+/).filter(Boolean);
 const stores = { 'matessa-web': 'MATESSA', 'adventure-web': 'ADVENTURE' };
 
@@ -40,8 +41,8 @@ if (!released.length) {
 } else {
   for (const part of released) {
     const store = stores[part];
-    const zone = process.env[`${store}_ZONE_ID`] ?? '';
-    const domain = process.env[`${store}_DOMAIN`] ?? '';
+    const zone = (process.env[`${store}_ZONE_ID`] ?? '').trim();
+    const domain = (process.env[`${store}_DOMAIN`] ?? '').trim();
     if (!zone || !domain) {
       warning(`${store}_ZONE_ID or ${store}_DOMAIN is not set: ${part}'s copies were not cleared`);
       continue;

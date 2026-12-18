@@ -116,3 +116,14 @@ test('a store without its zone or domain is a warning', async () => {
     assert.match(r.out, /::warning::MATESSA_ZONE_ID or MATESSA_DOMAIN is not set/);
   } finally { cf.close(); }
 });
+
+test('a value pasted with a line break still works', async () => {
+  const cf = await standIn([ok]);
+  try {
+    const r = await run({ MATESSA_ZONE_ID: ' zone-m\n', MATESSA_DOMAIN: 'matessa.example\n', CF_API: cf.api,
+      CLOUDFLARE_PURGE_TOKEN: 't\n', PARTS: 'matessa-web' });
+    assert.equal(r.code, 0, r.out);
+    assert.deepEqual(cf.calls.map((c) => [c.url, c.auth, c.body]),
+      [['/zones/zone-m/purge_cache', 'Bearer t', { hosts: ['matessa.example'] }]]);
+  } finally { cf.close(); }
+});
