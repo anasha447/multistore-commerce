@@ -48,8 +48,8 @@ jobs:
           context: backend
           tags: shop-backend:local
           load: true
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=shop-backend
+          cache-to: type=gha,mode=max,scope=shop-backend
       - name: Fixable high or critical findings
         run: >
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
@@ -77,6 +77,8 @@ jobs:
           caddy validate --config /etc/caddy/Caddyfile
       - name: Only public pages are marked for Cloudflare to keep (ADR-0025)
         run: node --test scripts/edge-pages.test.mjs
+      - name: A release moves only the parts given, and rolls one back when its check fails
+        run: node --test scripts/deploy.test.mjs
       - name: Scripts the server runs are executable
         run: |
           for f in deploy/deploy.sh deploy/postgres/init.sh deploy/redis/start.sh deploy/backup/backup.sh deploy/backup/restore.sh; do
@@ -112,6 +114,17 @@ jobs:
       # The storefront is frozen with known findings (ADR-0016): reported, not blocking.
       - run: npm run lint
         continue-on-error: true
+
+  # the images the release pushes, built and scanned on every push so a finding shows before the merge
+  storefront-image:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: matessa-web, context: frontend }
+          - { name: adventure-web, context: second-frontend }
+    uses: ./.github/workflows/image.yml
+    with: { name: "${{ matrix.name }}", context: "${{ matrix.context }}" }
 
   storefront-guards:
     runs-on: ubuntu-24.04
