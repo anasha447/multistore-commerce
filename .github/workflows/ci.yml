@@ -79,6 +79,8 @@ jobs:
         run: node --test scripts/edge-pages.test.mjs
       - name: A release moves only the parts given, and rolls one back when its check fails
         run: node --test scripts/deploy.test.mjs
+      - name: After a storefront release, Cloudflare's copies of that store are cleared, and a failure only warns
+        run: node --test scripts/purge-edge.test.mjs
       - name: Scripts the server runs are executable
         run: |
           for f in deploy/deploy.sh deploy/postgres/init.sh deploy/redis/start.sh deploy/backup/backup.sh deploy/backup/restore.sh; do
