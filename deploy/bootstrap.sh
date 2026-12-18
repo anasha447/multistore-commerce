@@ -103,6 +103,7 @@ PubkeyAuthentication yes
 MaxAuthTries 3
 X11Forwarding no
 CONF
+install -d -m 755 /run/sshd  # sshd checks it; it exists only while ssh runs
 sshd -t
 systemctl reload ssh 2> /dev/null || systemctl reload sshd 2> /dev/null || true
 
