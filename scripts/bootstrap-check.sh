@@ -30,10 +30,42 @@ grep -q 'Automatic-Reboot "true"' /etc/apt/apt.conf.d/52shop-upgrades || fail "n
 ufw status verbose | grep -q 'Default: deny (incoming), allow (outgoing)' || fail "firewall defaults"; ok "firewall: deny in, allow out"
 [[ $(ufw status | grep -cv '^22/tcp\|^$\|^Status\|^To\|^--') == 0 ]] || { ufw status; fail "a port other than 22 is open"; }
 public22 || fail "port 22 closed before close-ssh"; ok "only port 22, still public"
+ufw status | grep -q '172.16.0.0/12' && fail "the old, wider Docker rule is still there"
+grep -q '"bip": "10.201.0.1/24"' /etc/docker/daemon.json || fail "Docker's networks are not 10.200.0.0/15"
+docker network create shop-check > /dev/null
+[[ $(docker network inspect shop-check -f '{{(index .IPAM.Config 0).Subnet}}') == 10.200.* ]] || fail "a new network is not in 10.200.0.0/16"
+docker network rm shop-check > /dev/null; ok "Docker's networks in 10.200.0.0/15, SSH rule names exactly those"
 [[ $(stat -c %a /opt/shop/env) == 700 && $(stat -c %U /opt/shop) == deploy ]] || fail "/opt/shop"; ok "/opt/shop"
 
 bash "$script" close-ssh > /tmp/close.log 2>&1 || { cat /tmp/close.log; fail "close-ssh failed"; }
 public22 && fail "port 22 still open to everyone after close-ssh"
-ufw status | grep -q '172.16.0.0/12' || fail "the tunnel can no longer reach SSH"; ok "close-ssh: 22 only from Docker's networks"
+ufw status | grep -q '10.200.0.0/15' || fail "the tunnel can no longer reach SSH"; ok "close-ssh: 22 only from Docker's networks"
 SUDO_USER=shopadmin SKIP_UPGRADE=1 bash "$script" > /tmp/bootstrap-3.log 2>&1 || { cat /tmp/bootstrap-3.log; fail "run after close-ssh failed"; }
 public22 && fail "running the setup again opened port 22"; ok "setup again keeps 22 closed"
+
+# deploy/install.sh: files, settings and keys in /opt/shop
+inst() { SRC_DIR="$(dirname "$script")" bash "$(dirname "$script")/install.sh" "$@"; }
+export ANSWER_TUNNEL_TOKEN=test-tunnel ANSWER_ADMIN_EMAIL=owner@example.com ANSWER_R2_ACCOUNT_ID=0123456789abcdef0123456789abcdef
+export ANSWER_MATESSA_APP_IMAGE=ghcr.io/x/shop-backend@sha256:$(printf 'a%.0s' {1..64}) ANSWER_MATESSA_WEB_IMAGE=ghcr.io/x/matessa-web@sha256:$(printf 'b%.0s' {1..64})
+inst < /dev/null > /tmp/install-1.log 2>&1 || { cat /tmp/install-1.log; fail "install failed"; }
+for f in compose.yml Caddyfile deploy.sh postgres/init.sh redis/start.sh backup/backup.sh; do [[ -f /opt/shop/$f ]] || fail "missing /opt/shop/$f"; done
+[[ $(stat -c %U /opt/shop/compose.yml) == deploy ]] || fail "files not owned by deploy"; ok "install: the shop's files"
+for f in platform postgres redis backup passwords matessa; do
+  [[ $(stat -c '%a %U' /opt/shop/env/$f.env) == "600 deploy" ]] || fail "$f.env is not 600 deploy"
+done; ok "install: settings readable only by deploy"
+v() { sed -n "s/^$2=//p" /opt/shop/env/$1.env; }
+[[ $(v matessa ADMIN_EMAIL) == owner@example.com && $(v platform MATESSA_DOMAIN) == matessa.in ]] || fail "answers not written"
+[[ $(v matessa STORE_PUBLIC_URL) == https://matessa.in && $(v matessa R2_ENDPOINT) == https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com ]] || fail "derived settings"
+[[ $(v matessa DB_APP_PASSWORD | tr -d "\n" | wc -c) -ge 32 ]] || fail "app password shorter than 32"
+[[ $(v matessa DB_APP_PASSWORD) == $(v postgres MATESSA_APP_PASSWORD) && $(v matessa REDIS_PASSWORD) == $(v redis MATESSA_REDIS_PASSWORD) ]] || fail "passwords differ between files"
+[[ $(v matessa DB_APP_PASSWORD) != $(v matessa DB_OWNER_PASSWORD) ]] || fail "app and owner share a password"; ok "install: answers, derived settings, matching passwords"
+[[ $(stat -c '%a %u' /opt/shop/keys/matessa/jwt-private.pem) == "400 10001" ]] || fail "JWT key not 400 for user 10001"
+openssl pkey -in /opt/shop/keys/matessa/jwt-private.pem -noout 2> /dev/null || fail "JWT key unreadable"; ok "install: sign-in keys for the app's user"
+before=$(cat /opt/shop/env/*.env /opt/shop/keys/matessa/jwt-public.pem | sha256sum)
+ANSWER_ADMIN_EMAIL=other@example.com inst < /dev/null > /tmp/install-2.log 2>&1 || { cat /tmp/install-2.log; fail "second install failed"; }
+[[ $(cat /opt/shop/env/*.env /opt/shop/keys/matessa/jwt-public.pem | sha256sum) == "$before" ]] || fail "a second run changed a setting or key"; ok "install again changes no setting or key"
+grep -q "missing: matessa.env SMTP_HOST" /tmp/install-2.log || fail "check does not list the empty mail server"
+grep -qi "test-tunnel\|owner@example" /tmp/install-2.log && fail "a value was printed"; ok "check lists empty settings by name, prints no value"
+out=$(cd /opt/shop && sudo -u deploy docker compose --env-file env/platform.env config -q 2>&1 | grep -v "variable is not set" || true)
+[[ -z $out ]] || { echo "$out"; fail "compose does not accept the settings"; }
+ok "compose accepts the settings"
