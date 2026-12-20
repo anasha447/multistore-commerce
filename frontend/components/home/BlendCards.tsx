@@ -45,7 +45,7 @@ interface Skin {
 // yellow for Lemon & Ginger and cream for Raw. Neutral fallback for future products.
 const SKINS: Record<BlendKey, Skin> = {
   masala: { bg: "#F7E3CF", overlay: "#F26323", label: "Cinnamon · Cardamom", labelColor: "#C2500F", restRotate: "-2.5deg" },
-  lemon: { bg: "#F9EDC6", overlay: "#F3CB57", label: "Lemon Peel · Ginger Root", labelColor: "#A58114", restRotate: "1.5deg" },
+  lemon: { bg: "#F9EDC6", overlay: "#F3CB57", label: "Lemon Peel · Ginger", labelColor: "#A58114", restRotate: "1.5deg" },
   raw: { bg: "#EFE7CD", overlay: "#EADBA2", label: "Pure Loose Leaf", labelColor: "#8F7A33", restRotate: "-1.5deg" },
 };
 const FALLBACK_SKIN: Skin = { bg: "#EFE7CD", overlay: "#EADBA2", label: "Small-Batch Blend", labelColor: "#8F7A33", restRotate: "-1.5deg" };

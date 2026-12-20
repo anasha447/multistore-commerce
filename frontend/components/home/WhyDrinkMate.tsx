@@ -3,8 +3,10 @@
 // "Why Drink Mate?" — Matessa Landing v4 §Why Drink Mate, refined.
 //
 // Same six reasons, copy, palette and sticky-scroll mechanics as the design: the panel pins
-// in the middle of the window (below the header) for 6×55 svh of scrolling, scroll progress
-// picking the active reason. Only the panel pins, not a full-window box, so the section sits
+// in the middle of the window (below the header) for 6×28 svh of scrolling, scroll progress
+// picking the active reason. Each reason has its own point on that range, the first at its start and the
+// last at its end; a reason shows when its point is reached, never before, and a scroll that stops between
+// two points glides on to the nearer one, so a short scroll moves exactly one step on phones and computers. Only the panel pins, not a full-window box, so the section sits
 // as close to its neighbours as the others do. The refinement gives the walk a shape:
 //
 //  - A stem runs down beside the titles and grows continuously with scroll; a pair of leaves
@@ -19,7 +21,9 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 
-const PER_SVH = 55;
+const PER_SVH = 28;
+/** Quiet time after the last scroll event before the page glides to the nearest reason. */
+const SETTLE_MS = 140;
 
 /** Scroll distance the panel stays pinned for: the spacer after it. */
 const pinned = (section: HTMLElement) => (section.lastElementChild as HTMLElement | null)?.offsetHeight ?? 0;
@@ -206,11 +210,11 @@ export function WhyDrinkMate() {
       const r = el.getBoundingClientRect();
       const total = pinned(el);
       const p = total > 0 ? Math.min(1, Math.max(0, (pinTop.current - r.top - padTop(el)) / total)) : 1;
-      const idx = Math.min(N - 1, Math.max(0, Math.floor(p * N)));
-      setActive(idx); // React bails out when the reason hasn't changed
-
       // Continuous position along the reasons: 0 at the first title's centre, N-1 at the last.
-      const along = Math.min(N - 1, Math.max(0, p * N - 0.5));
+      const along = p * (N - 1);
+      // a reason shows once its point is reached (the small margin absorbs rounding of the scroll position)
+      const idx = Math.min(N - 1, Math.max(0, Math.floor(along + 0.02)));
+      setActive(idx); // React bails out when the reason hasn't changed
 
       const ol = list.current;
       const fill = stemFill.current;
@@ -229,27 +233,63 @@ export function WhyDrinkMate() {
       if (texture.current) texture.current.style.transform = `translate3d(0, ${(-p * 36).toFixed(1)}px, 0)`;
     };
 
+    // When scrolling stops inside the pinned range, glide to the nearest reason's point. Not while a finger
+    // is still on the screen: the page would move under it.
+    let settle = 0;
+    let touching = false;
+    const glide = () => {
+      const el = wrap.current;
+      if (!el || touching) return;
+      const total = pinned(el);
+      if (total <= 0) return;
+      const start = el.getBoundingClientRect().top + window.scrollY + padTop(el) - pinTop.current;
+      const offset = window.scrollY - start;
+      if (offset <= 0 || offset >= total) return; // outside the pinned range: leave the page alone
+      const step = total / (N - 1);
+      const target = start + Math.round(offset / step) * step;
+      if (Math.abs(target - window.scrollY) > 2) window.scrollTo({ top: target, behavior: "smooth" });
+    };
+    const later = () => {
+      window.clearTimeout(settle);
+      settle = window.setTimeout(glide, SETTLE_MS);
+    };
     const onScroll = () => {
       if (!ticking) {
         ticking = true;
         requestAnimationFrame(update);
       }
+      later();
+    };
+    const onTouchStart = () => {
+      touching = true;
+      window.clearTimeout(settle);
+    };
+    const onTouchEnd = () => {
+      touching = false;
+      later();
     };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("touchcancel", onTouchEnd, { passive: true });
     return () => {
+      window.clearTimeout(settle);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("touchcancel", onTouchEnd);
     };
   }, [reduced, phone]);
 
-  /** Scrolls so reason i is the active one (middle of its slice of the scroll range). */
+  /** Scrolls to reason i's point on the pinned range. */
   const goTo = (i: number) => {
     const el = wrap.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY + padTop(el) - pinTop.current;
-    window.scrollTo({ top: top + ((i + 0.5) / N) * pinned(el), behavior: "smooth" });
+    window.scrollTo({ top: top + (i / (N - 1)) * pinned(el), behavior: "smooth" });
   };
 
   const heading = (

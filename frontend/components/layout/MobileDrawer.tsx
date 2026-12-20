@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CloseIcon, MenuIcon, UserIcon } from "@/components/ui/icons";
+import { useSwipeToClose } from "@/components/ui/useSwipeToClose";
 import { NAV_ITEMS } from "./NavLinks";
 
 /** Session info the drawer needs — computed server-side (SiteHeader) and passed down. */
@@ -29,6 +30,7 @@ export function MobileDrawer({ user, dark = false }: { user: DrawerUser | null; 
   const pathname = usePathname();
 
   const close = useCallback(() => setOpen(false), []);
+  useSwipeToClose(panelRef, "left", open, close);
 
   // Route change closes the drawer (link taps navigate client-side).
   // eslint-disable-next-line react-hooks/set-state-in-effect
