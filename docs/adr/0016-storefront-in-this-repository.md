@@ -432,3 +432,6 @@ Small fixes the owner asked for after launch (#293).
   is reached, never before, and a scroll that stops between two points glides to the nearer one.
 - `components/home/BlendCards.tsx`: the Lemon & Ginger label reads "Lemon Peel · Ginger".
 - `components/layout/NavLinks.tsx`, `components/home/HealthFocus.tsx`: "What is mate?" and "Don't know Mate?", without the "!".
+- `components/media/LazyVideo.tsx`, `components/what-is-mate/WhatIsMateSections.tsx`: the "How To Prepare" videos
+  download one after another, step 1 first: the next starts only once the one before can show its first frame, so a
+  later step never appears before an earlier one.

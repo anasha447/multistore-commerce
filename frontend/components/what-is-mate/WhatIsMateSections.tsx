@@ -208,7 +208,7 @@ export function HowToPrepare() {
           {/* Steps — desktop grid */}
           <div className="order-1 hidden w-full grid-cols-2 gap-6 xl:order-2 xl:grid xl:w-3/4 xl:grid-cols-3">
             {STEPS.map((s, i) => (
-              <StepCard key={s.title} step={s} n={i + 1} />
+              <StepCard key={s.title} step={s} n={i + 1} queue="prepare-grid" />
             ))}
           </div>
 
@@ -217,7 +217,7 @@ export function HowToPrepare() {
             <div ref={track} onScroll={onScroll} role="group" aria-label="Steps" className={`${SWIPE_TRACK} gap-4 rounded-3xl`}>
               {STEPS.map((s, i) => (
                 <div key={s.title} className={`${SWIPE_SLIDE} [&>div]:h-full`}>
-                  <StepCard step={s} n={i + 1} />
+                  <StepCard step={s} n={i + 1} queue="prepare-slider" />
                 </div>
               ))}
             </div>
@@ -241,11 +241,12 @@ export function HowToPrepare() {
   );
 }
 
-function StepCard({ step, n }: { step: (typeof STEPS)[number]; n: number }) {
+/** Each list of steps loads its videos in order, one after another (see LazyVideo). */
+function StepCard({ step, n, queue }: { step: (typeof STEPS)[number]; n: number; queue: string }) {
   return (
     <div className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
       <div className="relative aspect-square bg-gray-100">
-        <LazyVideo src={step.video} className="h-full w-full object-cover" />
+        <LazyVideo src={step.video} queue={queue} position={n - 1} className="h-full w-full object-cover" />
         <span className="absolute left-3 top-3 grid h-8 w-8 place-items-center rounded-full bg-green font-body text-sm font-bold text-white">
           {n}
         </span>
