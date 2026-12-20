@@ -420,3 +420,18 @@ The release builds and scans the storefront's image (#281).
 - `Dockerfile`: the image that runs the storefront keeps only Node. npm, yarn and corepack, which came with the base
   image and carried fixable high and critical findings, are removed, and Alpine's packages are upgraded. The
   storefront's code does not change.
+
+## Thirty-second amendment, 20 December 2026
+
+Small fixes the owner asked for after launch (#293).
+
+- `components/ui/useSwipeToClose.ts` (new), `components/layout/MobileDrawer.tsx`, `components/cart/CartDrawer.tsx`: on a
+  phone the menu and the cart follow the finger and close with a swipe back the way they came. A short or slow pull
+  springs back, and an up-and-down move still scrolls the panel.
+- `components/home/WhyDrinkMate.tsx`: each reason has its own point on a shorter scroll; a reason shows once its point
+  is reached, never before, and a scroll that stops between two points glides to the nearer one.
+- `components/home/BlendCards.tsx`: the Lemon & Ginger label reads "Lemon Peel · Ginger".
+- `components/layout/NavLinks.tsx`, `components/home/HealthFocus.tsx`: "What is mate?" and "Don't know Mate?", without the "!".
+- `components/media/LazyVideo.tsx`, `components/what-is-mate/WhatIsMateSections.tsx`: the "How To Prepare" videos
+  download one after another, step 1 first: the next starts only once the one before can show its first frame, so a
+  later step never appears before an earlier one.

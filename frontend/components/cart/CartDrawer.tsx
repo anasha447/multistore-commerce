@@ -3,12 +3,13 @@
 
 // Slide-in cart drawer (right side; full-width on mobile, ~400px on desktop).
 // Global — driven by the cart context; add-to-cart opens it automatically.
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { CloseIcon, MinusIcon, PlusIcon } from "@/components/ui/icons";
 import { CART_PLACEHOLDER, useCart } from "./CartContext";
 import { formatMoney } from "@/lib/utils/money";
 import { mediaUrl } from "@/lib/utils/media";
+import { useSwipeToClose } from "@/components/ui/useSwipeToClose";
 
 const fmt = (n: number | null | undefined) => (typeof n === "number" ? formatMoney(n) : "—");
 
@@ -23,6 +24,8 @@ function variantLabel(sku: string | null | undefined): string | null {
 export function CartDrawer() {
   const { cart, images, sizes, count, subtotal, isOpen, close, setQty, removeItem } = useCart();
   const items = cart?.items ?? [];
+  const panelRef = useRef<HTMLElement>(null);
+  useSwipeToClose(panelRef, "right", isOpen, close);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -49,6 +52,7 @@ export function CartDrawer() {
           this box cuts it off there, so it never widens the page */}
       <div className="pointer-events-none fixed inset-0 z-[99] overflow-hidden">
       <aside
+        ref={panelRef}
         className={`pointer-events-auto absolute inset-y-0 right-0 flex w-[min(84vw,340px)] flex-col overflow-hidden rounded-l-[var(--radius-2xl)] bg-white transition-transform duration-300 ${
           isOpen ? "translate-x-0 shadow-2xl" : "translate-x-[calc(100%+24px)]"
         }`}

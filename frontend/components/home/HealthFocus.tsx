@@ -3,7 +3,7 @@
 // "Covering All Aspects of Health" — faithful port of Matessa Landing v4 §After-Banner.
 // Four orange focus words cycle every 1.5s; the corner-bracket reticle is measured to
 // the active word's exact rect (brackets protrude via their own -6/-9px offsets).
-// Inactive words blur(4px) + dim. CTAs: Try Now → /shop, Don't know Mate?! → /what-is-mate.
+// Inactive words blur(4px) + dim. CTAs: Try Now → /shop, Don't know Mate? → /what-is-mate.
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -228,7 +228,7 @@ export function HealthFocus() {
                 textDecoration: "none",
               }}
             >
-              Don&apos;t know Mate?!
+              Don&apos;t know Mate?
             </Link>
           </div>
         </Reveal>
