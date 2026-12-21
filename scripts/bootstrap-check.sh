@@ -69,3 +69,40 @@ grep -qi "test-tunnel\|owner@example" /tmp/install-2.log && fail "a value was pr
 out=$(cd /opt/shop && sudo -u deploy docker compose --env-file env/platform.env config -q 2>&1 | grep -v "variable is not set" || true)
 [[ -z $out ]] || { echo "$out"; fail "compose does not accept the settings"; }
 ok "compose accepts the settings"
+
+# a second store beside a running Matessa: its database, users and settings, with nothing of Matessa's changed
+c() { (cd /opt/shop && sudo -u deploy docker compose --env-file env/platform.env "$@"); }
+sql() { c exec -T postgres psql -U postgres -v ON_ERROR_STOP=1 -At "$@" < /dev/null; }
+as() { c exec -T -e "PGPASSWORD=$(v "$1" DB_APP_PASSWORD)" postgres psql -h postgres -U "${1}_app" -d "$2" -Atc "select 1" < /dev/null 2>&1; }
+c up -d --wait --wait-timeout 90 postgres redis > /tmp/up-1.log 2>&1 || { cat /tmp/up-1.log; fail "postgres and redis did not start"; }
+sql -d matessa -c "create table shop.marker as select 42 as n" > /dev/null
+[[ $(sql -d postgres -c "select count(*) from pg_database where datname = 'adventure'") == 0 ]] || fail "adventure exists too early"
+sum() { cat /opt/shop/env/matessa.env /opt/shop/env/passwords.env /opt/shop/keys/matessa/*.pem | grep -v '^ADVENTURE_' | sha256sum; }
+before=$(sum)
+export ANSWER_ADVENTURE_ADMIN_PASSWORD=test-adventure-password ANSWER_ADVENTURE_UPI_ID=shop@bank
+export ANSWER_ADVENTURE_WEB_IMAGE=ghcr.io/x/adventure-web@sha256:$(printf 'c%.0s' {1..64})
+for run in 1 2; do
+  inst adventure < /dev/null > /tmp/adventure-$run.log 2>&1 || { cat /tmp/adventure-$run.log; fail "adding adventure failed (run $run)"; }
+done
+[[ $(sum) == "$before" ]] || fail "adding adventure changed Matessa's settings or keys"
+grep -q "database and users" /tmp/adventure-1.log || fail "the database was not added"
+grep -q "database and users" /tmp/adventure-2.log && fail "the database was added twice"; ok "adventure added once, Matessa's settings untouched"
+grep -qi "test-adventure-password\|$(v adventure DB_APP_PASSWORD)" /tmp/adventure-?.log && fail "a password was printed"
+[[ $(v adventure STORE_PUBLIC_URL) == https://adventuredose.in && $(v adventure MAIL_FROM) == "Adventure Dose <orders@adventuredose.in>" ]] || fail "adventure has the wrong address"
+[[ $(v adventure R2_BUCKET) == adventure-media && $(v adventure TRUSTED_CALLER) == adventure-web && $(v adventure UPI_PAYMENTS) == true ]] || fail "adventure's settings"
+[[ $(v platform ADVENTURE_APP_IMAGE) == "$(v platform MATESSA_APP_IMAGE)" ]] || fail "the stores run different backends"
+for f in postgres redis backup; do [[ $(v $f STORES) == "matessa adventure" ]] || fail "$f.env does not list both stores"; done
+[[ $(stat -c '%a %U' /opt/shop/env/adventure.env) == "600 deploy" ]] || fail "adventure.env is not 600 deploy"
+[[ $(stat -c '%a %u' /opt/shop/keys/adventure/jwt-private.pem) == "400 10001" ]] || fail "adventure's key"
+cmp -s /opt/shop/keys/{matessa,adventure}/jwt-public.pem && fail "the stores share a key"; ok "adventure: own address, bucket, passwords and key"
+[[ $(as adventure adventure) == 1 && $(as matessa matessa) == 1 ]] || fail "a store cannot sign in to its database"
+[[ $(as adventure matessa) == *"permission denied"* && $(as matessa adventure) == *"permission denied"* ]] || fail "a store can open the other's database"
+ok "each store opens its own database only"
+c config --services | grep -qx adventure-app || fail "the usual start command leaves adventure out"
+c up -d --wait --wait-timeout 90 postgres redis > /tmp/up-2.log 2>&1 || { cat /tmp/up-2.log; fail "restart with two stores failed"; }
+[[ $(sql -d matessa -c "select n from shop.marker") == 42 ]] || fail "Matessa's data is gone"
+[[ $(as adventure adventure) == 1 ]] || fail "adventure's database is gone after the restart"
+for s in matessa adventure; do
+  c exec -T -e "REDISCLI_AUTH=$(v $s REDIS_PASSWORD)" redis redis-cli --user "$s" ping < /dev/null | grep -q PONG || fail "$s cannot sign in to Redis"
+done
+ok "after the restart: Matessa's data kept, both stores in Postgres and Redis"
