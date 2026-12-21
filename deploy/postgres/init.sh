@@ -1,5 +1,6 @@
 #!/bin/bash
-# Runs once, as superuser, when the data directory is empty.
+# Runs as superuser: by itself when the data directory is empty, and from install.sh when a store is added to a running
+# database. Safe to run again: what exists is kept, a password too.
 # For every store in STORES: a database, an owner (migrations), an app role and a backup role (read only).
 # Passwords: <STORE>_OWNER_PASSWORD, <STORE>_APP_PASSWORD, <STORE>_BACKUP_PASSWORD.
 set -euo pipefail
@@ -25,12 +26,13 @@ for store in $STORES; do
   run --dbname postgres \
     -v store="$store" -v owner="${store}_owner" -v app="${store}_app" -v backup="${store}_backup" \
     -v owner_pw="${!owner_var}" -v app_pw="${!app_var}" -v backup_pw="${!backup_var}" <<'SQL'
-create role :"owner" login nosuperuser nocreatedb nocreaterole noinherit password :'owner_pw';
-create role :"app" login nosuperuser nocreatedb nocreaterole noinherit password :'app_pw';
-create role :"backup" login nosuperuser nocreatedb nocreaterole noinherit password :'backup_pw';
+select format('create role %I login nosuperuser nocreatedb nocreaterole noinherit password %L', name, password)
+from (values (:'owner', :'owner_pw'), (:'app', :'app_pw'), (:'backup', :'backup_pw')) wanted (name, password)
+where not exists (select from pg_roles where rolname = name) \gexec
 alter role :"app" set statement_timeout = '15s';
 alter role :"app" set idle_in_transaction_session_timeout = '30s';
-create database :"store" owner :"owner";
+select format('create database %I owner %I', :'store', :'owner')
+where not exists (select from pg_database where datname = :'store') \gexec
 revoke all on database :"store" from public;
 grant connect on database :"store" to :"owner", :"app", :"backup";
 SQL
@@ -38,7 +40,8 @@ SQL
   run --dbname "$store" \
     -v owner="${store}_owner" -v app="${store}_app" -v backup="${store}_backup" <<'SQL'
 revoke all on schema public from public;
-create schema shop authorization :"owner";
+set client_min_messages = warning;
+create schema if not exists shop authorization :"owner";
 grant usage on schema shop to :"app", :"backup";
 alter default privileges for role :"owner" in schema shop grant select on tables to :"backup";
 alter default privileges for role :"owner" in schema shop grant select on sequences to :"backup";

@@ -1,28 +1,30 @@
 #!/bin/bash
 # Puts the shop on a server prepared by bootstrap.sh (DEPLOYMENT 10, #66). Run from anywhere, with sudo.
 #   sudo bash install.sh            files from GitHub, settings, keys; asks only for what you alone have
+#   sudo bash install.sh adventure  the same, and adds the Adventure store beside the running one: its own questions,
+#                                   settings, keys, database and users. Nothing of Matessa's changes.
 #   sudo bash install.sh check      which settings are still empty (names only, never values)
 # Safe to run again: the shop's files are refreshed, but a setting that has a value is never changed and a key is
 # never made twice. Settings stay on this server, in /opt/shop/env (only "deploy" can read them); never in GitHub.
 # Every question may be skipped with Enter and answered later with: sudo nano /opt/shop/env/<file>.
-# For tests, an answer can come from the environment instead: ANSWER_<NAME>, e.g. ANSWER_ADMIN_EMAIL.
+# For tests, an answer can come from the environment instead: ANSWER_<NAME>, e.g. ANSWER_ADMIN_EMAIL, and for a setting in
+# adventure.env ANSWER_ADVENTURE_<NAME>.
 set -euo pipefail
 
 mode=${1:-install}
-[[ $mode == install || $mode == check ]] || { echo "usage: install.sh [check]" >&2; exit 2; }
+[[ $mode == install || $mode == adventure || $mode == check ]] || { echo "usage: install.sh [adventure|check]" >&2; exit 2; }
 ((EUID == 0)) || { echo "run with sudo" >&2; exit 1; }
 shop=${SHOP_DIR:-/opt/shop}
 env=$shop/env
 repo=${REPO:-anasha447/multistore-commerce}
 ref=${REF:-main}
-stores=${STORES:-matessa}
 say() { echo "== $*"; }
 
 # key=value files; a value is written once and then kept
 get() { [[ -f $env/$1 ]] && sed -n "s/^$2=//p" "$env/$1" | tail -1 || true; }
-put() {
+put() { [[ -n $(get "$1" "$2") ]] || replace "$@"; }
+replace() {
   local file=$env/$1 key=$2 value=$3
-  [[ -n $(get "$1" "$2") ]] && return
   touch "$file"
   if grep -q "^$key=" "$file"; then
     local tmp
@@ -33,12 +35,18 @@ put() {
     echo "$key=$value" >> "$file"
   fi
 }
+# the stores on this server; kept once a store is added
+stores=$(get postgres.env STORES)
+stores=${stores:-matessa}
+[[ $mode != adventure || " $stores " == *" adventure "* ]] || stores="$stores adventure"
+has() { [[ " $stores " == *" $1 "* ]]; }
 password() { openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 32; }
 # ask <file> <KEY> <question> [default] [secret]: only when the setting is still empty
 ask() {
-  local file=$1 key=$2 question=$3 default=${4:-} secret=${5:-} answer
+  local file=$1 key=$2 question=$3 default=${4:-} secret=${5:-} answer name=ANSWER_$2
   [[ -n $(get "$file" "$key") ]] && return
-  answer=$(printenv "ANSWER_$key" || true)
+  [[ $file == adventure.env ]] && name=ANSWER_ADVENTURE_$key
+  answer=$(printenv "$name" || true)
   if [[ -z $answer && -t 0 ]]; then
     if [[ -n $secret ]]; then
       read -r -s -p "$question (hidden, Enter to skip): " answer; echo
@@ -57,19 +65,24 @@ check() {
     name=$(basename "$file")
     while IFS='=' read -r key value; do
       [[ $key =~ ^[A-Z0-9_]+$ ]] || continue
-      case $key in ADVENTURE_*|QIKINK_*|UPI_*) continue ;; esac
+      case $key in
+        QIKINK_*|UPI_*|ADVENTURE_UPI_*) continue ;;
+        ADVENTURE_*) has adventure || continue ;;
+      esac
       if [[ -z $value ]]; then echo "missing: $name $key"; missing=1; fi
     done < "$file"
   done
-  local domain endpoint
-  domain=$(get platform.env MATESSA_DOMAIN)
-  [[ -z $domain || $domain =~ ^[a-z0-9.-]+\.[a-z]{2,}$ ]] || { echo "wrong: platform.env MATESSA_DOMAIN is not a domain name"; missing=1; }
-  endpoint=$(get matessa.env R2_ENDPOINT)
-  [[ -z $endpoint || $endpoint =~ ^https://[0-9a-f]{32}\.r2\.cloudflarestorage\.com$ ]] \
-    || { echo "wrong: matessa.env R2_ENDPOINT is not https://<account id>.r2.cloudflarestorage.com"; missing=1; }
-  for key in MATESSA_APP_IMAGE MATESSA_WEB_IMAGE; do
-    value=$(get platform.env $key)
-    [[ -z $value || $value =~ @sha256:[0-9a-f]{64}$ ]] || { echo "wrong: platform.env $key is not pinned by digest"; missing=1; }
+  local store domain endpoint
+  for store in $stores; do
+    domain=$(get platform.env "${store^^}_DOMAIN")
+    [[ -z $domain || $domain =~ ^[a-z0-9.-]+\.[a-z]{2,}$ ]] || { echo "wrong: platform.env ${store^^}_DOMAIN is not a domain name"; missing=1; }
+    endpoint=$(get "$store.env" R2_ENDPOINT)
+    [[ -z $endpoint || $endpoint =~ ^https://[0-9a-f]{32}\.r2\.cloudflarestorage\.com$ ]] \
+      || { echo "wrong: $store.env R2_ENDPOINT is not https://<account id>.r2.cloudflarestorage.com"; missing=1; }
+    for key in "${store^^}_APP_IMAGE" "${store^^}_WEB_IMAGE"; do
+      value=$(get platform.env "$key")
+      [[ -z $value || $value =~ @sha256:[0-9a-f]{64}$ ]] || { echo "wrong: platform.env $key is not pinned by digest"; missing=1; }
+    done
   done
   ((missing)) && echo "Fill these with: sudo nano $env/<file>, then run: sudo bash install.sh check" || echo "All settings are filled."
   return $missing
@@ -77,6 +90,7 @@ check() {
 
 if [[ $mode == check ]]; then check; exit $?; fi
 id deploy > /dev/null 2>&1 || { echo "run bootstrap.sh first" >&2; exit 1; }
+[[ $mode != adventure || -n $(get platform.env MATESSA_APP_IMAGE) ]] || { echo "install Matessa first: sudo bash install.sh" >&2; exit 1; }
 
 if [[ -n ${SRC_DIR:-} ]]; then
   src=$SRC_DIR   # tests: the files of this checkout
@@ -113,9 +127,28 @@ ask matessa.env SMTP_PASSWORD "Mail server password or API key" "" secret
 ask backup.env RCLONE_CONFIG_BACKUP_ACCESS_KEY_ID "R2 access key ID for shop-backups"
 ask backup.env RCLONE_CONFIG_BACKUP_SECRET_ACCESS_KEY "R2 secret access key for shop-backups" "" secret
 ask backup.env AGE_RECIPIENT "Backup public key (age1..., from age-keygen on your computer)"
+if has adventure; then
+  say "Adventure's settings: what only you have (Enter skips or takes the value in brackets)"
+  ask platform.env ADVENTURE_DOMAIN "Adventure's domain" adventuredose.in
+  ask adventure.env ADMIN_EMAIL "Adventure: admin email" "$(get matessa.env ADMIN_EMAIL)"
+  ask adventure.env ADMIN_PASSWORD "Adventure: first admin password, 12 characters or more, not Matessa's" "" secret
+  ask adventure.env STAFF_ALERT_EMAIL "Adventure: email for staff alerts" "$(get adventure.env ADMIN_EMAIL)"
+  put adventure.env R2_ACCOUNT_ID "$(get matessa.env R2_ACCOUNT_ID)"
+  ask adventure.env R2_ACCESS_KEY "R2 access key ID for adventure-media"
+  ask adventure.env R2_SECRET_KEY "R2 secret access key for adventure-media" "" secret
+  put adventure.env SMTP_HOST "$(get matessa.env SMTP_HOST)"
+  put adventure.env SMTP_USER "$(get matessa.env SMTP_USER)"
+  ask adventure.env SMTP_PASSWORD "Adventure: mail API key (adventure-shop)" "" secret
+  ask platform.env ADVENTURE_UPI_ID "UPI ID that receives payments, like name@bank (Enter: no UPI yet, cash only)"
+  ask platform.env ADVENTURE_WEB_IMAGE "Adventure storefront image (ghcr.io/...@sha256:..., Claude gives it)"
+  # the same backend as Matessa's, and started by the same command from now on
+  put platform.env ADVENTURE_APP_IMAGE "$(get platform.env MATESSA_APP_IMAGE)"
+  put platform.env COMPOSE_PROFILES adventure
+  put adventure.env STORE_NAME "Adventure Dose"
+  [[ -z $(get platform.env ADVENTURE_UPI_ID) ]] || put adventure.env UPI_PAYMENTS true
+fi
 
 say "settings made here: passwords, fixed values, images"
-domain=$(get platform.env MATESSA_DOMAIN)
 account=$(get matessa.env R2_ACCOUNT_ID)
 # the same pinned images as scripts/stack.mjs; the shop's own images come with the first release
 put platform.env CADDY_IMAGE "caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0"
@@ -131,10 +164,10 @@ put platform.env ADVENTURE_UPI_ID ""
 put platform.env ADVENTURE_UPI_PAYEE_NAME "Adventure Dose"
 put platform.env REDIS_HEALTH_PASSWORD "$(password)"
 put postgres.env POSTGRES_PASSWORD "$(password)"
-put postgres.env STORES "$stores"
-put redis.env STORES "$stores"
+for file in postgres.env redis.env backup.env; do
+  [[ $(get $file STORES) == "$stores" ]] || replace $file STORES "$stores"
+done
 put redis.env REDIS_HEALTH_PASSWORD "$(get platform.env REDIS_HEALTH_PASSWORD)"
-put backup.env STORES "$stores"
 put backup.env BACKUP_BUCKET shop-backups
 put backup.env RCLONE_CONFIG_BACKUP_TYPE s3
 put backup.env RCLONE_CONFIG_BACKUP_PROVIDER Cloudflare
@@ -142,6 +175,7 @@ put backup.env RCLONE_CONFIG_BACKUP_ENDPOINT "${account:+https://$account.r2.clo
 
 for store in $stores; do
   S=${store^^} file=$store.env
+  domain=$(get platform.env "${S}_DOMAIN")
   for kind in OWNER APP BACKUP REDIS; do put passwords.env "${S}_${kind}_PASSWORD" "$(password)"; done
   for kind in OWNER APP BACKUP; do put postgres.env "${S}_${kind}_PASSWORD" "$(get passwords.env "${S}_${kind}_PASSWORD")"; done
   put redis.env "${S}_REDIS_PASSWORD" "$(get passwords.env "${S}_REDIS_PASSWORD")"
@@ -187,5 +221,23 @@ done
 
 chown -R deploy:deploy "$env"
 chmod 600 "$env"/*.env
+
+# Postgres makes a store's database and users by itself only on its very first start: add what is missing to a running one
+postgres=$(docker ps -q -f label=com.docker.compose.project=shop -f label=com.docker.compose.service=postgres)
+if [[ -n $postgres ]]; then
+  for store in $stores; do
+    has_schema=$(docker exec "$postgres" psql -U postgres -d "$store" -Atc "select 1 from pg_namespace where nspname = 'shop'" 2> /dev/null || true)
+    [[ $has_schema == 1 ]] && continue
+    say "$store: database and users in the running Postgres"
+    # names only on the command line: docker takes the passwords from this shell's environment
+    names=()
+    for kind in OWNER APP BACKUP; do
+      name=${store^^}_${kind}_PASSWORD
+      export "$name=$(get passwords.env "$name")"
+      names+=(-e "$name")
+    done
+    docker exec -i -e POSTGRES_USER=postgres -e STORES="$store" "${names[@]}" "$postgres" bash -s < "$shop/postgres/init.sh"
+  done
+fi
 echo
 check || true
