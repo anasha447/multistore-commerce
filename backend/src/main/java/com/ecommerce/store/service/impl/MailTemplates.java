@@ -266,12 +266,18 @@ final class MailTemplates {
 				+ "<table role=\"presentation\" width=\"100%\" style=\"background:" + look.page() + "\"><tr><td align=\"center\" style=\"padding:24px 12px\">"
 				+ "<table role=\"presentation\" width=\"100%\" style=\"max-width:560px;background:#FFFFFF;border-radius:" + look.radius() + ";overflow:hidden\">"
 				+ "<tr><td style=\"background:" + look.bar() + ";padding:20px 24px;font-family:" + look.headingFont() + ";font-size:22px;color:" + look.barText()
-				+ look.capitals() + "\">" + escape(store.storeName()) + "</td></tr>"
+				+ look.capitals() + "\">" + logo(store) + escape(store.storeName()) + "</td></tr>"
 				+ "<tr><td style=\"padding:24px;font-family:" + look.bodyFont() + ";font-size:15px;line-height:1.5;color:" + look.body() + "\">"
 				+ body + "</td></tr>"
 				+ "<tr><td style=\"padding:16px 24px;font-family:" + look.bodyFont() + ";font-size:12px;color:" + look.muted() + "\"><a href=\""
 				+ escape(store.link("/")) + "\" style=\"color:" + look.muted() + "\">" + escape(store.storeName()) + "</a></td></tr>"
 				+ "</table></td></tr></table></body></html>";
+	}
+
+	/** The winged helmet beside the adventure store's name; the picture is inside the mail (MailConfig). No alt text: the name follows. */
+	private static String logo(MailSettings store) {
+		return store.adventure() ? "<img src=\"cid:" + MailSettings.LOGO
+				+ "\" width=\"64\" height=\"36\" alt=\"\" style=\"vertical-align:middle;border:0;margin-right:12px\">" : "";
 	}
 
 	private static String escape(String value) {
