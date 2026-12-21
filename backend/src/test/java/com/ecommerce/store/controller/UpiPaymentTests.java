@@ -159,7 +159,7 @@ class UpiPaymentTests {
 		assertThat(all.get(1).text()).contains("Shipping: Express.", "Tracking number: TRK-42.");
 		for (Mail mail : all) {
 			assertThat(mail.text()).contains("Track order: http://localhost:3000/track?number=" + number).doesNotContain("cup");
-			assertThat(mail.html()).contains("#14171C", "#FF6B1A").doesNotContain("#2F3B28", "#3E5F2D", "#EADBA2");
+			assertThat(mail.html()).contains("#14171C", "#FF6B1A", "src=\"cid:logo\"").doesNotContain("#2F3B28", "#3E5F2D", "#EADBA2");
 		}
 	}
 

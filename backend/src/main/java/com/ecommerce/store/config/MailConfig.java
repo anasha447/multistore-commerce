@@ -6,6 +6,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.MailPreparationException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -32,6 +33,10 @@ class MailConfig {
 				helper.setTo(mail.to());
 				helper.setSubject(mail.subject());
 				helper.setText(mail.text(), mail.html());
+				if (settings.adventure()) {
+					// after setText: some mail programs need the text before the picture it shows
+					helper.addInline(MailSettings.LOGO, new ClassPathResource("mail/adventure-logo.png"), "image/png");
+				}
 			}
 			catch (jakarta.mail.MessagingException ex) {
 				throw new MailPreparationException(ex);

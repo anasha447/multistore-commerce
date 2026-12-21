@@ -143,6 +143,6 @@ Counted as paid: `paymentStatus = COMPLETED`. Old boundaries are in **UTC**; the
 | Low stock | stock at or below `restockLevel` after a sale | staff alert address, at most once per variant per day |
 
 Plain text and simple HTML. Store name, colours and logo per store (`BRAND.md` for Matessa; `adventure-dose/` for Adventure, whose
-customers also read its own words).
+customers also read its own words and whose winged helmet travels inside every mail as a PNG).
 Links use the store's public address. Guests get the `/track` link with the order number only, never the email in the address.
 Never in a mail: passwords, tokens, full payment data.

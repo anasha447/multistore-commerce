@@ -58,7 +58,7 @@ class OrderMailTests {
 		assertThat(confirmation.subject()).isEqualTo("Your Matessa order " + number);
 		assertThat(confirmation.text()).contains("₹2,46,912", "You pay ₹2,46,912 in cash when it arrives.",
 				"http://localhost:3000/orders/" + number);
-		assertThat(confirmation.html()).contains("#2F3B28", "href=\"http://localhost:3000/orders/" + number + "\"");
+		assertThat(confirmation.html()).contains("#2F3B28", "href=\"http://localhost:3000/orders/" + number + "\"").doesNotContain("cid:logo");
 
 		api.put("/api/orders/" + id + "/status", Map.of("status", "PAID"), staff);
 		api.put("/api/orders/" + id + "/shipping", Map.of("shippingMethod", "Express", "trackingNumber", "TRK-42"), staff);
