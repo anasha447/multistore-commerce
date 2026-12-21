@@ -12,6 +12,9 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties("store.mail")
 public record MailSettings(@NotBlank String look, @NotBlank String storeName, @NotBlank String publicUrl, @NotBlank String from, String staffAlert) {
 
+	/** The name under which a mail carries its logo: {@code <img src="cid:logo">}. */
+	public static final String LOGO = "logo";
+
 	/** The adventure store has its own words and colours; any other store has Matessa's. */
 	public boolean adventure() {
 		return "adventure".equals(look);
