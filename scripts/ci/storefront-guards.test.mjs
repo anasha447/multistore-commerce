@@ -1,5 +1,5 @@
 // The two storefronts' checks on where a login may lead and which API paths the browser may reach.
-// Runs the real files of both stores: node --test scripts/storefront-guards.test.mjs (Node 22.18 or newer, nothing to install)
+// Runs the real files of both stores: node --test scripts/ci/storefront-guards.test.mjs (Node 22.18 or newer, nothing to install)
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import { test } from "node:test";
@@ -16,8 +16,8 @@ const SITE = "https://shop.example";
 const GATEWAY = "http://app:8080";
 
 for (const store of ["frontend", "second-frontend"]) {
-  const { safeNext } = await import(`../${store}/lib/utils/safeNext.ts`);
-  const { allowedGatewayPath } = await import(`../${store}/lib/server/guard.ts`);
+  const { safeNext } = await import(`../../${store}/lib/utils/safeNext.ts`);
+  const { allowedGatewayPath } = await import(`../../${store}/lib/server/guard.ts`);
 
   test(`${store}: a login never leads to another site`, () => {
     const hosts = ["evil.example", "evil.example/login?x=1"];

@@ -1,5 +1,5 @@
 # Local development only. Production has its own file under deploy/.
-# First run: node scripts/setup-local.mjs (from the repository root)
+# First run: node scripts/local/setup-local.mjs (from the repository root)
 name: multistore
 
 services:

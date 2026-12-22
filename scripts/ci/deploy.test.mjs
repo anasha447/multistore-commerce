@@ -1,5 +1,5 @@
 // deploy.sh with a stand-in compose and docker: which services move, when a backup runs, and the rollback.
-//   node --test scripts/deploy.test.mjs        (needs bash)
+//   node --test scripts/ci/deploy.test.mjs        (needs bash)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

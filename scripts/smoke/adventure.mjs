@@ -1,4 +1,4 @@
-// The Adventure storefront end to end on the local stack (node scripts/stack.mjs up), and proof that nothing of it
+// The Adventure storefront end to end on the local stack (node scripts/local/stack.mjs up), and proof that nothing of it
 // reaches Matessa: node scripts/smoke/adventure.mjs. Adventure on 127.0.0.1:3000, Matessa on 127.0.0.1:3100.
 // Credentials are read from deploy/local and never printed; the first run changes the seeded admin password there.
 import { readFileSync, writeFileSync } from "node:fs";

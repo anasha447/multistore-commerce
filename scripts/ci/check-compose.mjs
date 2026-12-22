@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
+const root = fileURLToPath(new URL("../..", import.meta.url));
 const envDir = mkdtempSync(join(tmpdir(), "compose-check-"));
 for (const f of ["matessa", "adventure", "postgres", "redis", "backup"]) writeFileSync(join(envDir, `${f}.env`), "");
 const env = { ...process.env, ENV_DIR: envDir, TUNNEL_TOKEN: "x", MATESSA_DOMAIN: "m.example" };

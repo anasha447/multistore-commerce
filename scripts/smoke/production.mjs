@@ -1,5 +1,5 @@
 // The 60 storefront checks (TESTING 4) against the production images, through Caddy, for both stores.
-// Start the stack first: node scripts/stack.mjs up. Every request carries the header Cloudflare's tunnel would add.
+// Start the stack first: node scripts/local/stack.mjs up. Every request carries the header Cloudflare's tunnel would add.
 // The first run changes each seeded admin password and keeps the new one in deploy/local/<store>.env.
 // Prints statuses only, never secrets.
 import { randomBytes, randomUUID } from "node:crypto";

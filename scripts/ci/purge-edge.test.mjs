@@ -1,12 +1,12 @@
 // purge-edge.mjs against a stand-in Cloudflare API: what it clears, and that it never fails a release.
-//   node --test scripts/purge-edge.test.mjs
+//   node --test scripts/ci/purge-edge.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { execFile } from 'node:child_process';
 import { resolve } from 'node:path';
 
-const script = resolve('scripts/purge-edge.mjs');
+const script = resolve('scripts/ci/purge-edge.mjs');
 
 // answers each request with the next of `replies` (status, body), the last one again when they run out
 async function standIn(replies) {

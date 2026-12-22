@@ -133,7 +133,7 @@ jobs:
           ssh -o ProxyCommand="$PWD/cloudflared access ssh --hostname %h" "deploy@$HOST" \
             "cd /opt/shop && ./deploy.sh$args"
       # Also after a failed deploy: a store moved before the failure has a new storefront, and clearing a store
-      # that went back to its old one only costs a refill. Never fails the release (scripts/purge-edge.mjs).
+      # that went back to its old one only costs a refill. Never fails the release (scripts/ci/purge-edge.mjs).
       - name: Clear Cloudflare's copies of each released storefront
         if: always() && steps.deploy.conclusion != 'skipped'
         env:
@@ -145,4 +145,4 @@ jobs:
           MATESSA_DOMAIN: ${{ vars.MATESSA_DOMAIN }}
           ADVENTURE_ZONE_ID: ${{ vars.ADVENTURE_ZONE_ID }}
           ADVENTURE_DOMAIN: ${{ vars.ADVENTURE_DOMAIN }}
-        run: node scripts/purge-edge.mjs
+        run: node scripts/ci/purge-edge.mjs

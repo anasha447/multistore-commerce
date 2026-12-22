@@ -1,6 +1,6 @@
 // After a release: clears Cloudflare's copies of each store whose storefront was released (ADR-0025, #279).
 // Old pages name script files that a new storefront no longer has, so they must not be served again.
-//   PARTS="matessa-web adventure-web" node scripts/purge-edge.mjs
+//   PARTS="matessa-web adventure-web" node scripts/ci/purge-edge.mjs
 // Reads CLOUDFLARE_PURGE_TOKEN (a token with Cache Purge only), MATESSA_ZONE_ID, MATESSA_DOMAIN, ADVENTURE_ZONE_ID,
 // ADVENTURE_DOMAIN. Never fails the release: a missing token skips the step, a failed clearing is a warning,
 // and Cloudflare's copies then expire on their own within a minute or two.

@@ -1,8 +1,8 @@
 #!/bin/bash
 # Runs deploy/bootstrap.sh on a throwaway Ubuntu 24.04 machine (a CI runner) and checks what it left behind.
-#   sudo scripts/bootstrap-check.sh
+#   sudo scripts/ci/bootstrap-check.sh
 set -euo pipefail
-script=$(dirname "$0")/../deploy/bootstrap.sh
+script=$(dirname "$0")/../../deploy/bootstrap.sh
 fail() { echo "::error::$*"; exit 1; }
 ok() { echo "ok: $*"; }
 public22() { ufw status | grep -Eq '^22/tcp( \(v6\))? +ALLOW +Anywhere'; }

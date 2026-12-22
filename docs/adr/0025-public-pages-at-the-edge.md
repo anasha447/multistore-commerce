@@ -33,11 +33,11 @@ with a fixed time.
   (ADR-0016, third amendment). Checkout reads live values.
 - One small readiness call for each public page that reaches the server.
 - If the app fails between that call and the page's own reads, an incomplete page can be kept, for a minute at most.
-- `scripts/edge-pages.test.mjs` runs the real Caddyfile in CI against stand-in servers and proves points 1 to 5.
+- `scripts/ci/edge-pages.test.mjs` runs the real Caddyfile in CI against stand-in servers and proves points 1 to 5.
 
 ## Amendment, 18 December 2026: cleared after a storefront release (#279)
 
 A kept page names the script files of the storefront that built it, and a new storefront no longer has them. After a release
-that moves a storefront, the release clears Cloudflare's copies of that store's host (`scripts/purge-edge.mjs`), also when
+that moves a storefront, the release clears Cloudflare's copies of that store's host (`scripts/ci/purge-edge.mjs`), also when
 the release failed later on. The token can only clear the cache. Without a token, or when clearing fails, the release goes
 on with a warning, and the copies expire on their own within the minute above.

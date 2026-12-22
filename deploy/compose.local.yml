@@ -1,4 +1,4 @@
-# The server's stack on this computer: node scripts/stack.mjs up
+# The server's stack on this computer: node scripts/local/stack.mjs up
 # Differences from the server, and only these:
 #  - no tunnel; Caddy listens on 127.0.0.1:8088 and the checks send the header Cloudflare would add
 #  - an rclone S3 server stands in for R2 and Mailpit for the SMTP server (its inbox on 127.0.0.1:8025)

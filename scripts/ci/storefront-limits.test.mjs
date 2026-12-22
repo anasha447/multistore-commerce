@@ -1,5 +1,5 @@
 // How much one visitor can make a storefront do: session refreshes, request sizes, shared cache entries. Runs the real
-// files of both stores: node --test scripts/storefront-limits.test.mjs (Node 22.18 or newer, nothing to install)
+// files of both stores: node --test scripts/ci/storefront-limits.test.mjs (Node 22.18 or newer, nothing to install)
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { registerHooks } from "node:module";
@@ -27,10 +27,10 @@ const TOKEN = "a".repeat(43);
 const json = (status, body = {}) => new Response(JSON.stringify(body), { status });
 
 for (const store of ["frontend", "second-frontend"]) {
-  root = new URL(`../${store}/`, import.meta.url);
-  const { refreshTokens } = await import(`../${store}/lib/session/cookies.ts`);
-  const { productsApi } = await import(`../${store}/lib/api/endpoints/products.ts`);
-  const limits = await import(`../${store}/lib/server/limits.ts`);
+  root = new URL(`../../${store}/`, import.meta.url);
+  const { refreshTokens } = await import(`../../${store}/lib/session/cookies.ts`);
+  const { productsApi } = await import(`../../${store}/lib/api/endpoints/products.ts`);
+  const limits = await import(`../../${store}/lib/server/limits.ts`);
 
   test(`${store}: a made-up refresh cookie never reaches the backend`, async () => {
     let calls = 0;
@@ -121,8 +121,8 @@ test("second-frontend: the home grid asks only for pages there are", async () =>
       list: async (p) => (p.size > 1 && asked.push(p), { content: [], page: { size: p.size, number: p.page ?? 0, totalElements: 17, totalPages: 3 } }),
     },
   };
-  root = new URL("../second-frontend/", import.meta.url);
-  const { loadHomeGearPage } = await import("../second-frontend/lib/server/gearActions.ts");
+  root = new URL("../../second-frontend/", import.meta.url);
+  const { loadHomeGearPage } = await import("../../second-frontend/lib/server/gearActions.ts");
   for (const [category, page] of [[8, 0], [7, 3], [7, 999], [7, -1], [7.5, 0], ["7", 0], [null, 0]]) {
     assert.deepEqual((await loadHomeGearPage(category, page)).items, []);
   }

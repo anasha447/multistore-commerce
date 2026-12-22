@@ -1,5 +1,5 @@
 // Restores the newest backup of each store into a new, empty Postgres and compares it with the live database.
-// Against the local stack (node scripts/stack.mjs up); on the server's backups, run deploy/backup/restore.sh on another machine.
+// Against the local stack (node scripts/local/stack.mjs up); on the server's backups, run deploy/backup/restore.sh on another machine.
 // Proves: the dump in the bucket is encrypted, the owner's key opens it, and it restores to the same data.
 import { execFileSync } from "node:child_process";
 import { chmodSync, copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
+const root = fileURLToPath(new URL("../..", import.meta.url));
 const local = `${root}deploy/local`;
 const env = (file) => Object.fromEntries(readFileSync(`${local}/${file}`, "utf8").split(/\r?\n/)
   .filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
@@ -32,7 +32,8 @@ run("run", "-d", "--name", pg, "--network", net, "--env-file", `${local}/postgre
   "-v", `${root}deploy/postgres/init.sh:/docker-entrypoint-initdb.d/10-stores.sh:ro`, platform.POSTGRES_IMAGE);
 const empty = (...a) => run("exec", pg, ...a);
 for (let i = 0; i < 60; i++) {
-  try { if (empty("psql", "-U", "postgres", "-d", "adventure", "-Atc", "select 1") === "1") break; } catch {}
+  // over TCP: while the image sets itself up, a temporary server answers on the socket only, then restarts
+  try { if (empty("psql", "-h", "127.0.0.1", "-U", "postgres", "-d", "adventure", "-Atc", "select 1") === "1") break; } catch {}
   execFileSync(process.execPath, ["-e", "setTimeout(() => {}, 1000)"]);
 }
 const live = (...a) => compose("exec", "-T", "postgres", ...a);
