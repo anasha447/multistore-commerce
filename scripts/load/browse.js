@@ -1,5 +1,5 @@
 // 50 shoppers browsing through Caddy and the storefront, as visitors arrive (TESTING 5), then a burst of
-// cached reads at the app itself. Run by scripts/load.mjs inside the store's network.
+// cached reads at the app itself. Run by scripts/load/load.mjs inside the store's network.
 import http from "k6/http";
 import { check, sleep } from "k6";
 import { Rate } from "k6/metrics";

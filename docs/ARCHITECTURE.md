@@ -48,7 +48,7 @@ the same app (section 8).
 
 ## 3. Layers
 
-Root package `com.ecommerce.store`, packages by layer (ADR-0018).
+Root package `com.ecommerce.store`, packages by layer (ADR-0018), and each layer split by feature (ADR-0026).
 
 | Package | Holds | May use |
 |---|---|---|
@@ -61,13 +61,19 @@ Root package `com.ecommerce.store`, packages by layer (ADR-0018).
 | `dto.request`, `dto.response` | Records. Request rules as Bean Validation, responses with a static `from(entity)` | `model` |
 | `exception` | `ApiException` and the one `GlobalExceptionHandler` | `dto` |
 | `security` | `SecurityConfig` with the access policy, tokens, request filter, rate limits, `Caller` | `repository` (reads accounts), `model`, `exception`, `config` |
+| `service.event`, `service.support` | What is announced after a commit; values and helpers several services share | `model`, `dto` |
 | `config` | Settings, clock, Redis guard, cache and event configuration | `model`, `dto` |
+
+Inside `controller`, `dto.request`, `dto.response`, `service.interfaces`, `service.impl`, `repository` and `model` the packages are
+`account`, `catalog`, `promotion`, `cart`, `order`, `fulfilment`, `engagement`, `analytics`, `notification`, `audit`, as far as a
+layer has something for them. `security` is split into `token`, `password`, `ratelimit`, `request`; `config` into `cache`, `mail`,
+`media`, `payment`, `fulfilment`. `BaseEntity` and `ErrorResponse`, which every feature uses, stay directly in their layer.
 
 A layer test (ArchUnit) fails the build when a controller touches a repository or the rate limiter, a
 repository or entity looks upward, a DTO is not a record, a service is not an interface with its
 implementation, a service sees the request or the token, a class other than the owner changes a table,
 `@Transactional` appears outside `service.impl`, two packages depend on each other, time is read without
-the `Clock`, or a text in a request has no maximum length.
+the `Clock`, a text in a request has no maximum length, or a class lies outside a feature's package.
 
 ### Features
 
@@ -122,19 +128,21 @@ Every service has an interface with one implementation. Only these have several:
 repository root
 ├── CONTEXT.md  README.md  docs/  .github/
 ├── frontend/                       Matessa storefront, frozen
+├── second-frontend/                Adventure storefront
+├── scripts/  ci/  local/  load/  smoke/
 ├── deploy/  compose.yml  Caddyfile  postgres/  redis/  backup/  deploy.sh
 └── backend/
     ├── pom.xml  mvnw  Dockerfile  compose.yaml
     ├── src/main/java/com/ecommerce/store/
     │   ├── StoreApplication.java
-    │   ├── controller/   AuthController ...
-    │   ├── service/      interfaces/  AuthService ...   impl/  AuthServiceImpl ...
-    │   ├── repository/   UserRepository ...
-    │   ├── model/        User, RefreshToken ...   enums/  Role, PaymentMethod ...
-    │   ├── dto/          request/  response/
+    │   ├── controller/   account/  catalog/  order/ ...      AuthController ...
+    │   ├── service/      interfaces/  impl/  (by feature)    event/  support/
+    │   ├── repository/   account/  catalog/  order/ ...      UserRepository ...
+    │   ├── model/        account/  catalog/  order/ ...      enums/  Role, PaymentMethod ...
+    │   ├── dto/          request/  response/  (by feature)
     │   ├── exception/    ApiException, GlobalExceptionHandler
-    │   ├── security/     SecurityConfig, JwtService, RequestFilter ...
-    │   └── config/       StoreProperties, CacheConfig, RedisGuard ...
+    │   ├── security/     SecurityConfig, RequestFilter   token/  password/  ratelimit/  request/
+    │   └── config/       StoreProperties, AppConfig ...  cache/  mail/  media/  payment/  fulfilment/
     ├── src/main/resources/application.yaml  db/migration/
     └── src/test/java/...  contract/ reads docs/
 ```

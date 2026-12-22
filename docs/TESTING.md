@@ -72,7 +72,7 @@ Port the live script from 17 November 2026: sign-up, sign-in, refresh, cart, reg
 with image upload, staff creation, forced password change, role refusals, cross-store refusals, security headers, account lock. Both storefronts, production images,
 through Caddy with a fake Cloudflare header. Include: product images load, and a page opened with an expired access cookie stays signed in.
 
-Built as `scripts/smoke/production.mjs` against `node scripts/stack.mjs up`; it fails unless all 60 run and pass. Each storefront is fixed to
+Built as `scripts/smoke/production.mjs` against `node scripts/local/stack.mjs up`; it fails unless all 60 run and pass. Each storefront is fixed to
 its store in code, so a call made for Matessa reaches Adventure's app only when sent to it directly. Nightly in CI.
 
 `scripts/smoke/adventure.mjs` on the same stack: Adventure's admin adds a product, a guest orders it on Adventure's storefront and stock
@@ -88,8 +88,8 @@ drops; Matessa does not know the product, the variant or the order, refuses Adve
 | 10 checkouts per second for 1 minute | no oversell, p95 < 800 ms |
 | App memory after the run | below 600 MB |
 
-`node scripts/load.mjs browse` and `node scripts/load.mjs checkout` (k6 in a container on the store's network) run these against
-`scripts/stack.mjs`. First measured on a workstation on 30 November 2026, with the production memory limits but no CPU limit:
+`node scripts/load/load.mjs browse` and `node scripts/load/load.mjs checkout` (k6 in a container on the store's network) run these against
+`scripts/local/stack.mjs`. First measured on a workstation on 30 November 2026, with the production memory limits but no CPU limit:
 
 | Measure | Target | Measured | |
 |---|---|---|---|

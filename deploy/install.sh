@@ -150,7 +150,7 @@ fi
 
 say "settings made here: passwords, fixed values, images"
 account=$(get matessa.env R2_ACCOUNT_ID)
-# the same pinned images as scripts/stack.mjs; the shop's own images come with the first release
+# the same pinned images as scripts/local/stack.mjs; the shop's own images come with the first release
 put platform.env CADDY_IMAGE "caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0"
 put platform.env POSTGRES_IMAGE "postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73"
 put platform.env REDIS_IMAGE "redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe"

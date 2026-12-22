@@ -343,7 +343,7 @@ Two checks look at the final form of an address, not only at what was typed (#26
 
 - `lib/utils/safeNext.ts`: a destination after sign-in that turns into another site once it is tidied up is refused.
 - `lib/server/guard.ts`: a path part with `%`, `?` or `#` left after decoding is refused, so it cannot become another path.
-- `scripts/storefront-guards.test.mjs` proves both for both stores, in CI.
+- `scripts/ci/storefront-guards.test.mjs` proves both for both stores, in CI.
 
 ## Twenty-sixth amendment, 15 December 2026
 
@@ -361,7 +361,7 @@ A shared device keeps nothing of the last shopper (#264).
 - `components/account/AccountView.tsx`, `components/admin/Sidebar.tsx`: a failed sign-out stays on the page, says so and can be tried again.
 - `components/checkout/CheckoutView.tsx`: a saved form that another account typed is not filled in.
 - `lib/types/order.ts`: a comment, as tracking without an account no longer answers the address.
-- `scripts/storefront-sign-out.test.mjs` proves the first and third for both stores, in CI.
+- `scripts/ci/storefront-sign-out.test.mjs` proves the first and third for both stores, in CI.
 
 ## Twenty-eighth amendment, 15 December 2026
 

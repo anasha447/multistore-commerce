@@ -1,6 +1,6 @@
 // 10 guest checkouts a second for a minute through Caddy and the storefront (TESTING 5), all for one variant
 // with less stock than orders: exactly the stock is sold, the rest is refused, and nothing is oversold.
-// Run by scripts/load.mjs inside the store's network.
+// Run by scripts/load/load.mjs inside the store's network.
 import http from "k6/http";
 import { check } from "k6";
 import { Counter } from "k6/metrics";

@@ -1,10 +1,10 @@
 // What a sign-out leaves behind in the browser, and what a failed one answers. Runs the real file of both stores:
-// node --test scripts/storefront-sign-out.test.mjs (Node 22.18 or newer, nothing to install)
+// node --test scripts/ci/storefront-sign-out.test.mjs (Node 22.18 or newer, nothing to install)
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
 for (const store of ["frontend", "second-frontend"]) {
-  const { signOut, isOwnForm } = await import(`../${store}/lib/session/signOut.ts`);
+  const { signOut, isOwnForm } = await import(`../../${store}/lib/session/signOut.ts`);
 
   const browser = (fetch) => {
     const kept = new Map([["checkout:form", "{}"], ["checkout:placed", "{}"], ["checkout:idempotency", "{}"], ["loader-seen", "1"]]);

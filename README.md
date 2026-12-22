@@ -16,7 +16,7 @@ Postgres 17 holds the truth, Redis answers repeated reads and rate limits, image
 Needs JDK 21, Node 22 or newer and Docker.
 
 ```bash
-node scripts/setup-local.mjs                     # once: writes local settings with random passwords
+node scripts/local/setup-local.mjs                     # once: writes local settings with random passwords
 cd backend
 docker compose up -d --wait                      # Postgres on 5434, Redis on 6381, this machine only
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local   # the app on port 9080
@@ -35,12 +35,12 @@ in a wishlist, sends the contact form, signs up for the newsletter and opens eve
 ## The server's stack on this computer
 
 `deploy/` holds what the server runs: Compose, Caddy, the Postgres and Redis setup, backups and `deploy.sh`.
-`node scripts/stack.mjs up` builds the images and starts that stack here, both stores, with Caddy on
+`node scripts/local/stack.mjs up` builds the images and starts that stack here, both stores, with Caddy on
 `127.0.0.1:8088`, an S3 server in place of R2 and Mailpit in place of the mail server (inbox on `127.0.0.1:8025`).
 Its settings and passwords are generated into `deploy/local/`. `node scripts/smoke/production.mjs` then runs the
-60 storefront checks through Caddy, and `node scripts/restore-check.mjs` restores the newest backups into an empty
-Postgres and compares them with the live data. `node scripts/load.mjs browse` and `checkout` run the load tests (TESTING 5) with k6 on the store's network.
-`node scripts/stack.mjs down` stops it.
+60 storefront checks through Caddy, and `node scripts/local/restore-check.mjs` restores the newest backups into an empty
+Postgres and compares them with the live data. `node scripts/load/load.mjs browse` and `checkout` run the load tests (TESTING 5) with k6 on the store's network.
+`node scripts/local/stack.mjs down` stops it.
 
 ## Releases
 

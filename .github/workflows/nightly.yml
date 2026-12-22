@@ -73,11 +73,11 @@ jobs:
         with:
           node-version: "22"
       - name: Start the stack
-        run: node scripts/stack.mjs up
+        run: node scripts/local/stack.mjs up
       - name: 60 storefront checks
         run: node scripts/smoke/production.mjs
       - name: Restore the newest backups into an empty Postgres
-        run: node scripts/restore-check.mjs
+        run: node scripts/local/restore-check.mjs
       - name: Memory of every container
         if: always()
         run: docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' | sort
@@ -86,5 +86,5 @@ jobs:
         run: |
           docker ps -a --format '{{.Names}} {{.Status}}'
           for c in shop-matessa-web-1 shop-matessa-app-1; do docker inspect "$c" --format '{{.Name}} restarts={{.RestartCount}} oom={{.State.OOMKilled}}'; done
-          node scripts/stack.mjs compose logs matessa-app | grep -iE 'cannot be resolved|warn|error' | tail -40 || true
-          node scripts/stack.mjs compose logs --tail 60 matessa-web caddy backup
+          node scripts/local/stack.mjs compose logs matessa-app | grep -iE 'cannot be resolved|warn|error' | tail -40 || true
+          node scripts/local/stack.mjs compose logs --tail 60 matessa-web caddy backup

@@ -1,5 +1,5 @@
 // Restores the newest backup of each store into a new, empty Postgres and compares it with the live database.
-// Against the local stack (node scripts/stack.mjs up); on the server's backups, run deploy/backup/restore.sh on another machine.
+// Against the local stack (node scripts/local/stack.mjs up); on the server's backups, run deploy/backup/restore.sh on another machine.
 // Proves: the dump in the bucket is encrypted, the owner's key opens it, and it restores to the same data.
 import { execFileSync } from "node:child_process";
 import { chmodSync, copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
+const root = fileURLToPath(new URL("../..", import.meta.url));
 const local = `${root}deploy/local`;
 const env = (file) => Object.fromEntries(readFileSync(`${local}/${file}`, "utf8").split(/\r?\n/)
   .filter((l) => /^\w+=/.test(l)).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));

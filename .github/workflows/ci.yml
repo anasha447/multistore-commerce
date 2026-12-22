@@ -59,7 +59,7 @@ jobs:
         with:
           node-version: "22"
       - name: Starts read-only, as its own user
-        run: node scripts/setup-local.mjs && node scripts/image-check.mjs shop-backend:local
+        run: node scripts/local/setup-local.mjs && node scripts/ci/image-check.mjs shop-backend:local
 
   deploy:
     runs-on: ubuntu-24.04
@@ -69,18 +69,18 @@ jobs:
         with:
           persist-credentials: false
       - name: No published port, memory within budget, read-only, isolated networks
-        run: node scripts/check-compose.mjs
+        run: node scripts/ci/check-compose.mjs
       - name: Caddyfile
         run: >
           docker run --rm -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" -e MATESSA_DOMAIN=m.example -e ADVENTURE_DOMAIN=a.example
           caddy:2.11-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
           caddy validate --config /etc/caddy/Caddyfile
       - name: Only public pages are marked for Cloudflare to keep (ADR-0025)
-        run: node --test scripts/edge-pages.test.mjs
+        run: node --test scripts/ci/edge-pages.test.mjs
       - name: A release moves only the parts given, and rolls one back when its check fails
-        run: node --test scripts/deploy.test.mjs
+        run: node --test scripts/ci/deploy.test.mjs
       - name: After a storefront release, Cloudflare's copies of that store are cleared, and a failure only warns
-        run: node --test scripts/purge-edge.test.mjs
+        run: node --test scripts/ci/purge-edge.test.mjs
       - name: Scripts the server runs are executable
         run: |
           for f in deploy/deploy.sh deploy/bootstrap.sh deploy/install.sh deploy/postgres/init.sh deploy/redis/start.sh deploy/backup/backup.sh deploy/backup/restore.sh; do
@@ -100,7 +100,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: sudo scripts/bootstrap-check.sh
+      - run: sudo scripts/ci/bootstrap-check.sh
 
   storefront:
     runs-on: ubuntu-24.04
@@ -148,7 +148,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-      - run: node --test scripts/storefront-guards.test.mjs scripts/storefront-sign-out.test.mjs scripts/storefront-limits.test.mjs
+      - run: node --test scripts/ci/storefront-guards.test.mjs scripts/ci/storefront-sign-out.test.mjs scripts/ci/storefront-limits.test.mjs
 
   adventure-storefront:
     runs-on: ubuntu-24.04

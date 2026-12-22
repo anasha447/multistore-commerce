@@ -1,13 +1,13 @@
 // Starts the backend image the way production does: read-only file system, no capabilities, its own user.
-// Needs Docker and the local settings (node scripts/setup-local.mjs). Uses the local Postgres and Redis of backend/compose.yaml.
-// Usage: node scripts/image-check.mjs [image]   (default shop-backend:local)
+// Needs Docker and the local settings (node scripts/local/setup-local.mjs). Uses the local Postgres and Redis of backend/compose.yaml.
+// Usage: node scripts/ci/image-check.mjs [image]   (default shop-backend:local)
 import { execFileSync } from "node:child_process";
 import { chmodSync, copyFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
+const root = fileURLToPath(new URL("../..", import.meta.url));
 const image = process.argv[2] ?? "shop-backend:local";
 const name = "image-check";
 const docker = (...args) => execFileSync("docker", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();

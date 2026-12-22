@@ -1,5 +1,5 @@
 // Which pages Caddy marks for Cloudflare to keep (ADR-0025): the real deploy/Caddyfile in front of stand-in servers.
-// Needs Docker: node --test scripts/edge-pages.test.mjs
+// Needs Docker: node --test scripts/ci/edge-pages.test.mjs
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -59,7 +59,7 @@ before(async () => {
   run("web", join(dir, "web"), "--network-alias", "matessa-web", "--network-alias", "adventure-web");
   run("ready", join(dir, "ready"), "--network-alias", "matessa-app");
   run("unready", join(dir, "unready"), "--network-alias", "adventure-app");
-  run("caddy", fileURLToPath(new URL("../deploy/Caddyfile", import.meta.url)),
+  run("caddy", fileURLToPath(new URL("../../deploy/Caddyfile", import.meta.url)),
     "-e", "MATESSA_DOMAIN=m.example", "-e", "ADVENTURE_DOMAIN=a.example", "-p", "127.0.0.1::80");
   port = Number(docker("port", `${id}-caddy`, "80").split(/\r?\n/)[0].split(":").pop());
   for (let i = 0; i < 40; i++) {

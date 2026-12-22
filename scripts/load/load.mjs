@@ -1,13 +1,13 @@
 // Load tests (TESTING 5) against the stack, with k6 in a container on the store's own network.
-//   node scripts/load.mjs browse     50 shoppers for 10 minutes, then cached reads at the app (DURATION=2m to shorten)
-//   node scripts/load.mjs checkout   10 guest checkouts a second for a minute, one variant, more orders than stock
+//   node scripts/load/load.mjs browse     50 shoppers for 10 minutes, then cached reads at the app (DURATION=2m to shorten)
+//   node scripts/load/load.mjs checkout   10 guest checkouts a second for a minute, one variant, more orders than stock
 // Prints k6's summary and the most memory each container used during the run.
 // On a workstation the numbers are a rehearsal: the targets are for the 4 GB server, measured there before launch.
 import { spawn, execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
+const root = fileURLToPath(new URL("../..", import.meta.url));
 const K6 = "grafana/k6:2.4.0@sha256:d41bb79cd8de5a7ad619b53570e3712633e8bff0937010a5c6c57a4747e7a276";
 const which = process.argv[2];
 if (!["browse", "checkout"].includes(which)) {

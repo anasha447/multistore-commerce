@@ -18,6 +18,7 @@ showed which classes belong together. The owner asked for smaller packages.
 3. **What every feature uses stays directly in its layer**: `BaseEntity`, `ErrorResponse`, the enums in `model.enums`.
 4. Events are in `service.event`, values and helpers that several services share in `service.support`.
 5. Tests are in the package of what they test.
+6. `scripts/` is split by who runs them: `ci` (CI and releases), `local` (this computer's stack), `load`, `smoke`.
 
 Not chosen: a folder per feature holding its own controller, service and entities. That is ADR-0001's structure, which
 ADR-0018 replaced at the owner's wish.
