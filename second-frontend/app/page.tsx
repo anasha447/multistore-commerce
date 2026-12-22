@@ -4,6 +4,7 @@ import { HeroExperience } from "@/components/hero/HeroExperience";
 import { FlightLog } from "@/components/flight/FlightLog";
 import { NoRiskNoStory } from "@/components/home/NoRiskNoStory";
 import { Reveal } from "@/components/Reveal";
+import { HomeLoader } from "@/components/layout/HomeLoader";
 import { DesktopHeader } from "@/components/layout/DesktopHeader";
 import { DesktopFooter } from "@/components/layout/DesktopFooter";
 import { getGearCategories, getGearPage } from "@/lib/server/catalog";
@@ -25,6 +26,7 @@ export default async function Home() {
 
   return (
     <>
+      <HomeLoader />
       <JsonLd
         data={{
           "@context": "https://schema.org",

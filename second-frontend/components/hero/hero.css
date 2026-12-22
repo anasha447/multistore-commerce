@@ -51,8 +51,8 @@
   top: 22px;
   left: 50%;
   translate: -50% 0;
-  width: 64px;
-  height: 64px;
+  width: 90px;
+  height: 90px;
   background-color: #eef1f4;
   -webkit-mask: url("/logo/logo.webp") no-repeat center / contain;
   mask: url("/logo/logo.webp") no-repeat center / contain;
@@ -127,7 +127,7 @@
 
 @media (max-width: 760px) {
   .ad-drop { --ad-hero-offset: 69px; }
-  .ad-hero-mark { width: 44px; height: 44px; top: 16px; }
+  .ad-hero-mark { width: 62px; height: 62px; top: 16px; }
     .ad-drop-lockup { left: 16px; right: 16px; top: 20px; align-items: center; text-align: center; font-size: 34px; }
   .ad-glider-near { left: 5%; top: 31%; width: 30px; }
   .ad-glider-far { left: 15%; top: 22%; width: 20px; }

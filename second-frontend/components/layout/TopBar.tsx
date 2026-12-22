@@ -3,7 +3,7 @@ import { CartButton } from "@/components/cart/CartButton";
 import { MobileMenu } from "./MobileMenu";
 
 /** Sticky top bar: menu · centered logo · cart. `menuOnly` (the home page on a phone, where the hero is the
- *  whole first screen): no bar at all, just the menu button floating at the top left over the hero. */
+ *  whole first screen): no bar at all, just the menu button floating at the top left once the hero has finished. */
 export function TopBar({ menuOnly = false }: { menuOnly?: boolean }) {
   if (menuOnly) {
     return (
