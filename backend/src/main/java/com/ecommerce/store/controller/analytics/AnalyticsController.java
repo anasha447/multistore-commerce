@@ -16,7 +16,7 @@ import com.ecommerce.store.dto.response.analytics.StateOrderCountResponse;
 import com.ecommerce.store.dto.response.analytics.TopCustomerResponse;
 import com.ecommerce.store.dto.response.analytics.TopProductResponse;
 import com.ecommerce.store.dto.response.analytics.TopRatedProductResponse;
-import com.ecommerce.store.service.interfaces.AnalyticsService;
+import com.ecommerce.store.service.interfaces.analytics.AnalyticsService;
 
 @RestController
 @RequestMapping("/api/analytics")

@@ -25,10 +25,10 @@ import com.ecommerce.store.dto.response.order.OrderResponse;
 import com.ecommerce.store.dto.response.order.OrderStatusHistoryResponse;
 import com.ecommerce.store.dto.response.order.OrderSummaryResponse;
 import com.ecommerce.store.model.enums.RateLimitRule;
-import com.ecommerce.store.security.CurrentUserId;
-import com.ecommerce.store.security.RateLimited;
-import com.ecommerce.store.service.interfaces.CheckoutService;
-import com.ecommerce.store.service.interfaces.OrderService;
+import com.ecommerce.store.security.ratelimit.RateLimited;
+import com.ecommerce.store.security.request.CurrentUserId;
+import com.ecommerce.store.service.interfaces.order.CheckoutService;
+import com.ecommerce.store.service.interfaces.order.OrderService;
 
 @RestController
 @RequestMapping("/api/orders")

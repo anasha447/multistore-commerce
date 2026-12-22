@@ -28,7 +28,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.ecommerce.store.security.RateLimiter;
+import com.ecommerce.store.security.ratelimit.RateLimiter;
 
 /** The layers look in one direction (ADR-0018). */
 class LayerTests {
@@ -50,7 +50,8 @@ class LayerTests {
 	@Test
 	void layersAreSplitByFeature() {
 		for (JavaClass type : app) {
-			for (String layer : List.of("controller", "dto.request", "dto.response", "model", "repository")) {
+			for (String layer : List.of("controller", "dto.request", "dto.response", "service.interfaces", "service.impl", "model",
+					"repository")) {
 				String inside = "com.ecommerce.store." + layer;
 				if (!type.getPackageName().startsWith(inside) || type.getPackageName().endsWith(".enums")
 						|| !type.isTopLevelClass() || SHARED.contains(type.getSimpleName())) {
@@ -94,12 +95,15 @@ class LayerTests {
 			.haveSimpleNameEndingWith("ServiceImpl").andShould().notBePublic()
 			.andShould().implement(resideInAPackage("..service.interfaces..")));
 		for (JavaClass service : app) {
-			if (service.getPackageName().endsWith("service.interfaces")) {
-				assertThat(app.contain("com.ecommerce.store.service.impl." + service.getSimpleName() + "Impl"))
+			if (service.getPackageName().startsWith("com.ecommerce.store.service.interfaces")) {
+				String feature = service.getPackageName().replace(".interfaces.", ".impl.");
+				assertThat(app.contain(feature + "." + service.getSimpleName() + "Impl"))
 					.as(service.getSimpleName() + " has an implementation of its name").isTrue();
 			}
 		}
-		check(noClasses().that().resideInAPackage("com.ecommerce.store.service").should().beAnnotatedWith(Service.class));
+		check(noClasses().that().resideInAnyPackage("..service.event..", "..service.support..").should()
+			.beAnnotatedWith(Service.class));
+		check(noClasses().should().resideInAPackage("com.ecommerce.store.service"));
 	}
 
 	@Test

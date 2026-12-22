@@ -3,7 +3,7 @@ package com.ecommerce.store.controller.fulfilment;
 import com.ecommerce.store.dto.request.fulfilment.FulfilmentSkuRequest;
 import com.ecommerce.store.dto.response.fulfilment.FulfilmentProductResponse;
 import com.ecommerce.store.dto.response.fulfilment.FulfilmentVariantResponse;
-import com.ecommerce.store.service.interfaces.FulfilmentSkuService;
+import com.ecommerce.store.service.interfaces.fulfilment.FulfilmentSkuService;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

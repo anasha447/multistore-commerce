@@ -14,9 +14,11 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.servlet.ModelAndView;
 
+import com.ecommerce.store.security.ratelimit.RateLimiter;
 import com.ecommerce.store.config.StoreProperties;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.exception.RateLimitException;
+import com.ecommerce.store.security.request.ClientAddress;
 
 class StoreLimitTests {
 

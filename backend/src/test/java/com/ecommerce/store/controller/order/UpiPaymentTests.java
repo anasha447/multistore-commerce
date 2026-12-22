@@ -19,9 +19,9 @@ import com.ecommerce.store.IntegrationTest;
 import com.ecommerce.store.People.Person;
 import com.ecommerce.store.People;
 import com.ecommerce.store.TestClock;
-import com.ecommerce.store.config.Mailer.Mail;
+import com.ecommerce.store.config.mail.Mailer.Mail;
 import com.ecommerce.store.controller.order.CheckoutTests.Shop;
-import com.ecommerce.store.service.interfaces.OrderService;
+import com.ecommerce.store.service.interfaces.order.OrderService;
 
 /** UPI to the adventure store's own UPI ID: the order waits for staff, and is let go when its hold passes (ADR-0021). */
 @IntegrationTest

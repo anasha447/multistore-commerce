@@ -29,7 +29,7 @@ import com.ecommerce.store.IntegrationTest;
 import com.ecommerce.store.People.Person;
 import com.ecommerce.store.People;
 import com.ecommerce.store.exception.ApiException;
-import com.ecommerce.store.service.interfaces.CouponService;
+import com.ecommerce.store.service.interfaces.promotion.CouponService;
 
 @IntegrationTest
 class CouponTests {

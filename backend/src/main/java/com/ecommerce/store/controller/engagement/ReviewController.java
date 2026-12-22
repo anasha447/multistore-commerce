@@ -17,9 +17,9 @@ import com.ecommerce.store.dto.request.engagement.ReviewRequest;
 import com.ecommerce.store.dto.response.engagement.ReviewResponse;
 import com.ecommerce.store.dto.response.engagement.ReviewSummaryResponse;
 import com.ecommerce.store.model.enums.RateLimitRule;
-import com.ecommerce.store.security.CurrentUserId;
-import com.ecommerce.store.security.RateLimited;
-import com.ecommerce.store.service.interfaces.ReviewService;
+import com.ecommerce.store.security.ratelimit.RateLimited;
+import com.ecommerce.store.security.request.CurrentUserId;
+import com.ecommerce.store.service.interfaces.engagement.ReviewService;
 
 @RestController
 @RequiredArgsConstructor

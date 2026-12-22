@@ -19,8 +19,8 @@ import com.ecommerce.store.dto.request.account.CreateStaffRequest;
 import com.ecommerce.store.dto.request.account.UpdateUserStatusRequest;
 import com.ecommerce.store.dto.response.account.AdminUserResponse;
 import com.ecommerce.store.model.enums.Role;
-import com.ecommerce.store.security.CurrentUserId;
-import com.ecommerce.store.service.interfaces.StaffService;
+import com.ecommerce.store.security.request.CurrentUserId;
+import com.ecommerce.store.service.interfaces.account.StaffService;
 
 @RestController
 @RequestMapping("/api/admin/users")

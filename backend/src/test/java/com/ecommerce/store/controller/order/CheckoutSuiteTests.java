@@ -25,7 +25,7 @@ import com.ecommerce.store.Containers;
 import com.ecommerce.store.IntegrationTest;
 import com.ecommerce.store.People;
 import com.ecommerce.store.controller.order.CheckoutTests.Shop;
-import com.ecommerce.store.service.interfaces.InventoryService;
+import com.ecommerce.store.service.interfaces.catalog.InventoryService;
 
 /** TESTING.md: concurrency and rollback for checkout, and the ledger check. */
 @IntegrationTest

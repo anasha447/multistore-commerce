@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import com.ecommerce.store.dto.request.catalog.CategoryRequest;
 import com.ecommerce.store.dto.response.catalog.CategoryResponse;
-import com.ecommerce.store.service.interfaces.CategoryService;
+import com.ecommerce.store.service.interfaces.catalog.CategoryService;
 
 @RestController
 @RequestMapping("/api/categories")

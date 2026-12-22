@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import com.ecommerce.store.dto.request.promotion.DiscountRequest;
 import com.ecommerce.store.dto.response.promotion.DiscountResponse;
-import com.ecommerce.store.service.interfaces.DiscountService;
+import com.ecommerce.store.service.interfaces.promotion.DiscountService;
 
 @RestController
 @RequiredArgsConstructor

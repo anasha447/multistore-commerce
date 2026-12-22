@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import com.ecommerce.store.dto.request.catalog.ProductRequest;
 import com.ecommerce.store.dto.response.catalog.ProductResponse;
-import com.ecommerce.store.service.interfaces.ProductService;
+import com.ecommerce.store.service.interfaces.catalog.ProductService;
 
 @RestController
 @RequestMapping("/api/products")

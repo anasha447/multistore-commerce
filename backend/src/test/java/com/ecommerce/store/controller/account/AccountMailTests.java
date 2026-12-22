@@ -13,7 +13,7 @@ import com.ecommerce.store.CapturingMailer;
 import com.ecommerce.store.IntegrationTest;
 import com.ecommerce.store.People.Person;
 import com.ecommerce.store.People;
-import com.ecommerce.store.config.Mailer.Mail;
+import com.ecommerce.store.config.mail.Mailer.Mail;
 import com.ecommerce.store.controller.order.CheckoutTests.Shop;
 import com.ecommerce.store.controller.order.CheckoutTests;
 

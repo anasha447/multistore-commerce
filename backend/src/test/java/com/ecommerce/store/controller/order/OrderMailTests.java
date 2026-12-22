@@ -17,10 +17,10 @@ import com.ecommerce.store.CapturingMailer;
 import com.ecommerce.store.IntegrationTest;
 import com.ecommerce.store.People.Person;
 import com.ecommerce.store.People;
-import com.ecommerce.store.config.Mailer.Mail;
+import com.ecommerce.store.config.mail.Mailer.Mail;
 import com.ecommerce.store.controller.order.CheckoutTests.Shop;
-import com.ecommerce.store.service.OrderPlaced;
-import com.ecommerce.store.service.interfaces.NotificationService;
+import com.ecommerce.store.service.event.OrderPlaced;
+import com.ecommerce.store.service.interfaces.notification.NotificationService;
 
 /** Order mails go out after commit, from stored events, once each. */
 @IntegrationTest

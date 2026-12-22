@@ -18,8 +18,8 @@ import org.springframework.web.multipart.MultipartFile;
 import com.ecommerce.store.dto.request.catalog.ProductImageRequest;
 import com.ecommerce.store.dto.response.catalog.ProductImageResponse;
 import com.ecommerce.store.model.enums.RateLimitRule;
-import com.ecommerce.store.security.RateLimited;
-import com.ecommerce.store.service.interfaces.ProductImageService;
+import com.ecommerce.store.security.ratelimit.RateLimited;
+import com.ecommerce.store.service.interfaces.catalog.ProductImageService;
 
 @RestController
 @RequiredArgsConstructor

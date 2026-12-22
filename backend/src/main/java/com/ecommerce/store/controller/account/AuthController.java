@@ -15,8 +15,8 @@ import com.ecommerce.store.dto.request.account.RegisterRequest;
 import com.ecommerce.store.dto.response.account.TokenResponse;
 import com.ecommerce.store.dto.response.account.UserResponse;
 import com.ecommerce.store.model.enums.RateLimitRule;
-import com.ecommerce.store.security.RateLimited;
-import com.ecommerce.store.service.interfaces.AuthService;
+import com.ecommerce.store.security.ratelimit.RateLimited;
+import com.ecommerce.store.service.interfaces.account.AuthService;
 
 @RestController
 @RequestMapping("/api/auth")

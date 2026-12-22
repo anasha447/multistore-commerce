@@ -15,12 +15,12 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.ecommerce.store.Api;
 import com.ecommerce.store.IntegrationTest;
 import com.ecommerce.store.People;
-import com.ecommerce.store.config.PaymentProvider;
+import com.ecommerce.store.config.payment.PaymentProvider;
 import com.ecommerce.store.model.BaseEntity;
 import com.ecommerce.store.model.enums.OrderStatus;
 import com.ecommerce.store.model.enums.PaymentMethod;
 import com.ecommerce.store.model.enums.PaymentStatus;
-import com.ecommerce.store.service.interfaces.PaymentService;
+import com.ecommerce.store.service.interfaces.order.PaymentService;
 
 @IntegrationTest
 class PaymentTests {

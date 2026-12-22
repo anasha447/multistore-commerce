@@ -18,6 +18,8 @@ import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import com.ecommerce.store.config.StoreProperties;
 import com.ecommerce.store.exception.ApiException;
+import com.ecommerce.store.security.ratelimit.RateLimiter;
+import com.ecommerce.store.security.request.ClientAddress;
 
 /**
  * Names every request, refuses a storefront wired to the wrong app, and gives failures of any filter
