@@ -104,7 +104,22 @@ html[data-ad-visit="return"] .ad-loader.is-done .adl-flight { transform: none; }
 }
 .ad-route-loader--inline { min-height: 60vh; }
 .admin .ad-route-loader { color: #33414F; } /* the console's pages are light */
-.ad-route-loader .adl-craft { width: 76px; }
+.ad-route-loader .adl-craft,
+.ad-home-loader .adl-craft { width: 76px; }
+
+/* --- back on the home page (HomeLoader): the same helmet, over the page until the page is drawn -------------- */
+.ad-home-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2147482000;
+  display: grid;
+  place-content: center;
+  color: #EEF1F4;
+  background: #14171C;
+  transition: opacity 0.3s ease;
+}
+.ad-home-loader.is-done { opacity: 0; pointer-events: none; }
+html:has(.ad-home-loader:not(.is-done)) { overflow: hidden; }
 
 @keyframes adl-beat-l { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(7deg); } }
 @keyframes adl-beat-r { 0%, 100% { transform: rotate(12deg); } 50% { transform: rotate(-7deg); } }

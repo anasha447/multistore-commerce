@@ -3,12 +3,13 @@
 // The phone's menu: the ☰ button and the drawer it opens from the left. Phones have no bottom tab bar, so the
 // drawer carries everything that bar did (account, orders) besides the shop's own pages. The drawer is
 // rendered into <body> so no sticky or blurred bar around the button can trap its fixed position.
-// Closes on a link, the close button, the dimmed page, Escape, or a change of page.
+// Closes on a swipe to the left, a link, the close button, the dimmed page, Escape, or a change of page.
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { BagIcon, CloseIcon, HomeIcon, MenuIcon, UserIcon } from "@/components/ui/icons";
+import { useSwipeToClose } from "@/components/ui/useSwipeToClose";
 
 interface Item {
   label: string;
@@ -42,6 +43,10 @@ export function MobileMenu() {
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const areaRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const close = useCallback(() => setOpenOn(null), []);
+  useSwipeToClose(areaRef, panelRef, open, close);
 
   useEffect(() => {
     if (!open) return;
@@ -87,9 +92,10 @@ export function MobileMenu() {
       </button>
       {mounted &&
         createPortal(
-          <>
+          <div ref={areaRef}>
             <div className={`drawer-scrim site-menu${open ? " is-open" : ""}`} onClick={() => setOpen(false)} aria-hidden="true" />
             <nav
+              ref={panelRef}
               id="site-menu"
               className={`drawer site-menu${open ? " is-open" : ""}`}
               aria-label="Menu"
@@ -114,7 +120,7 @@ export function MobileMenu() {
                 </Link>
               </div>
             </nav>
-          </>,
+          </div>,
           document.body,
         )}
     </>

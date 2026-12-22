@@ -34,7 +34,7 @@ export function HeroExperience() {
     const canvas = canvasRef.current;
     if (!section || !canvas) return;
     // reduced motion or no WebGL: the two still frames, no pin (a class, not state: nothing else re-renders)
-    // the home page's desktop nav waits for the hero to finish (DesktopHeader afterHero): this class lets it in
+    // the home page's nav (the desktop header, the phone's menu button) waits for the hero to finish: this class lets it in
     const root = document.documentElement;
     const setDone = (done: boolean) => root.classList.toggle("ad-hero-done", done);
     const showStill = () => {
@@ -144,6 +144,7 @@ export function HeroExperience() {
       // scrolled past the hero (also on a reload far down the page): the nav belongs on screen
       if (!onScreen && entry.boundingClientRect.bottom <= 0) setDone(true);
       if (onScreen) start();
+      else setHeld(false); // nobody sees it: the loader need not wait for a scene that has not started
       sync();
     });
     observer.observe(section);
