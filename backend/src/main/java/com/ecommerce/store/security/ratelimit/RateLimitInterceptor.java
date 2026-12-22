@@ -17,7 +17,7 @@ import com.ecommerce.store.security.request.ClientAddress;
 /** Runs after the access check, so the account is known. */
 @Component
 @RequiredArgsConstructor
-public class RateLimitInterceptor implements HandlerInterceptor {
+class RateLimitInterceptor implements HandlerInterceptor {
 
 	private final RateLimiter limiter;
 

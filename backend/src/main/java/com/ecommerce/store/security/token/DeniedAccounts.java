@@ -49,7 +49,7 @@ public class DeniedAccounts {
 		});
 	}
 
-	public void readFromDatabase() {
+	void readFromDatabase() {
 		disabledAnywhere = Set.copyOf(users.findDisabledSince(clock.instant().minus(LONG_ENOUGH)));
 	}
 

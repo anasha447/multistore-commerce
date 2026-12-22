@@ -30,7 +30,7 @@ public class ClientAddress {
 
 	private final StoreProperties store;
 
-	public Optional<String> of(HttpServletRequest request) {
+	Optional<String> of(HttpServletRequest request) {
 		if (!isStorefront(request.getRemoteAddr())) {
 			return Optional.of(request.getRemoteAddr());
 		}

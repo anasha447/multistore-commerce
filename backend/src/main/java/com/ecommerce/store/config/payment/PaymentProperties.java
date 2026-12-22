@@ -12,6 +12,6 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param upiHold how long an unpaid UPI order keeps its stock before it is cancelled
  */
 @ConfigurationProperties("store.payments")
-public record PaymentProperties(@DefaultValue("false") boolean fakeOnline, @DefaultValue("false") boolean upi,
+record PaymentProperties(@DefaultValue("false") boolean fakeOnline, @DefaultValue("false") boolean upi,
 		@DefaultValue("PT24H") Duration upiHold) {
 }
