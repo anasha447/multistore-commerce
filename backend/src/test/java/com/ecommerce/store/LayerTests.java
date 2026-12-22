@@ -50,6 +50,8 @@ class LayerTests {
 	@Test
 	void layersAreSplitByFeature() {
 		for (JavaClass type : app) {
+			assertThat(type.getPackageName()).as(type.getName() + " is not left loose in service")
+				.isNotEqualTo("com.ecommerce.store.service");
 			for (String layer : List.of("controller", "dto.request", "dto.response", "service.interfaces", "service.impl", "model",
 					"repository")) {
 				String inside = "com.ecommerce.store." + layer;
