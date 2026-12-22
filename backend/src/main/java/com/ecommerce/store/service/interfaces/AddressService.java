@@ -2,8 +2,8 @@ package com.ecommerce.store.service.interfaces;
 
 import java.util.List;
 
-import com.ecommerce.store.dto.request.AddressRequest;
-import com.ecommerce.store.dto.response.AddressResponse;
+import com.ecommerce.store.dto.request.account.AddressRequest;
+import com.ecommerce.store.dto.response.account.AddressResponse;
 
 /** An address of someone else does not exist for the caller. */
 public interface AddressService {

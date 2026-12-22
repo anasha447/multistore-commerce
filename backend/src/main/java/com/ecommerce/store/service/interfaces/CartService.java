@@ -1,10 +1,10 @@
 package com.ecommerce.store.service.interfaces;
 
 import java.util.List;
-import com.ecommerce.store.dto.request.CartItemRequest;
-import com.ecommerce.store.dto.request.CartPriceRequest;
-import com.ecommerce.store.dto.request.UpdateCartItemRequest;
-import com.ecommerce.store.dto.response.CartResponse;
+import com.ecommerce.store.dto.request.cart.CartItemRequest;
+import com.ecommerce.store.dto.request.cart.CartPriceRequest;
+import com.ecommerce.store.dto.request.cart.UpdateCartItemRequest;
+import com.ecommerce.store.dto.response.cart.CartResponse;
 import com.ecommerce.store.service.Pricing;
 
 /** Owns carts and their lines. Prices come from Pricing, stock from InventoryService. */

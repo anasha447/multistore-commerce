@@ -12,10 +12,10 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import com.ecommerce.store.config.PaymentProvider;
 import com.ecommerce.store.exception.ApiException;
-import com.ecommerce.store.model.PaymentAttempt;
 import com.ecommerce.store.model.enums.PaymentMethod;
 import com.ecommerce.store.model.enums.PaymentStatus;
-import com.ecommerce.store.repository.PaymentAttemptRepository;
+import com.ecommerce.store.model.order.PaymentAttempt;
+import com.ecommerce.store.repository.order.PaymentAttemptRepository;
 import com.ecommerce.store.service.interfaces.PaymentService;
 
 @Service

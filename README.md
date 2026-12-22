@@ -30,7 +30,7 @@ basket, the coupon preview and the admin coupon and discount calls; `checkout.mj
 orders (double click, retry, tracking, cancel) and walks the admin order steps; `engagement.mjs` reviews a product, keeps it
 in a wishlist, sends the contact form, signs up for the newsletter and opens every dashboard; `limits.mjs` checks limits by visitor address
 (storefront started with `TRUST_PROXY_IP_HEADER=true`). The first admin is in `backend/.env`. Uploaded images go to
-`backend/media/` locally (`MEDIA_STORE=local`).
+`deploy/local/media/` locally (`MEDIA_STORE=local`).
 
 ## The server's stack on this computer
 

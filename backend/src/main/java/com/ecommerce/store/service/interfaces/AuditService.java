@@ -1,6 +1,6 @@
 package com.ecommerce.store.service.interfaces;
 
-import com.ecommerce.store.model.User;
+import com.ecommerce.store.model.account.User;
 
 /** Who changed what. Written in the transaction of the change, so there is never one without the other. */
 public interface AuditService {

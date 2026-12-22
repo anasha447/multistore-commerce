@@ -5,9 +5,9 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.ecommerce.store.config.CacheNames;
-import com.ecommerce.store.dto.response.CartLines;
-import com.ecommerce.store.repository.CartItemRepository;
-import com.ecommerce.store.repository.CartRepository;
+import com.ecommerce.store.dto.response.cart.CartLines;
+import com.ecommerce.store.repository.cart.CartItemRepository;
+import com.ecommerce.store.repository.cart.CartRepository;
 import com.ecommerce.store.service.interfaces.CartReadService;
 
 /** Reads only. The key is the account from the verified token, so one account never sees another's lines. */

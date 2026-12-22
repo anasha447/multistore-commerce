@@ -2,8 +2,8 @@ package com.ecommerce.store.service.interfaces;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import com.ecommerce.store.dto.request.ProductRequest;
-import com.ecommerce.store.dto.response.ProductResponse;
+import com.ecommerce.store.dto.request.catalog.ProductRequest;
+import com.ecommerce.store.dto.response.catalog.ProductResponse;
 
 /** Products. Lists show active ones, newest first unless asked otherwise; reads by id or slug also show inactive ones. */
 public interface ProductService {

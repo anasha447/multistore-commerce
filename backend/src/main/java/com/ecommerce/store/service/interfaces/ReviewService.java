@@ -2,9 +2,9 @@ package com.ecommerce.store.service.interfaces;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import com.ecommerce.store.dto.request.ReviewRequest;
-import com.ecommerce.store.dto.response.ReviewResponse;
-import com.ecommerce.store.dto.response.ReviewSummaryResponse;
+import com.ecommerce.store.dto.request.engagement.ReviewRequest;
+import com.ecommerce.store.dto.response.engagement.ReviewResponse;
+import com.ecommerce.store.dto.response.engagement.ReviewSummaryResponse;
 
 /** Owns reviews. One per account per product; the author edits, the author or staff delete. */
 public interface ReviewService {

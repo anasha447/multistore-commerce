@@ -1,8 +1,8 @@
 package com.ecommerce.store.service.interfaces;
 
-import com.ecommerce.store.dto.request.FulfilmentSkuRequest;
-import com.ecommerce.store.dto.response.FulfilmentProductResponse;
-import com.ecommerce.store.dto.response.FulfilmentVariantResponse;
+import com.ecommerce.store.dto.request.fulfilment.FulfilmentSkuRequest;
+import com.ecommerce.store.dto.response.fulfilment.FulfilmentProductResponse;
+import com.ecommerce.store.dto.response.fulfilment.FulfilmentVariantResponse;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

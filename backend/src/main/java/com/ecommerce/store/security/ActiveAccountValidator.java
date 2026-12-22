@@ -11,7 +11,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 
 import com.ecommerce.store.model.enums.Role;
-import com.ecommerce.store.repository.UserRepository;
+import com.ecommerce.store.repository.account.UserRepository;
 
 /**
  * Asked for every token: a disabled account and an ended sign-in are refused on their next request. Postgres decides. Only for

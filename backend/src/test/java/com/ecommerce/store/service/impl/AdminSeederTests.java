@@ -8,10 +8,10 @@ import java.util.UUID;
 
 import com.ecommerce.store.IntegrationTest;
 import com.ecommerce.store.People;
-import com.ecommerce.store.model.User;
-import com.ecommerce.store.model.enums.Role;
-import com.ecommerce.store.repository.UserRepository;
 import com.ecommerce.store.config.StoreProperties;
+import com.ecommerce.store.model.account.User;
+import com.ecommerce.store.model.enums.Role;
+import com.ecommerce.store.repository.account.UserRepository;
 import com.ecommerce.store.service.interfaces.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

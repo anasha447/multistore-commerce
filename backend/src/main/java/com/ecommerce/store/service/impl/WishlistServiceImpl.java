@@ -10,15 +10,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import com.ecommerce.store.config.CacheNames;
-import com.ecommerce.store.dto.request.WishlistItemRequest;
-import com.ecommerce.store.dto.response.WishlistItemResponse;
-import com.ecommerce.store.dto.response.WishlistResponse;
+import com.ecommerce.store.dto.request.engagement.WishlistItemRequest;
+import com.ecommerce.store.dto.response.engagement.WishlistItemResponse;
+import com.ecommerce.store.dto.response.engagement.WishlistResponse;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.BaseEntity;
-import com.ecommerce.store.model.WishlistItem;
-import com.ecommerce.store.repository.ProductVariantRepository;
-import com.ecommerce.store.repository.WishlistItemRepository;
-import com.ecommerce.store.repository.WishlistRepository;
+import com.ecommerce.store.model.engagement.WishlistItem;
+import com.ecommerce.store.repository.catalog.ProductVariantRepository;
+import com.ecommerce.store.repository.engagement.WishlistItemRepository;
+import com.ecommerce.store.repository.engagement.WishlistRepository;
 import com.ecommerce.store.service.interfaces.WishlistService;
 
 @Service

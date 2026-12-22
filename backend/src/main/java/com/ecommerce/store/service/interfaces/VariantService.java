@@ -1,10 +1,10 @@
 package com.ecommerce.store.service.interfaces;
 
 import java.util.List;
-import com.ecommerce.store.dto.request.ProductVariantRequest;
-import com.ecommerce.store.dto.response.ProductVariantResponse;
-import com.ecommerce.store.dto.response.VariantPriceStockResponse;
-import com.ecommerce.store.model.Product;
+import com.ecommerce.store.dto.request.catalog.ProductVariantRequest;
+import com.ecommerce.store.dto.response.catalog.ProductVariantResponse;
+import com.ecommerce.store.dto.response.catalog.VariantPriceStockResponse;
+import com.ecommerce.store.model.catalog.Product;
 
 /** Variants and their SKUs. Every product has a default variant; it carries the stock while the product has no others. */
 public interface VariantService {

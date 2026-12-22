@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 
 import com.ecommerce.store.config.RedisGuard;
 import com.ecommerce.store.config.StoreProperties;
-import com.ecommerce.store.repository.UserRepository;
+import com.ecommerce.store.repository.account.UserRepository;
 
 /**
  * Shoppers who were disabled, or had a sign-in ended, a moment ago, for as long as an access token of theirs can still be valid. Kept in

@@ -1,16 +1,16 @@
 package com.ecommerce.store.service.interfaces;
 
 import java.util.List;
-import com.ecommerce.store.dto.response.CatalogAnalyticsResponse;
-import com.ecommerce.store.dto.response.CustomerAnalyticsResponse;
-import com.ecommerce.store.dto.response.LowStockItemResponse;
-import com.ecommerce.store.dto.response.MostWishlistedResponse;
-import com.ecommerce.store.dto.response.RevenueTrendPoint;
-import com.ecommerce.store.dto.response.SalesAnalyticsResponse;
-import com.ecommerce.store.dto.response.StateOrderCountResponse;
-import com.ecommerce.store.dto.response.TopCustomerResponse;
-import com.ecommerce.store.dto.response.TopProductResponse;
-import com.ecommerce.store.dto.response.TopRatedProductResponse;
+import com.ecommerce.store.dto.response.analytics.CatalogAnalyticsResponse;
+import com.ecommerce.store.dto.response.analytics.CustomerAnalyticsResponse;
+import com.ecommerce.store.dto.response.analytics.LowStockItemResponse;
+import com.ecommerce.store.dto.response.analytics.MostWishlistedResponse;
+import com.ecommerce.store.dto.response.analytics.RevenueTrendPoint;
+import com.ecommerce.store.dto.response.analytics.SalesAnalyticsResponse;
+import com.ecommerce.store.dto.response.analytics.StateOrderCountResponse;
+import com.ecommerce.store.dto.response.analytics.TopCustomerResponse;
+import com.ecommerce.store.dto.response.analytics.TopProductResponse;
+import com.ecommerce.store.dto.response.analytics.TopRatedProductResponse;
 
 /**
  * The dashboards (BUSINESS-RULES section 6), read across modules with read-only SQL (ADR-0007) and cached for 60

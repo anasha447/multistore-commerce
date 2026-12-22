@@ -2,13 +2,13 @@ package com.ecommerce.store.service.interfaces;
 
 import java.util.List;
 import org.springframework.data.domain.Pageable;
-import com.ecommerce.store.dto.response.CategoryResponse;
-import com.ecommerce.store.dto.response.DiscountResponse;
-import com.ecommerce.store.dto.response.ProductImageResponse;
-import com.ecommerce.store.dto.response.ProductPage;
-import com.ecommerce.store.dto.response.ProductResponse;
-import com.ecommerce.store.dto.response.ProductVariantResponse;
-import com.ecommerce.store.dto.response.VariantPriceStockResponse;
+import com.ecommerce.store.dto.response.catalog.CategoryResponse;
+import com.ecommerce.store.dto.response.catalog.ProductImageResponse;
+import com.ecommerce.store.dto.response.catalog.ProductPage;
+import com.ecommerce.store.dto.response.catalog.ProductResponse;
+import com.ecommerce.store.dto.response.catalog.ProductVariantResponse;
+import com.ecommerce.store.dto.response.catalog.VariantPriceStockResponse;
+import com.ecommerce.store.dto.response.promotion.DiscountResponse;
 
 /**
  * Every public catalog read, answered from Redis when it can be (CACHING.md). Something that does not exist is
