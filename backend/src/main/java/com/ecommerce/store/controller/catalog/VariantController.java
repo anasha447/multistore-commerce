@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ecommerce.store.dto.request.catalog.ProductVariantRequest;
 import com.ecommerce.store.dto.response.catalog.ProductVariantResponse;
 import com.ecommerce.store.dto.response.catalog.VariantPriceStockResponse;
-import com.ecommerce.store.service.interfaces.VariantService;
+import com.ecommerce.store.service.interfaces.catalog.VariantService;
 
 @RestController
 @RequiredArgsConstructor

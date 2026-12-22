@@ -8,7 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
-import com.ecommerce.store.service.interfaces.MediaService;
+import com.ecommerce.store.service.interfaces.catalog.MediaService;
 
 /** Product images. Names are never reused, so browsers and Cloudflare may keep them for a year. */
 @RestController

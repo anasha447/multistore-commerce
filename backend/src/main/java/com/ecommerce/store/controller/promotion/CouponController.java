@@ -19,8 +19,8 @@ import com.ecommerce.store.dto.request.promotion.CouponValidateRequest;
 import com.ecommerce.store.dto.response.promotion.CouponResponse;
 import com.ecommerce.store.dto.response.promotion.CouponValidationResponse;
 import com.ecommerce.store.model.enums.RateLimitRule;
-import com.ecommerce.store.security.RateLimited;
-import com.ecommerce.store.service.interfaces.CouponService;
+import com.ecommerce.store.security.ratelimit.RateLimited;
+import com.ecommerce.store.service.interfaces.promotion.CouponService;
 
 @RestController
 @RequestMapping("/api/coupons")

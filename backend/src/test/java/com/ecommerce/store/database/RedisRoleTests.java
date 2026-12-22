@@ -19,7 +19,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 
 import com.ecommerce.store.Containers;
 import com.ecommerce.store.IntegrationTest;
-import com.ecommerce.store.config.RedisGuard;
+import com.ecommerce.store.config.cache.RedisGuard;
 
 /** One Redis user per store, and no more commands than the app needs. */
 @IntegrationTest

@@ -19,9 +19,9 @@ import com.ecommerce.store.dto.response.engagement.ContactQueryResponse;
 import com.ecommerce.store.dto.response.engagement.SubscribeResponse;
 import com.ecommerce.store.dto.response.engagement.SubscriberResponse;
 import com.ecommerce.store.model.enums.RateLimitRule;
-import com.ecommerce.store.security.RateLimited;
-import com.ecommerce.store.service.interfaces.ContactService;
-import com.ecommerce.store.service.interfaces.SubscriberService;
+import com.ecommerce.store.security.ratelimit.RateLimited;
+import com.ecommerce.store.service.interfaces.engagement.ContactService;
+import com.ecommerce.store.service.interfaces.engagement.SubscriberService;
 
 @RestController
 @RequiredArgsConstructor

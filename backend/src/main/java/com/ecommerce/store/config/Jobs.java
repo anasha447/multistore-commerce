@@ -8,6 +8,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProp
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+import com.ecommerce.store.config.cache.StoreCacheManager;
 
 /**
  * What every copy of the app does for itself, again and again. Switches scheduling on, so @Scheduled methods

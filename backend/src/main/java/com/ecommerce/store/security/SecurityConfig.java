@@ -44,6 +44,8 @@ import com.ecommerce.store.config.StoreProperties;
 import com.ecommerce.store.model.account.User;
 import com.ecommerce.store.model.enums.Role;
 import com.ecommerce.store.repository.account.UserRepository;
+import com.ecommerce.store.security.password.LongPasswordEncoder;
+import com.ecommerce.store.security.token.JwtService;
 
 /**
  * No sessions, no cookies and no sign-in pages: the caller is the storefront's server with a bearer

@@ -1,6 +1,6 @@
 package com.ecommerce.store;
 
-import com.ecommerce.store.config.Qikink;
+import com.ecommerce.store.config.fulfilment.Qikink;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;

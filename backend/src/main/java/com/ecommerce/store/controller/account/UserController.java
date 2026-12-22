@@ -14,10 +14,10 @@ import com.ecommerce.store.dto.request.account.ChangePasswordRequest;
 import com.ecommerce.store.dto.request.account.UpdateProfileRequest;
 import com.ecommerce.store.dto.response.account.UserResponse;
 import com.ecommerce.store.model.enums.RateLimitRule;
-import com.ecommerce.store.security.CurrentUserId;
-import com.ecommerce.store.security.RateLimited;
-import com.ecommerce.store.service.interfaces.AuthService;
-import com.ecommerce.store.service.interfaces.UserService;
+import com.ecommerce.store.security.ratelimit.RateLimited;
+import com.ecommerce.store.security.request.CurrentUserId;
+import com.ecommerce.store.service.interfaces.account.AuthService;
+import com.ecommerce.store.service.interfaces.account.UserService;
 
 @RestController
 @RequestMapping("/api/users/me")

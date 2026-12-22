@@ -22,12 +22,12 @@ import com.ecommerce.store.Api;
 import com.ecommerce.store.IntegrationTest;
 import com.ecommerce.store.People.Person;
 import com.ecommerce.store.People;
-import com.ecommerce.store.config.CacheNames;
+import com.ecommerce.store.config.cache.CacheNames;
 import com.ecommerce.store.controller.order.CheckoutTests.Shop;
 import com.ecommerce.store.controller.order.CheckoutTests;
 import com.ecommerce.store.model.BaseEntity;
-import com.ecommerce.store.service.OrderNumbers;
-import com.ecommerce.store.service.interfaces.AnalyticsService;
+import com.ecommerce.store.service.interfaces.analytics.AnalyticsService;
+import com.ecommerce.store.service.support.OrderNumbers;
 
 /** Every dashboard figure, as the change known orders make to it (the database is shared with other tests). */
 @IntegrationTest

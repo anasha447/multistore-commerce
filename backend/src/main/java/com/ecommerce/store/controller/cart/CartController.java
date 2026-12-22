@@ -17,9 +17,9 @@ import com.ecommerce.store.dto.request.cart.CartPriceRequest;
 import com.ecommerce.store.dto.request.cart.UpdateCartItemRequest;
 import com.ecommerce.store.dto.response.cart.CartResponse;
 import com.ecommerce.store.model.enums.RateLimitRule;
-import com.ecommerce.store.security.CurrentUserId;
-import com.ecommerce.store.security.RateLimited;
-import com.ecommerce.store.service.interfaces.CartService;
+import com.ecommerce.store.security.ratelimit.RateLimited;
+import com.ecommerce.store.security.request.CurrentUserId;
+import com.ecommerce.store.service.interfaces.cart.CartService;
 
 @RestController
 @RequestMapping("/api/cart")

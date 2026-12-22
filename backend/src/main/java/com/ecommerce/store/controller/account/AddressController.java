@@ -17,9 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.ecommerce.store.dto.request.account.AddressRequest;
 import com.ecommerce.store.dto.response.account.AddressResponse;
-import com.ecommerce.store.security.CurrentUserId;
-import com.ecommerce.store.service.Paging;
-import com.ecommerce.store.service.interfaces.AddressService;
+import com.ecommerce.store.security.request.CurrentUserId;
+import com.ecommerce.store.service.interfaces.account.AddressService;
+import com.ecommerce.store.service.support.Paging;
 
 @RestController
 @RequestMapping("/api/users/me/addresses")

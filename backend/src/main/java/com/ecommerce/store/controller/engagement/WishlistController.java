@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ecommerce.store.dto.request.engagement.WishlistItemRequest;
 import com.ecommerce.store.dto.response.engagement.WishlistItemResponse;
 import com.ecommerce.store.dto.response.engagement.WishlistResponse;
-import com.ecommerce.store.security.CurrentUserId;
-import com.ecommerce.store.service.interfaces.WishlistService;
+import com.ecommerce.store.security.request.CurrentUserId;
+import com.ecommerce.store.service.interfaces.engagement.WishlistService;
 
 @RestController
 @RequestMapping("/api/wishlist")

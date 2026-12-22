@@ -11,7 +11,7 @@ import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 
-import com.ecommerce.store.config.Mailer;
+import com.ecommerce.store.config.mail.Mailer;
 
 /** Keeps every mail instead of sending it. Mails go out on another thread, so tests wait for them. */
 public class CapturingMailer implements Mailer {

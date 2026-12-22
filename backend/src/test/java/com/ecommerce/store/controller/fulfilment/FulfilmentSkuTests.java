@@ -8,7 +8,7 @@ import com.ecommerce.store.Api;
 import com.ecommerce.store.FakeQikink;
 import com.ecommerce.store.IntegrationTest;
 import com.ecommerce.store.People;
-import com.ecommerce.store.config.Qikink;
+import com.ecommerce.store.config.fulfilment.Qikink;
 import com.ecommerce.store.controller.catalog.CategoryTestsSupport;
 import com.ecommerce.store.controller.catalog.ProductTests;
 import com.ecommerce.store.controller.order.CheckoutTests.Shop;

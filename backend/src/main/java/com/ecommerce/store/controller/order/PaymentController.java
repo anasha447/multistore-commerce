@@ -6,7 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.ecommerce.store.model.enums.PaymentMethod;
-import com.ecommerce.store.service.interfaces.PaymentService;
+import com.ecommerce.store.service.interfaces.order.PaymentService;
 
 @RestController
 @RequiredArgsConstructor

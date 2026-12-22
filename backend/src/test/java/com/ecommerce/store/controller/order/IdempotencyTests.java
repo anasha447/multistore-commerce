@@ -21,7 +21,7 @@ import com.ecommerce.store.IntegrationTest;
 import com.ecommerce.store.People;
 import com.ecommerce.store.TestClock;
 import com.ecommerce.store.controller.order.CheckoutTests.Shop;
-import com.ecommerce.store.service.interfaces.CheckoutService;
+import com.ecommerce.store.service.interfaces.order.CheckoutService;
 
 /** The storefront sends one Idempotency-Key per checkout visit and relies on these answers. */
 @IntegrationTest
