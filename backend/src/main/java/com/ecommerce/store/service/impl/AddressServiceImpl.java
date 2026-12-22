@@ -9,11 +9,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.ecommerce.store.config.CacheNames;
-import com.ecommerce.store.dto.request.AddressRequest;
-import com.ecommerce.store.dto.response.AddressResponse;
+import com.ecommerce.store.dto.request.account.AddressRequest;
+import com.ecommerce.store.dto.response.account.AddressResponse;
 import com.ecommerce.store.exception.ApiException;
-import com.ecommerce.store.model.Address;
-import com.ecommerce.store.repository.AddressRepository;
+import com.ecommerce.store.model.account.Address;
+import com.ecommerce.store.repository.account.AddressRepository;
 import com.ecommerce.store.service.interfaces.AddressService;
 import com.ecommerce.store.service.interfaces.UserService;
 

@@ -8,12 +8,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.ecommerce.store.dto.request.SubscribeRequest;
-import com.ecommerce.store.dto.response.SubscribeResponse;
-import com.ecommerce.store.dto.response.SubscriberResponse;
-import com.ecommerce.store.model.Subscriber;
-import com.ecommerce.store.model.User;
-import com.ecommerce.store.repository.SubscriberRepository;
+import com.ecommerce.store.dto.request.engagement.SubscribeRequest;
+import com.ecommerce.store.dto.response.engagement.SubscribeResponse;
+import com.ecommerce.store.dto.response.engagement.SubscriberResponse;
+import com.ecommerce.store.model.account.User;
+import com.ecommerce.store.model.engagement.Subscriber;
+import com.ecommerce.store.repository.engagement.SubscriberRepository;
 import com.ecommerce.store.service.Paging;
 import com.ecommerce.store.service.interfaces.SubscriberService;
 

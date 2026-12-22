@@ -1,8 +1,8 @@
 package com.ecommerce.store.service.interfaces;
 
-import com.ecommerce.store.dto.request.WishlistItemRequest;
-import com.ecommerce.store.dto.response.WishlistItemResponse;
-import com.ecommerce.store.dto.response.WishlistResponse;
+import com.ecommerce.store.dto.request.engagement.WishlistItemRequest;
+import com.ecommerce.store.dto.response.engagement.WishlistItemResponse;
+import com.ecommerce.store.dto.response.engagement.WishlistResponse;
 
 /** Owns wishlists. Read from Redis per account; every change clears it after the commit. */
 public interface WishlistService {

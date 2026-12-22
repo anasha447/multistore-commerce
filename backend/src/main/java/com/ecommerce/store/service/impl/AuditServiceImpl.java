@@ -6,9 +6,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
-import com.ecommerce.store.model.User;
+import com.ecommerce.store.model.account.User;
 import com.ecommerce.store.model.enums.Role;
-import com.ecommerce.store.repository.AuditRepository;
+import com.ecommerce.store.repository.audit.AuditRepository;
 import com.ecommerce.store.security.Caller;
 import com.ecommerce.store.service.interfaces.AuditService;
 

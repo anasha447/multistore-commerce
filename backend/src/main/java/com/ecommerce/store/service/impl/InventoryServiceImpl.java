@@ -19,7 +19,7 @@ import org.springframework.util.Assert;
 import com.ecommerce.store.config.CacheNames;
 import com.ecommerce.store.exception.ApiException;
 import com.ecommerce.store.model.enums.StockReason;
-import com.ecommerce.store.repository.StockRepository;
+import com.ecommerce.store.repository.catalog.StockRepository;
 import com.ecommerce.store.security.Caller;
 import com.ecommerce.store.service.StockLow;
 import com.ecommerce.store.service.interfaces.InventoryService;

@@ -1,8 +1,8 @@
 package com.ecommerce.store.service.interfaces;
 
 import java.util.List;
-import com.ecommerce.store.dto.request.DiscountRequest;
-import com.ecommerce.store.dto.response.DiscountResponse;
+import com.ecommerce.store.dto.request.promotion.DiscountRequest;
+import com.ecommerce.store.dto.response.promotion.DiscountResponse;
 
 /** Owns discounts. */
 public interface DiscountService {

@@ -3,8 +3,8 @@ package com.ecommerce.store.service.interfaces;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-import com.ecommerce.store.dto.request.CreateStaffRequest;
-import com.ecommerce.store.dto.response.AdminUserResponse;
+import com.ecommerce.store.dto.request.account.CreateStaffRequest;
+import com.ecommerce.store.dto.response.account.AdminUserResponse;
 import com.ecommerce.store.model.enums.Role;
 
 /** What an admin does with accounts. */

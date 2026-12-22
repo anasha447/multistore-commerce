@@ -3,11 +3,11 @@ package com.ecommerce.store.service.interfaces;
 import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import com.ecommerce.store.dto.request.UpdateOrderStatusRequest;
-import com.ecommerce.store.dto.request.UpdateShippingRequest;
-import com.ecommerce.store.dto.response.OrderResponse;
-import com.ecommerce.store.dto.response.OrderStatusHistoryResponse;
-import com.ecommerce.store.dto.response.OrderSummaryResponse;
+import com.ecommerce.store.dto.request.order.UpdateOrderStatusRequest;
+import com.ecommerce.store.dto.request.order.UpdateShippingRequest;
+import com.ecommerce.store.dto.response.order.OrderResponse;
+import com.ecommerce.store.dto.response.order.OrderStatusHistoryResponse;
+import com.ecommerce.store.dto.response.order.OrderSummaryResponse;
 import com.ecommerce.store.service.NewOrder;
 
 /** Owns orders, their lines and their history. */

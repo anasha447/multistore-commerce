@@ -1,8 +1,8 @@
 package com.ecommerce.store.service.interfaces;
 
-import com.ecommerce.store.dto.request.CheckoutRequest;
-import com.ecommerce.store.dto.request.GuestCheckoutRequest;
-import com.ecommerce.store.dto.response.OrderResponse;
+import com.ecommerce.store.dto.request.order.CheckoutRequest;
+import com.ecommerce.store.dto.request.order.GuestCheckoutRequest;
+import com.ecommerce.store.dto.response.order.OrderResponse;
 
 /**
  * A basket becomes an order in one transaction, with no network call inside it (CHECKOUT-AND-ORDERS section 2).

@@ -1,8 +1,8 @@
 package com.ecommerce.store.service.interfaces;
 
 import java.util.List;
-import com.ecommerce.store.dto.request.CategoryRequest;
-import com.ecommerce.store.dto.response.CategoryResponse;
+import com.ecommerce.store.dto.request.catalog.CategoryRequest;
+import com.ecommerce.store.dto.response.catalog.CategoryResponse;
 
 /** The category tree. Lists show active categories only, by display order, then name. */
 public interface CategoryService {

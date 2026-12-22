@@ -1,10 +1,10 @@
 package com.ecommerce.store.service.interfaces;
 
-import com.ecommerce.store.dto.request.ChangePasswordRequest;
-import com.ecommerce.store.dto.request.LoginRequest;
-import com.ecommerce.store.dto.request.RegisterRequest;
-import com.ecommerce.store.dto.response.TokenResponse;
-import com.ecommerce.store.dto.response.UserResponse;
+import com.ecommerce.store.dto.request.account.ChangePasswordRequest;
+import com.ecommerce.store.dto.request.account.LoginRequest;
+import com.ecommerce.store.dto.request.account.RegisterRequest;
+import com.ecommerce.store.dto.response.account.TokenResponse;
+import com.ecommerce.store.dto.response.account.UserResponse;
 
 /** Register, sign in and out, and change the password. */
 public interface AuthService {

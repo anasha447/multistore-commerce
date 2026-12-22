@@ -3,10 +3,10 @@ package com.ecommerce.store.service.interfaces;
 import java.math.BigDecimal;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import com.ecommerce.store.dto.request.CouponRequest;
-import com.ecommerce.store.dto.request.CouponValidateRequest;
-import com.ecommerce.store.dto.response.CouponResponse;
-import com.ecommerce.store.dto.response.CouponValidationResponse;
+import com.ecommerce.store.dto.request.promotion.CouponRequest;
+import com.ecommerce.store.dto.request.promotion.CouponValidateRequest;
+import com.ecommerce.store.dto.response.promotion.CouponResponse;
+import com.ecommerce.store.dto.response.promotion.CouponValidationResponse;
 
 /** Owns coupons and their redemptions. Nothing here is cached: limits are read from Postgres. */
 public interface CouponService {

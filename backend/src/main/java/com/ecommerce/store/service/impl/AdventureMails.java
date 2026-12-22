@@ -3,9 +3,9 @@ package com.ecommerce.store.service.impl;
 import java.util.ArrayList;
 import java.util.List;
 import com.ecommerce.store.config.MailSettings;
-import com.ecommerce.store.model.Order;
 import com.ecommerce.store.model.enums.PaymentMethod;
 import com.ecommerce.store.model.enums.PaymentStatus;
+import com.ecommerce.store.model.order.Order;
 import com.ecommerce.store.service.impl.MailTemplates.Message;
 
 /**

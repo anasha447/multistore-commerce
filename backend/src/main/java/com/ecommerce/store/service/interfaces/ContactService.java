@@ -2,9 +2,9 @@ package com.ecommerce.store.service.interfaces;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import com.ecommerce.store.dto.request.ContactQueryRequest;
-import com.ecommerce.store.dto.request.ContactQueryStatusRequest;
-import com.ecommerce.store.dto.response.ContactQueryResponse;
+import com.ecommerce.store.dto.request.engagement.ContactQueryRequest;
+import com.ecommerce.store.dto.request.engagement.ContactQueryStatusRequest;
+import com.ecommerce.store.dto.response.engagement.ContactQueryResponse;
 
 /** Owns contact queries. Stored OPEN; staff set OPEN or RESOLVED. */
 public interface ContactService {

@@ -1,8 +1,8 @@
 package com.ecommerce.store.service.interfaces;
 
 import org.springframework.data.domain.Pageable;
-import com.ecommerce.store.dto.response.ReviewPage;
-import com.ecommerce.store.dto.response.ReviewSummaryResponse;
+import com.ecommerce.store.dto.response.engagement.ReviewPage;
+import com.ecommerce.store.dto.response.engagement.ReviewSummaryResponse;
 
 /** Public review reads, answered from Redis when they can be. Null when the product does not exist. */
 public interface ReviewReadService {

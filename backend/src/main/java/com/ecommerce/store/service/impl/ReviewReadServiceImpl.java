@@ -9,12 +9,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.ecommerce.store.config.CacheNames;
-import com.ecommerce.store.dto.response.ReviewPage;
-import com.ecommerce.store.dto.response.ReviewResponse;
-import com.ecommerce.store.dto.response.ReviewSummaryResponse;
-import com.ecommerce.store.model.Review;
-import com.ecommerce.store.repository.ProductRepository;
-import com.ecommerce.store.repository.ReviewRepository;
+import com.ecommerce.store.dto.response.engagement.ReviewPage;
+import com.ecommerce.store.dto.response.engagement.ReviewResponse;
+import com.ecommerce.store.dto.response.engagement.ReviewSummaryResponse;
+import com.ecommerce.store.model.engagement.Review;
+import com.ecommerce.store.repository.catalog.ProductRepository;
+import com.ecommerce.store.repository.engagement.ReviewRepository;
 import com.ecommerce.store.service.interfaces.ReviewReadService;
 
 /** Reads only; ReviewService owns the table and clears these caches after its commits. */

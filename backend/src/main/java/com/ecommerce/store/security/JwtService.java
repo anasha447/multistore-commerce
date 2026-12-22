@@ -15,7 +15,7 @@ import org.springframework.security.oauth2.server.resource.web.DefaultBearerToke
 import org.springframework.stereotype.Service;
 
 import com.ecommerce.store.config.StoreProperties;
-import com.ecommerce.store.model.User;
+import com.ecommerce.store.model.account.User;
 import com.ecommerce.store.model.enums.Role;
 
 /** Issues access tokens. Checking them is the resource server's job. */

@@ -12,6 +12,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import jakarta.validation.constraints.Size;
@@ -35,10 +36,36 @@ class LayerTests {
 	private final JavaClasses app = new ClassFileImporter().withImportOption(new ImportOption.DoNotIncludeTests())
 		.importPackages("com.ecommerce.store");
 
+	/** Everything in model but the enums, which every layer may use. */
+	private static final DescribedPredicate<JavaClass> ENTITIES = resideInAPackage("com.ecommerce.store.model..")
+		.and(DescribedPredicate.not(resideInAPackage("..model.enums..")));
+
+	/** The packages inside a layer: the same feature names everywhere (ADR-0026). */
+	private static final Set<String> FEATURES = Set.of("account", "catalog", "promotion", "cart", "order", "fulfilment",
+			"engagement", "analytics", "notification", "audit");
+
+	/** What every feature uses, so it stays directly in its layer. */
+	private static final Set<String> SHARED = Set.of("BaseEntity", "ErrorResponse");
+
+	@Test
+	void layersAreSplitByFeature() {
+		for (JavaClass type : app) {
+			for (String layer : List.of("controller", "dto.request", "dto.response", "model", "repository")) {
+				String inside = "com.ecommerce.store." + layer;
+				if (!type.getPackageName().startsWith(inside) || type.getPackageName().endsWith(".enums")
+						|| !type.isTopLevelClass() || SHARED.contains(type.getSimpleName())) {
+					continue;
+				}
+				assertThat(type.getPackageName()).as(type.getName() + " is in a feature's package")
+					.isIn(FEATURES.stream().map(feature -> inside + "." + feature).toList());
+			}
+		}
+	}
+
 	@Test
 	void controllersUseServicesOnly() {
-		check(noClasses().that().resideInAPackage("..controller..").should().dependOnClassesThat()
-			.resideInAnyPackage("..repository..", "com.ecommerce.store.model"));
+		check(noClasses().that().resideInAPackage("..controller..").should()
+			.dependOnClassesThat(resideInAPackage("..repository..").or(ENTITIES)));
 	}
 
 	@Test
@@ -50,11 +77,11 @@ class LayerTests {
 	@Test
 	void dataLooksAtNothingAboveIt() {
 		check(noClasses().that().resideInAnyPackage("..model..", "..repository..").should().dependOnClassesThat()
-			.resideInAnyPackage("com.ecommerce.store.service..", "com.ecommerce.store.dto..", "com.ecommerce.store.security",
-					"com.ecommerce.store.config"));
+			.resideInAnyPackage("com.ecommerce.store.service..", "com.ecommerce.store.dto..", "com.ecommerce.store.security..",
+					"com.ecommerce.store.config.."));
 		check(noClasses().that().resideInAPackage("..dto..").should().dependOnClassesThat()
-			.resideInAnyPackage("com.ecommerce.store.service..", "com.ecommerce.store.repository", "com.ecommerce.store.security",
-					"com.ecommerce.store.config"));
+			.resideInAnyPackage("com.ecommerce.store.service..", "com.ecommerce.store.repository..", "com.ecommerce.store.security..",
+					"com.ecommerce.store.config.."));
 	}
 
 	/** Callers know the interface, never the class behind it. */
@@ -135,7 +162,7 @@ class LayerTests {
 	@Test
 	void onlyTheOwnerChangesATable() {
 		for (JavaClass repository : app) {
-			if (repository.getPackageName().endsWith(".repository") && repository.isTopLevelClass()) {
+			if (repository.getPackageName().startsWith("com.ecommerce.store.repository") && repository.isTopLevelClass()) {
 				assertThat(OWNERS).as(repository.getSimpleName() + " has an owner").containsKey(repository.getSimpleName());
 			}
 		}

@@ -1,8 +1,8 @@
 package com.ecommerce.store.service.interfaces;
 
 import java.util.List;
-import com.ecommerce.store.dto.request.ProductImageRequest;
-import com.ecommerce.store.dto.response.ProductImageResponse;
+import com.ecommerce.store.dto.request.catalog.ProductImageRequest;
+import com.ecommerce.store.dto.response.catalog.ProductImageResponse;
 
 /** Images of a product, by display order then age. At most one is primary: a new primary clears the others. */
 public interface ProductImageService {

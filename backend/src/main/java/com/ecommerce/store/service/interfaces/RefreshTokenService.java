@@ -1,7 +1,7 @@
 package com.ecommerce.store.service.interfaces;
 
-import com.ecommerce.store.dto.response.TokenResponse;
-import com.ecommerce.store.model.User;
+import com.ecommerce.store.dto.response.account.TokenResponse;
+import com.ecommerce.store.model.account.User;
 
 /** Sign-ins and their refresh tokens. The only service that changes the refresh_tokens table. */
 public interface RefreshTokenService {

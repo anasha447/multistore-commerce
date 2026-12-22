@@ -1,10 +1,10 @@
 package com.ecommerce.store.service.interfaces;
 
-import com.ecommerce.store.dto.request.CreateStaffRequest;
-import com.ecommerce.store.dto.request.RegisterRequest;
-import com.ecommerce.store.dto.request.UpdateProfileRequest;
-import com.ecommerce.store.dto.response.UserResponse;
-import com.ecommerce.store.model.User;
+import com.ecommerce.store.dto.request.account.CreateStaffRequest;
+import com.ecommerce.store.dto.request.account.RegisterRequest;
+import com.ecommerce.store.dto.request.account.UpdateProfileRequest;
+import com.ecommerce.store.dto.response.account.UserResponse;
+import com.ecommerce.store.model.account.User;
 
 /** Accounts. The only service that changes the users table. */
 public interface UserService {

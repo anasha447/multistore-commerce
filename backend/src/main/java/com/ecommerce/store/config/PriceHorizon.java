@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import com.ecommerce.store.repository.DiscountRepository;
+import com.ecommerce.store.repository.promotion.DiscountRepository;
 
 /** How long a cached price may live: until the next discount starts or ends (CACHING.md, discounts and time). */
 @Component

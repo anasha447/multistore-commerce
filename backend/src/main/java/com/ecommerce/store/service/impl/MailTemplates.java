@@ -10,10 +10,10 @@ import java.util.List;
 import java.util.Locale;
 import com.ecommerce.store.config.MailSettings;
 import com.ecommerce.store.config.Mailer.Mail;
-import com.ecommerce.store.model.Order;
-import com.ecommerce.store.model.OrderItem;
 import com.ecommerce.store.model.enums.PaymentMethod;
 import com.ecommerce.store.model.enums.PaymentStatus;
+import com.ecommerce.store.model.order.Order;
+import com.ecommerce.store.model.order.OrderItem;
 import com.ecommerce.store.service.OrderNumbers;
 
 /**

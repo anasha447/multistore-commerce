@@ -1,6 +1,6 @@
 package com.ecommerce.store.service.interfaces;
 
-import com.ecommerce.store.dto.response.CartLines;
+import com.ecommerce.store.dto.response.cart.CartLines;
 
 /**
  * An account's cart lines, answered from Redis when it can be (CACHING.md: lines per user). Prices and stock are

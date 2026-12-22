@@ -41,9 +41,9 @@ import org.springframework.util.Assert;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import com.ecommerce.store.config.StoreProperties;
-import com.ecommerce.store.model.User;
+import com.ecommerce.store.model.account.User;
 import com.ecommerce.store.model.enums.Role;
-import com.ecommerce.store.repository.UserRepository;
+import com.ecommerce.store.repository.account.UserRepository;
 
 /**
  * No sessions, no cookies and no sign-in pages: the caller is the storefront's server with a bearer
