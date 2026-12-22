@@ -32,7 +32,8 @@ run("run", "-d", "--name", pg, "--network", net, "--env-file", `${local}/postgre
   "-v", `${root}deploy/postgres/init.sh:/docker-entrypoint-initdb.d/10-stores.sh:ro`, platform.POSTGRES_IMAGE);
 const empty = (...a) => run("exec", pg, ...a);
 for (let i = 0; i < 60; i++) {
-  try { if (empty("psql", "-U", "postgres", "-d", "adventure", "-Atc", "select 1") === "1") break; } catch {}
+  // over TCP: while the image sets itself up, a temporary server answers on the socket only, then restarts
+  try { if (empty("psql", "-h", "127.0.0.1", "-U", "postgres", "-d", "adventure", "-Atc", "select 1") === "1") break; } catch {}
   execFileSync(process.execPath, ["-e", "setTimeout(() => {}, 1000)"]);
 }
 const live = (...a) => compose("exec", "-T", "postgres", ...a);
