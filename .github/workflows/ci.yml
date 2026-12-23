@@ -81,6 +81,8 @@ jobs:
         run: node --test scripts/ci/deploy.test.mjs
       - name: After a storefront release, Cloudflare's copies of that store are cleared, and a failure only warns
         run: node --test scripts/ci/purge-edge.test.mjs
+      - name: A release brings what an earlier one left behind
+        run: node --test scripts/ci/release-parts.test.mjs
       - name: Scripts the server runs are executable
         run: |
           for f in deploy/deploy.sh deploy/bootstrap.sh deploy/install.sh deploy/postgres/init.sh deploy/redis/start.sh deploy/backup/backup.sh deploy/backup/restore.sh; do
