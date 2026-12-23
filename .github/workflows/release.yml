@@ -1,8 +1,9 @@
 name: release
 
-# After CI passes on main: build, scan and push by digest each part whose folder the commit changed (backend/,
-# frontend/, second-frontend/), then deploy only those parts once the owner approves, and clear Cloudflare's copies
-# of each store whose storefront was released.
+# After CI passes on main: build, scan and push by digest each part whose folder (backend/, frontend/,
+# second-frontend/) changed since that part was last deployed, then deploy only those parts once the owner approves,
+# and clear Cloudflare's copies of each store whose storefront was released. A cancelled, rejected or failed release
+# leaves no record, so the next one includes its changes (scripts/ci/release-parts.mjs).
 # A missed or failed release is done again by hand: Actions, release, Run workflow, with the parts to release.
 on:
   workflow_run:
@@ -30,6 +31,9 @@ jobs:
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: read
     outputs:
       sha: ${{ steps.parts.outputs.sha }}
       backend: ${{ steps.parts.outputs.backend }}
@@ -39,30 +43,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          fetch-depth: 2
+          fetch-depth: 0
           persist-credentials: false
-      # main gets one squashed commit per pull request, so the commit's own diff is the release
       - id: parts
         env:
           ASKED: ${{ inputs.parts }}
-        run: |
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          if [[ $GITHUB_EVENT_NAME == workflow_dispatch ]]; then
-            for part in $ASKED; do
-              [[ $part =~ ^(backend|matessa-web|adventure-web)$ ]] || { echo "::error::unknown part: $part"; exit 1; }
-            done
-            parts=" $ASKED "
-          else
-            changed=$(git diff --name-only HEAD^ HEAD)
-            parts=" "
-            grep -q '^backend/' <<< "$changed" && parts+="backend "
-            grep -q '^frontend/' <<< "$changed" && parts+="matessa-web "
-            grep -q '^second-frontend/' <<< "$changed" && parts+="adventure-web "
-          fi
-          for part in backend matessa-web adventure-web; do
-            [[ $parts == *" $part "* ]] && echo "$part=true" >> "$GITHUB_OUTPUT"
-          done
-          echo "Parts in this release:${parts% }" >> "$GITHUB_STEP_SUMMARY"
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/release-parts.mjs pick
 
   backend:
     needs: changes
@@ -103,6 +90,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: production
+    permissions:
+      contents: read
+      deployments: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -132,6 +122,15 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           ssh -o ProxyCommand="$PWD/cloudflared access ssh --hostname %h" "deploy@$HOST" \
             "cd /opt/shop && ./deploy.sh$args"
+      - name: Record what was deployed
+        env:
+          PARTS: >-
+            ${{ needs.backend.outputs.image != '' && 'backend' || '' }}
+            ${{ needs.matessa-web.outputs.image != '' && 'matessa-web' || '' }}
+            ${{ needs.adventure-web.outputs.image != '' && 'adventure-web' || '' }}
+          SHA: ${{ needs.changes.outputs.sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci/release-parts.mjs record
       # Also after a failed deploy: a store moved before the failure has a new storefront, and clearing a store
       # that went back to its old one only costs a refill. Never fails the release (scripts/ci/purge-edge.mjs).
       - name: Clear Cloudflare's copies of each released storefront
