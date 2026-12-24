@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.2.0</version>
+		<version>4.2.1</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.ecommerce</groupId>
@@ -14,8 +14,6 @@
 	<name>store</name>
 	<description>E-commerce backend, one running copy per store</description>
 	<properties>
-		<!-- CVE-2026-118028; drop this once Spring Boot brings 11.0.29 or newer -->
-		<tomcat.version>11.0.29</tomcat.version>
 		<java.version>21</java.version>
 		<spring-modulith.version>2.2.0</spring-modulith.version>
 	</properties>
@@ -89,7 +87,7 @@
 			<!-- R2 speaks the S3 protocol -->
 			<groupId>software.amazon.awssdk</groupId>
 			<artifactId>s3</artifactId>
-			<version>2.60.4</version>
+			<version>2.61.4</version>
 			<exclusions>
 				<exclusion>
 					<groupId>software.amazon.awssdk</groupId>
@@ -105,7 +103,7 @@
 			<!-- the JDK's own HTTP client: no Netty or Apache in the app -->
 			<groupId>software.amazon.awssdk</groupId>
 			<artifactId>url-connection-client</artifactId>
-			<version>2.60.4</version>
+			<version>2.61.4</version>
 		</dependency>
 
 		<dependency>
