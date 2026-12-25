@@ -280,6 +280,44 @@
 .pdp-more-title em { font-style: normal; color: var(--accent); }
 .pdp-more .cg-all { margin-left: 0; }
 .pdp-more .gt { animation: none; }
+/* one row that scrolls left and right; the next tile looks in from the edge, which says there is more */
+.gt-rail {
+  list-style: none;
+  display: flex;
+  gap: clamp(10px, 1.4vw, 20px);
+  margin: 0 calc(-1 * var(--rail-edge));
+  padding: 3px var(--rail-edge);
+  scroll-padding-inline: var(--rail-edge);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.gt-rail::-webkit-scrollbar { display: none; }
+.gt-rail .gt { flex: 0 0 clamp(168px, 22vw, 320px); scroll-snap-align: start; }
+.pdp-more { --rail-edge: clamp(16px, 5vw, 64px); }
+.gt-rail-nav { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.gt-rail-nav button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-size: 20px;
+  line-height: 1;
+  transition: border-color 0.15s ease-out, color 0.15s ease-out;
+}
+.gt-rail-nav button:disabled { opacity: 0.35; cursor: default; }
+.gt-rail-nav button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) {
+  .gt-rail-nav button:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
+}
+/* a finger needs no arrows */
+@media (hover: none) and (pointer: coarse) {
+  .gt-rail-nav { display: none; }
+}
 
 /* ---------- layout ---------- */
 .pdp-page .pdp-dk {
@@ -297,7 +335,7 @@
 .shell.pdp-page .pg { padding: 12px 12px 0; }
 .shell.pdp-page .pg-thumbs { display: none; }
 .pdp-body { padding: 18px 16px 8px; }
-.shell.pdp-page .pdp-more { padding: 40px 16px 32px; }
+.shell.pdp-page .pdp-more { --rail-edge: 16px; padding: 40px 16px 32px; }
 .pdp-page .sticky-cta { margin: 0; background: #1c2128; border-top: 1px solid var(--border); }
 
 /* swipe on phones: the photos sit side by side and snap */

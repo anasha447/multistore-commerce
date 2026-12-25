@@ -3,7 +3,7 @@
 // The page after an order. It reads what the checkout left in sessionStorage (this tab only): who ordered, where it
 // goes, the lines and the money. Opened without that (a shared link, another tab) it shows the order number from the URL
 // and how to track it, and nothing else: an order number alone proves nothing, so nothing about the order is fetched.
-// A UPI order shows how to pay it first (ADR-0021): the QR code carries the total the server answered with.
+// A UPI order shows how to pay it first (ADR-0021): the QR code or the app button carries the total the server answered with.
 
 import { useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -59,7 +59,7 @@ export function OrderConfirmed({ upi }: { upi: UpiPayee | null }) {
   return (
     <div className="cko-done">
       <div className="cko-done-mark" aria-hidden="true" />
-      <span className="cko-done-kicker">{payByUpi ? "// Order placed: waiting for payment" : "// Order placed"}</span>
+      {!payByUpi && <span className="cko-done-kicker">{"// Order placed"}</span>}
       <h1>{payByUpi ? <>One last <em>step.</em></> : <>You&apos;re <em>in.</em></>}</h1>
       <p className="cko-done-no">
         Order number <b>{orderNumber}</b>

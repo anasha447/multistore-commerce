@@ -56,3 +56,10 @@ The Google Business Profile API was also read: it manages the Maps and Search li
   button for that reason. The first real payment (₹1) proves the owner's UPI ID with Google Pay.
 - A gateway later (Razorpay, CHECKOUT-AND-ORDERS section 8) can replace the staff step with a webhook; the method, the
   hold and the pages stay.
+
+## Amendment, 25 December 2026: no QR code on a phone (#314)
+
+The owner decided that a phone shows only the button that opens a UPI app: a phone cannot scan its own screen. A
+computer shows only the QR code. The page picks by the pointer (`hover: none` and `pointer: coarse`), in CSS. This
+gives up the code as a second way on a phone when an app refuses a link opened from a browser; if shoppers report
+that, the next step is showing the UPI ID with a copy button.

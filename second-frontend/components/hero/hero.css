@@ -102,7 +102,45 @@
   visibility: hidden;
 }
 
-/* on dark, hover goes lighter (brand guidelines, section 2) */
+/* the way to the shop: a round bag button in the stage's bottom right corner, no words (its name is in aria-label) */
+.ad-hero-shop {
+  position: absolute;
+  right: clamp(20px, 3vw, 44px);
+  bottom: clamp(24px, 5vh, 44px);
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1.5px solid #eef1f4;
+  border-radius: 50%;
+  background: rgba(20, 23, 28, 0.82);
+  color: #eef1f4;
+  transition: background-color 0.2s ease-out, border-color 0.2s ease-out, color 0.2s ease-out, opacity 0.25s ease-out, scale 0.25s ease-out, visibility 0s;
+}
+.ad-hero-shop svg { width: 28px; height: 28px; }
+/* the orange dot on the ring */
+.ad-hero-shop::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+@media (hover: hover) {
+  .ad-hero-shop:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+}
+.ad-hero-shop:active { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+.ad-hero-shop:focus-visible { outline: 2px solid #eef1f4; outline-offset: 4px; }
+/* the nav is in: the button leaves */
+.ad-hero-done .ad-hero-shop {
+  opacity: 0;
+  scale: 0.8;
+  visibility: hidden;
+  transition-delay: 0s, 0s, 0s, 0s, 0s, 0.25s;
+}
 
 /* reduced motion or no WebGL: no pin, two still frames (the face, then the landing) */
 .ad-drop-landed { display: none; }
@@ -123,11 +161,14 @@
 @media (prefers-reduced-motion: reduce) {
   .ad-drop { height: auto; }
   .ad-drop-stage { position: relative; top: 0; }
+  .ad-hero-shop { transition: none; }
 }
 
 @media (max-width: 760px) {
   .ad-drop { --ad-hero-offset: 69px; }
   .ad-hero-mark { width: 62px; height: 62px; top: 16px; }
+  .ad-hero-shop { width: 56px; height: 56px; }
+  .ad-hero-shop svg { width: 25px; height: 25px; }
     .ad-drop-lockup { left: 16px; right: 16px; top: 20px; align-items: center; text-align: center; font-size: 34px; }
   .ad-glider-near { left: 5%; top: 31%; width: 30px; }
   .ad-glider-far { left: 15%; top: 22%; width: 20px; }

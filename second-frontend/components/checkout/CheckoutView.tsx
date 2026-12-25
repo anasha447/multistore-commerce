@@ -17,7 +17,7 @@
 //  - Sending: one request at a time, a leave-page warning only while it is in flight, and a 20 s limit after which
 //    the shopper is told to check their orders (the order may exist; trying again cannot make a second one).
 //  - Payment: cash on delivery, and UPI when the server lists it and this storefront has a UPI ID (ADR-0021). A UPI
-//    order is paid from the confirmation page, which shows the QR code. Gateway payment is phase 2 and never offered.
+//    order is paid from the confirmation page, which shows the QR code or, on a phone, a button. Gateway payment is phase 2 and never offered.
 //  - Success: the confirmation page replaces this one in history, so Back never returns to a filled form.
 //  - The form survives a reload or a sign-in halfway (sessionStorage, this tab only); a guest's email is not kept.
 
@@ -65,7 +65,7 @@ export interface PlacedSnapshot {
 export type CheckoutMethod = "COD" | "UPI";
 
 const METHODS: { method: CheckoutMethod; title: string; sub: string }[] = [
-  { method: "UPI", title: "UPI", sub: "Google Pay, PhonePe, Paytm or any UPI app. Scan the QR code on the next page." },
+  { method: "UPI", title: "UPI", sub: "Google Pay, PhonePe, Paytm or any UPI app. You pay on the next page." },
   { method: "COD", title: "Cash on delivery", sub: "Pay when it arrives. Nothing is charged now." },
 ];
 
@@ -614,7 +614,7 @@ export function CheckoutView({
               </div>
               <div className="cko-field">
                 <label htmlFor={id("city")}>City</label>
-                <input {...a11y("city")} className="text-input" value={form.city} onChange={set("city")} autoComplete="address-level2" maxLength={MAX_LENGTH.city} />
+                <input {...a11y("city")} className="text-input" value={form.city} onChange={set("city")} placeholder="Your city" autoComplete="address-level2" maxLength={MAX_LENGTH.city} />
                 {err("city")}
               </div>
               <div className="cko-field">
@@ -633,8 +633,8 @@ export function CheckoutView({
               <div className="cko-field cko-wide">
                 <label htmlFor={id("region")}>State</label>
                 <div className="cko-select">
-                  <select {...a11y("region")} className="text-input" value={form.region} onChange={set("region")} autoComplete="address-level1">
-                    <option value="">Choose a state or union territory</option>
+                  <select {...a11y("region")} className={`text-input${form.region ? "" : " is-empty"}`} value={form.region} onChange={set("region")} autoComplete="address-level1">
+                    <option value="">Select your state</option>
                     {INDIAN_STATES_AND_UTS.map((s) => (
                       <option key={s} value={s}>
                         {s}

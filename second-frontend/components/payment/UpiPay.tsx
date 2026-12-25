@@ -1,6 +1,7 @@
 "use client";
 
-// How to pay a UPI order (ADR-0021): a QR code to scan from any UPI app and, on a phone, a button that opens one. Both
+// How to pay a UPI order (ADR-0021): on a computer a QR code to scan with the phone, on a phone only a button that opens
+// the UPI app (a phone cannot scan its own screen). CSS picks one by the pointer, so neither flashes first. Both
 // carry the store's UPI ID, the exact order total (the app cannot change it) and the order number as the note, so the
 // page says little more than the order number. Staff confirm the payment; the order then shows "Paid".
 
@@ -46,7 +47,8 @@ export function UpiPay({ payee, total, orderNumber }: { payee: UpiPayee; total: 
         <div className="upi-side">
           <span className="upi-label">Order</span>
           <b className="upi-order">{orderNumber}</b>
-          <p className="upi-note">Scan with any UPI app to pay. The amount is filled in for you.</p>
+          <p className="upi-note upi-on-computer">Scan with any UPI app to pay. The amount is filled in for you.</p>
+          <p className="upi-note upi-on-phone">Opens your UPI app with the amount filled in for you.</p>
         </div>
       </div>
 

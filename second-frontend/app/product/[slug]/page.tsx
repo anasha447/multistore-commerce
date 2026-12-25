@@ -6,7 +6,7 @@ import { DesktopFooter } from "@/components/layout/DesktopFooter";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductInfo } from "@/components/product/ProductInfo";
 import { ProductBuyPanel } from "@/components/product/ProductBuyPanel";
-import { GearTile } from "@/components/gear/GearTile";
+import { MoreRail } from "@/components/product/MoreRail";
 import { getProductDetailBySlug, type ProductDetail } from "@/lib/server/product";
 import { getGearPage, type GearTileData } from "@/lib/server/catalog";
 import { DEFAULT_SHARE_IMAGE, SHARE_DEFAULTS } from "@/lib/seo";
@@ -23,6 +23,9 @@ import { JsonLd } from "@/components/JsonLd";
 // The product page, in the dark world: the framed gallery, then who it is, its price and sizes, the buttons, the
 // story from the catalog, and more from the same category. Nothing about the product is written here.
 export const dynamic = "force-dynamic";
+
+/** How many products "More from" the category scrolls through. */
+const RELATED = 12;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -71,11 +74,7 @@ function MoreFrom({ product, tiles }: { product: ProductDetail; tiles: GearTileD
           See all <span aria-hidden="true">→</span>
         </Link>
       </div>
-      <ul className="gt-grid">
-        {tiles.map((t, i) => (
-          <GearTile key={t.id} tile={t} index={i} />
-        ))}
-      </ul>
+      <MoreRail tiles={tiles} label={`More from ${product.categoryName}`} />
     </section>
   );
 }
@@ -85,8 +84,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const product = await getProductDetailBySlug(slug);
   if (!product) notFound();
 
-  const related = await getGearPage({ categoryId: product.categoryId, size: 5 });
-  const more = related.items.filter((t) => t.id !== product.id).slice(0, 4);
+  const related = await getGearPage({ categoryId: product.categoryId, size: RELATED + 1 }); // one more: the product itself may be among them
+  const more = related.items.filter((t) => t.id !== product.id).slice(0, RELATED);
   const basePrice = product.price;
   const sizeGuide = sizeGuideFor(product.categorySlug);
   const base = await siteUrl();
