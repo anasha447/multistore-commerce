@@ -17,15 +17,20 @@
 .upi-label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-secondary); }
 .upi-order { font-family: var(--font-mono); font-size: 17px; letter-spacing: .04em; color: var(--text-primary); overflow-wrap: anywhere; }
 
-/* a UPI link opens an app only where one is installed: on a phone */
-.upi-app { display: none; width: 100%; margin-top: 18px; text-align: center; }
-@media (hover: none) and (pointer: coarse) {
-  .upi-app { display: block; }
-}
+/* a UPI link opens an app only where one is installed: on a phone, which then needs no code to scan */
+.upi-app { display: none; width: 100%; margin-top: 18px; }
 
 .upi-note { margin-top: 8px; font-size: 13px; line-height: 1.55; color: var(--text-secondary); }
 
 @media (min-width: 640px) {
   .upi-body { flex-direction: row; align-items: center; }
   .upi-qr { width: 200px; flex: none; }
+}
+
+.upi-on-phone { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .upi-app { display: flex; }
+  .upi-on-phone { display: block; }
+  .upi-qr, .upi-on-computer { display: none; }
+  .upi-body { align-items: flex-start; }
 }
