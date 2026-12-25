@@ -9,6 +9,7 @@
 // the face and the landing, without the pin.
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { acquireMotion } from "@/components/motion/smoothScroll";
 import type { HeroScene } from "./heroScene";
 import "./hero.css";
@@ -186,6 +187,13 @@ export function HeroExperience() {
           <span className="ad-drop-dose">Dose</span>
         </p>
         <div className="ad-drop-fade" aria-hidden="true" />
+        {/* the way to the shop while there is no nav over the hero: it leaves when the nav comes in (`ad-hero-done`) */}
+        <Link className="ad-hero-shop" href="/shop">
+          <span className="ad-hero-shop-text">Shop</span>
+          <span className="ad-hero-shop-arrow" aria-hidden="true">
+            ↗
+          </span>
+        </Link>
       </div>
       {/* reduced motion or no WebGL: the landing as a second still frame */}
       <div className="ad-drop-landed" aria-hidden="true">
