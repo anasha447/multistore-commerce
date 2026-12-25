@@ -2,8 +2,9 @@ name: release
 
 # After CI passes on main: build, scan and push by digest each part whose folder (backend/, frontend/,
 # second-frontend/) changed since that part was last deployed, then deploy only those parts once the owner approves,
-# and clear Cloudflare's copies of each store whose storefront was released. A cancelled, rejected or failed release
-# leaves no record, so the next one includes its changes (scripts/ci/release-parts.mjs).
+# clear Cloudflare's copies of each store whose storefront was released, and open both shops from outside.
+# A cancelled, rejected or failed release leaves no record, so the next one includes its changes
+# (scripts/ci/release-parts.mjs).
 # A missed or failed release is done again by hand: Actions, release, Run workflow, with the parts to release.
 on:
   workflow_run:
@@ -145,3 +146,9 @@ jobs:
           ADVENTURE_ZONE_ID: ${{ vars.ADVENTURE_ZONE_ID }}
           ADVENTURE_DOMAIN: ${{ vars.ADVENTURE_DOMAIN }}
         run: node scripts/ci/purge-edge.mjs
+      # deploy.sh looked from inside the server; this comes in through Cloudflare, as a customer does
+      - name: Open both shops from outside
+        if: always() && steps.deploy.conclusion != 'skipped'
+        env:
+          DOMAINS: ${{ vars.MATESSA_DOMAIN }} ${{ vars.ADVENTURE_DOMAIN }}
+        run: node scripts/ci/check-live.mjs

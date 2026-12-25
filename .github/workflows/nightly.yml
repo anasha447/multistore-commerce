@@ -30,6 +30,16 @@ jobs:
           cache-dependency-path: |
             backend/pom.xml
             backend/.mvn/wrapper/maven-wrapper.properties
+      # Docker Hub refuses a download now and then: here that shows at once, and not as failed tests
+      - name: Images of the test containers
+        run: |
+          for image in postgres:17-alpine redis:7-alpine; do
+            for try in 1 2 3; do
+              docker pull -q "$image" && break
+              [ "$try" = 3 ] && { echo "::error::$image could not be downloaded"; exit 1; }
+              sleep 20
+            done
+          done
       - name: Ten times, in both orders
         env:
           LOGGING_LEVEL_COM_ECOMMERCE_STORE_CONFIG: DEBUG
@@ -43,9 +53,8 @@ jobs:
             else
               failed=$((failed + 1))
               echo "::error::run $i ($order) failed"
-              grep -E '^\[ERROR\]  |Expecting|but was|expected:' run-$i.log | head -30
-              echo "--- Redis"
-              grep -E 'Redis did not answer|Redis: State' run-$i.log | tail -20
+              # it exits with 3 when the containers never started: nine more runs would say the same
+              ../scripts/ci/test-failure.sh run-$i.log || exit 1
             fi
           done
           echo "$failed of 10 failed"
