@@ -51,10 +51,7 @@ jobs:
           cache-from: type=gha,scope=shop-backend
           cache-to: type=gha,mode=max,scope=shop-backend
       - name: Fixable high or critical findings
-        run: >
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
-          ghcr.io/aquasecurity/trivy@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
-          image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress shop-backend:local
+        run: scripts/ci/scan-image.sh shop-backend:local
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
@@ -83,6 +80,10 @@ jobs:
         run: node --test scripts/ci/purge-edge.test.mjs
       - name: A release brings what an earlier one left behind
         run: node --test scripts/ci/release-parts.test.mjs
+      - name: After a deploy, a shop that does not answer from outside fails the release
+        run: node --test scripts/ci/check-live.test.mjs
+      - name: No check is left out of ci-passed
+        run: node --test scripts/ci/ci-gate.test.mjs
       - name: Scripts the server runs are executable
         run: |
           for f in deploy/deploy.sh deploy/bootstrap.sh deploy/install.sh deploy/postgres/init.sh deploy/redis/start.sh deploy/backup/backup.sh deploy/backup/restore.sh; do
@@ -232,3 +233,19 @@ jobs:
           docker run --rm -v "$RUNNER_TEMP:/bom:ro"
           ghcr.io/google/osv-scanner@sha256:a70ffffc2bfd33482953e5d6b64c6fcdb30239717a07b0f0d3ab2859ce3e4cde
           scan source --lockfile /bom/bom.cdx.json
+
+  # The one check main requires: green only when every job above is. A new job goes into this list too
+  # (scripts/ci/ci-gate.test.mjs fails otherwise).
+  ci-passed:
+    if: always()
+    needs: [backend, image, deploy, server-bootstrap, storefront, storefront-image, storefront-guards, adventure-storefront, storefront-frozen, scan]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Every check passed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.value.result)  \(.key)"' <<< "$RESULTS"
+          jq -e 'all(.[]; .result == "success")' <<< "$RESULTS" > /dev/null || { echo "::error::a check did not pass"; exit 1; }
