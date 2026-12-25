@@ -188,10 +188,10 @@ export function HeroExperience() {
         </p>
         <div className="ad-drop-fade" aria-hidden="true" />
         {/* the way to the shop while there is no nav over the hero: it leaves when the nav comes in (`ad-hero-done`) */}
-        <Link className="ad-hero-shop" href="/shop">
-          Shop
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6" />
+        <Link className="ad-hero-shop" href="/shop" aria-label="Shop">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 8h14l1 12.5H4L5 8Z" />
+            <path d="M8.5 11V7a3.5 3.5 0 0 1 7 0v4" />
           </svg>
         </Link>
       </div>

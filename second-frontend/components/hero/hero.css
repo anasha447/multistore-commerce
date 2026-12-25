@@ -102,42 +102,44 @@
   visibility: hidden;
 }
 
-/* the way to the shop: an orange tab on the stage's right edge, near the bottom, its word running down the side */
+/* the way to the shop: a round bag button in the stage's bottom right corner, no words (its name is in aria-label) */
 .ad-hero-shop {
   position: absolute;
-  right: 0;
-  bottom: clamp(40px, 9vh, 88px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  width: 56px;
-  padding: 24px 0 20px;
-  writing-mode: vertical-rl;
-  border-radius: var(--radius) 0 0 var(--radius);
+  right: clamp(20px, 3vw, 44px);
+  bottom: clamp(24px, 5vh, 44px);
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1.5px solid #eef1f4;
+  border-radius: 50%;
+  background: rgba(20, 23, 28, 0.82);
+  color: #eef1f4;
+  transition: background-color 0.2s ease-out, border-color 0.2s ease-out, color 0.2s ease-out, opacity 0.25s ease-out, scale 0.25s ease-out, visibility 0s;
+}
+.ad-hero-shop svg { width: 28px; height: 28px; }
+/* the orange dot on the ring */
+.ad-hero-shop::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
   background: var(--accent);
-  color: var(--on-accent);
-  font-family: var(--font-action);
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: background-color 0.15s ease-out, width 0.2s ease-out, translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s;
 }
-.ad-hero-shop svg { flex: none; width: 24px; height: 24px; }
-/* on dark, hover goes lighter (brand guidelines, section 2); the tab also reaches out a little */
 @media (hover: hover) {
-  .ad-hero-shop:hover { background: #ff7e33; width: 64px; }
+  .ad-hero-shop:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 }
-.ad-hero-shop:active { background: var(--accent-hover); }
-.ad-hero-shop:focus-visible { outline: 2px solid #eef1f4; outline-offset: -5px; }
-/* the nav is in: the tab slides back into the edge */
+.ad-hero-shop:active { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
+.ad-hero-shop:focus-visible { outline: 2px solid #eef1f4; outline-offset: 4px; }
+/* the nav is in: the button leaves */
 .ad-hero-done .ad-hero-shop {
-  translate: 100% 0;
+  opacity: 0;
+  scale: 0.8;
   visibility: hidden;
-  transition-delay: 0s, 0s, 0s, 0.35s;
+  transition-delay: 0s, 0s, 0s, 0s, 0s, 0.25s;
 }
 
 /* reduced motion or no WebGL: no pin, two still frames (the face, then the landing) */
@@ -165,7 +167,8 @@
 @media (max-width: 760px) {
   .ad-drop { --ad-hero-offset: 69px; }
   .ad-hero-mark { width: 62px; height: 62px; top: 16px; }
-  .ad-hero-shop { bottom: 48px; gap: 12px; width: 48px; padding: 20px 0 16px; font-size: 21px; }
+  .ad-hero-shop { width: 56px; height: 56px; }
+  .ad-hero-shop svg { width: 25px; height: 25px; }
     .ad-drop-lockup { left: 16px; right: 16px; top: 20px; align-items: center; text-align: center; font-size: 34px; }
   .ad-glider-near { left: 5%; top: 31%; width: 30px; }
   .ad-glider-far { left: 15%; top: 22%; width: 20px; }
