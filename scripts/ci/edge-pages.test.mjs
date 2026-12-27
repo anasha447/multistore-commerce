@@ -25,6 +25,7 @@ const STAND_INS = `{
 	header Cache-Control "private, no-cache, no-store, max-age=0, must-revalidate"
 	header Seen-Host {http.request.header.X-Forwarded-Host}
 	respond /product/gone 404
+	respond /assets/gone.webp 404
 	respond /product/broken 500
 	respond /product/moved 307
 	header /about Cloudflare-CDN-Cache-Control "public, max-age=9999"
@@ -92,6 +93,21 @@ test("everything else is never marked, even when the storefront asks for it", as
     "/product/../account", "/product/%2e%2e/account", "/product/..%2faccount"]) {
     assert.equal((await get(path)).mark, undefined, path);
   }
+});
+
+test("both storefronts' own pictures are kept for a day, a missing one is not", async () => {
+  for (const [host, paths] of [
+    ["m.example", ["/brand/logo.webp", "/brand/pack/mint.webp", "/wim/step-1.mp4", "/icon.png"]],
+    ["a.example", ["/assets/hero.webp", "/flight/a.webp", "/home/a.webp", "/logo/a.webp", "/memories/a.webp", "/about/a.webp", "/size-guides/a.webp"]],
+  ]) {
+    for (const path of paths) {
+      assert.equal((await get(path, {}, { host })).headers["cache-control"], "public, max-age=86400, stale-while-revalidate=604800", path);
+    }
+  }
+  const gone = await get("/assets/gone.webp");
+  assert.equal(gone.status, 404);
+  assert.match(gone.headers["cache-control"], /no-store/, "a missing picture may appear with the next release");
+  assert.match((await get("/about")).headers["cache-control"], /no-store/, "the page of the same name stays a page");
 });
 
 test("a visitor with a session is never marked", async () => {

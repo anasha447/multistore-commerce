@@ -41,3 +41,26 @@ A kept page names the script files of the storefront that built it, and a new st
 that moves a storefront, the release clears Cloudflare's copies of that store's host (`scripts/ci/purge-edge.mjs`), also when
 the release failed later on. The token can only clear the cache. Without a token, or when clearing fails, the release goes
 on with a warning, and the copies expire on their own within the minute above.
+
+## Amendment, 27 December 2026: the rules in Cloudflare (#280)
+
+The mark does nothing until Cloudflare may cache pages at all. Each domain gets these cache rules, in this order; when two
+rules disagree, the last one that matches wins.
+
+1. **Resized pictures** (since 19 December): path starts with `/_next/image`; eligible; edge time from the header.
+2. **Public pages**: eligible for cache; edge time "use cache-control header if present, bypass cache if not"; browser time
+   "respect origin". Without the last setting the domain's own browser time (4 hours) could replace `no-store`.
+   ```
+   (http.request.uri.path in {"/" "/shop" "/about" "/contact" "/what-is-mate" "/privacy-policy" "/privacy" "/shipping-returns"} or starts_with(http.request.uri.path, "/product/")) and not http.cookie contains "_access=" and not http.cookie contains "_refresh="
+   ```
+   The cookie part matters: Caddy never sees a request that Cloudflare answers from a copy, so without it a signed-in visitor
+   would get the copy made for others.
+3. **Never private pages**, always last: bypass cache.
+   ```
+   starts_with(http.request.uri.path, "/api/") or starts_with(http.request.uri.path, "/admin") or starts_with(http.request.uri.path, "/account") or starts_with(http.request.uri.path, "/cart") or starts_with(http.request.uri.path, "/checkout") or starts_with(http.request.uri.path, "/order") or starts_with(http.request.uri.path, "/login")
+   ```
+
+The list in rule 2 is the list in decision 2. A new public page is added in both places.
+
+Caddy also keeps both storefronts' own pictures for a day. Until now Adventure's folders were missing from that list, so
+Cloudflare asked the server for each of its pictures. A missing picture (404) is never kept.
