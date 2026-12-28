@@ -1,56 +1,153 @@
-# Multistore commerce
+# Multistore Commerce
 
-Backend of a small e-commerce platform and the Matessa storefront it serves.
+[![ci](https://github.com/anasha447/multistore-commerce/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/anasha447/multistore-commerce/actions/workflows/ci.yml)
+![Java 21](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot 4.2](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-336791)
 
-| Folder | What |
+One Spring Boot backend that runs two separate online shops in production, each with its own storefront, database and domain.
+
+| Shop | Sells | Live |
+|---|---|---|
+| **Matessa** | Yerba mate | [matessa.in](https://matessa.in) |
+| **Adventure Dose** | Adventure clothing, partly printed on demand | [adventuredose.in](https://adventuredose.in) |
+
+## Highlights
+
+- **One codebase, two isolated shops.** The same backend image runs once per shop, with separate databases, users and signing keys.
+- **Several cache layers.** Cloudflare, Redis and Postgres each have a clear job. Checkout never trusts a cached price or stock.
+- **No open ports.** The server is reached only through a Cloudflare Tunnel, including SSH.
+- **Safe releases.** Images are scanned, deployed by digest after an approval, and rolled back if a shop fails its health check.
+- **Tested backups.** Every backup is encrypted before it leaves the server, and a nightly test restores a backup and compares the data.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  V[Visitor] --> CF[Cloudflare<br/>DNS, HTTPS, cache]
+  CF -->|Tunnel| C[Caddy]
+  subgraph VM[Azure VM, Docker Compose]
+    C --> MW[Matessa storefront<br/>Next.js]
+    C --> AW[Adventure Dose storefront<br/>Next.js]
+    MW --> MA[Backend copy<br/>matessa]
+    AW --> AA[Backend copy<br/>adventure]
+    MA --> P[(Postgres<br/>one database per shop)]
+    AA --> P
+    MA --> R[(Redis)]
+    AA --> R
+  end
+  MA --> S[(Cloudflare R2<br/>images)]
+  AA --> S
+```
+
+The browser talks only to its own storefront, which keeps the session in HttpOnly cookies and calls the backend.
+The backend is a layered monolith: controllers, services and repositories, split by feature. Architecture tests check these rules on every build.
+
+## Tech stack
+
+| Area | Used |
 |---|---|
-| `backend/` | Spring Boot application in layers (controller, service, repository), Java 21. One running copy and one database per store |
-| `frontend/` | Matessa storefront, Next.js. Frozen: the backend fits it, not the other way round |
-| `docs/` | Architecture, API contract, business rules, decisions |
-| `CONTEXT.md` | The words used in code and documents |
+| Backend | Java 21, Spring Boot 4.2, Spring Security, Spring Data JPA, Flyway, Spring Modulith events |
+| Data | PostgreSQL 17, Redis 7, Cloudflare R2 |
+| Storefronts | Next.js 16, React 19, TypeScript, Tailwind CSS 4, Three.js |
+| Tests | JUnit, Testcontainers, ArchUnit, Node test runner, k6 |
+| Operations | Docker Compose, Caddy, Cloudflare, GitHub Actions, Trivy, Azure |
 
-Postgres 17 holds the truth, Redis answers repeated reads and rate limits, images live in Cloudflare R2.
+## Features
+
+- **Shopping:** catalog with variants and categories, guest and signed-in cart, coupons and discounts, checkout, order tracking, wishlist, reviews
+- **Role-based access:** three roles, each with its own permissions (see below)
+- **Accounts:** RS256 access tokens, rotating refresh tokens, rate limits and an audit log
+- **Adventure Dose only:** UPI payments confirmed by staff, and print-on-demand orders through Qikink
+
+### Roles and permissions
+
+| Role | Permissions |
+|---|---|
+| **Customer** | Own cart, orders, addresses, wishlist and reviews |
+| **Manager** | Products, categories, images, stock, prices, coupons, order status and shipping, customer messages, sales dashboards |
+| **Admin** | Everything a manager can do, plus user and staff accounts, customer analytics and print-on-demand settings |
+
+Guests can browse, check out and track an order without an account. The API denies access by default: every endpoint is
+listed with the roles that may call it, a test compares that list with the API contract, and customers can only reach their own data.
+
+The API has 96 documented endpoints. See the [API contract](docs/API-CONTRACT.md).
+
+## Decisions worth reading
+
+| Decision | Why |
+|---|---|
+| [One copy and one database per shop](docs/adr/0002-app-per-store.md) | A mistake in one shop can't show another shop's data |
+| [Monolith instead of microservices](docs/adr/0001-modular-monolith.md) | The current business logic does not need distributed services. Clear feature boundaries keep the system simple to run and leave room to extract services as it grows |
+| [Stored events instead of Kafka](docs/adr/0005-no-broker.md) | Emails survive a restart without another service to run |
+| [Stock inside the order transaction](docs/adr/0006-stock-in-the-order-transaction.md) | Keeps stock, coupons and orders consistent under concurrent checkouts |
+| [Cloudflare Tunnel](docs/adr/0009-tunnel-and-access.md) | The server needs no open web ports |
+
+All decisions are in [docs/adr](docs/adr).
 
 ## Run it locally
 
-Needs JDK 21, Node 22 or newer and Docker.
+You need JDK 21, Node 22 or newer, and Docker.
 
 ```bash
-node scripts/local/setup-local.mjs                     # once: writes local settings with random passwords
+node scripts/local/setup-local.mjs      # once: writes local settings with random passwords
+
 cd backend
-docker compose up -d --wait                      # Postgres on 5434, Redis on 6381, this machine only
-./mvnw spring-boot:run -Dspring-boot.run.profiles=local   # the app on port 9080
-cd ../frontend && npm ci && npm run dev          # the storefront on port 3100
+docker compose up -d --wait             # Postgres on 5434, Redis on 6381
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local   # backend on port 9080
 ```
 
-`./mvnw verify` in `backend/` runs every test; it starts its own containers. With app and storefront running,
-`node scripts/smoke/sign-in.mjs` checks sign-in through the storefront; `catalog.mjs` creates, edits, uploads and
-deactivates through the admin's paths and checks the shop shows it; `cart.mjs` runs a customer cart, a guest
-basket, the coupon preview and the admin coupon and discount calls; `checkout.mjs` places guest and signed-in
-orders (double click, retry, tracking, cancel) and walks the admin order steps; `engagement.mjs` reviews a product, keeps it
-in a wishlist, sends the contact form, signs up for the newsletter and opens every dashboard; `limits.mjs` checks limits by visitor address
-(storefront started with `TRUST_PROXY_IP_HEADER=true`). The first admin is in `backend/.env`. Uploaded images go to
-`deploy/local/media/` locally (`MEDIA_STORE=local`).
+In a second terminal:
 
-## The server's stack on this computer
+```bash
+cd frontend
+npm ci
+npm run dev                             # Matessa on http://localhost:3100
+```
 
-`deploy/` holds what the server runs: Compose, Caddy, the Postgres and Redis setup, backups and `deploy.sh`.
-`node scripts/local/stack.mjs up` builds the images and starts that stack here, both stores, with Caddy on
-`127.0.0.1:8088`, an S3 server in place of R2 and Mailpit in place of the mail server (inbox on `127.0.0.1:8025`).
-Its settings and passwords are generated into `deploy/local/`. `node scripts/smoke/production.mjs` then runs the
-60 storefront checks through Caddy, and `node scripts/local/restore-check.mjs` restores the newest backups into an empty
-Postgres and compares them with the live data. `node scripts/load/load.mjs browse` and `checkout` run the load tests (TESTING 5) with k6 on the store's network.
-`node scripts/local/stack.mjs down` stops it.
+The first admin account is written to `backend/.env`.
+
+**Both shops, as in production:** `node scripts/local/stack.mjs up` builds the images and starts the whole stack with both shops at http://matessa.localhost:8088 and http://adventure.localhost:8088. Local services replace R2 and the mail server. Stop it with `node scripts/local/stack.mjs down`.
+
+## Tests
+
+| Command | What it checks |
+|---|---|
+| `./mvnw verify` in `backend/` | Unit, integration and architecture tests, with real Postgres and Redis containers |
+| `node scripts/smoke/production.mjs` | Both storefronts on the local production stack |
+| `node scripts/local/restore-check.mjs` | The newest backups can be restored and match the live data |
+| `node scripts/load/load.mjs checkout` | Checkout performance and stock consistency under load |
+
+The goals and measured results are in [docs/TESTING.md](docs/TESTING.md).
 
 ## Releases
 
-A merge on `main` whose CI passes builds the backend image and pushes it to GitHub's registry
-(`.github/workflows/release.yml`). It is deployed by digest only, after the owner approves it in the GitHub
-environment `production`: `deploy/deploy.sh <image>@sha256:…` backs up, then moves one store at a time, waits up
-to 90 s for it to be ready, checks a page and the API through Caddy, and puts a failing store back on its previous
-image. The deploy job is skipped until the server exists (`DEPLOY_HOST`).
+```mermaid
+flowchart LR
+  A[Push] --> B[CI: tests, builds, scans]
+  B --> C[Merge to main]
+  C --> D[Build and scan<br/>changed images]
+  D --> E{Owner approves}
+  E --> F[Back up, then update<br/>one shop at a time]
+  F --> G{Healthy?}
+  G -->|Yes| H[Clear edge cache,<br/>check from outside]
+  G -->|No| I[Previous image back]
+```
 
-## Work
+The workflows are in [.github/workflows](.github/workflows), and the server files are in [deploy](deploy).
 
-Work is tracked in [milestones](https://github.com/anasha447/multistore-commerce/milestones), one per sprint.
-The documents on security, Cloudflare and deployment are kept off this repository; links to them do not resolve here.
+## Project structure
+
+| Folder | What is inside |
+|---|---|
+| `backend/` | Spring Boot application |
+| `frontend/` | Matessa storefront |
+| `second-frontend/` | Adventure Dose storefront |
+| `deploy/` | Compose, Caddy, backups and the deploy script |
+| `scripts/` | Local setup, CI, smoke and load tests |
+| `docs/` | Architecture, API contract, business rules and decisions |
+
+## Author
+
+Built and run by [Anas Habib](https://github.com/anasha447).
