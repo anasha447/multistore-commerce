@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Adventure Dose storefront
 
-## Getting Started
+The shop at [adventuredose.in](https://adventuredose.in) and its staff console, built with Next.js 16, React 19, TypeScript, Tailwind CSS 4, GSAP and Three.js.
 
-First, run the development server:
+It shares the backend's code with Matessa, but uses its own backend copy and database. See the [main README](../README.md) for the whole system.
+
+## How it talks to the backend
+
+- **Public pages** are rendered on the server, which calls the backend directly.
+- **The browser** calls only this site, under `/api/bff`. The server adds the access token from an HttpOnly cookie, so scripts never see it.
+- **Every call** carries the store's name. It is fixed in the code (`lib/api/config.ts`), so two shops can't be mixed by a wrong setting.
+
+## Folders
+
+| Folder | What is inside |
+|---|---|
+| `app/` | Pages: shop, product, cart, checkout, orders, account and `/admin` |
+| `app/api/` | Sign-in, sign-out and the proxy to the backend |
+| `components/` | Interface parts, by area |
+| `lib/` | Typed API client, session and security code. See [lib/README.md](lib/README.md) |
+| `public/` | Pictures, logos and [size guides](public/size-guides/README.md) |
+
+## Run it
+
+To see the shop with its own backend and database, start the full local stack from the repository's root:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+node scripts/local/stack.mjs up
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://adventure.localhost:8088.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To work on pages alone, with a backend copy for this store on port 9080:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm ci
+npm run dev        # http://localhost:3000
+```
 
-## Learn More
+| Setting | Meaning | Default |
+|---|---|---|
+| `API_GATEWAY_URL` | Backend address for sign-in and the proxy | the value below |
+| `NEXT_PUBLIC_API_BASE_URL` | Backend address for public pages | `http://localhost:9080` |
+| `SITE_URL` | Public address of the shop | taken from the request |
+| `UPI_ID`, `UPI_PAYEE_NAME` | Where UPI payments go. Without `UPI_ID`, UPI is not offered | empty, `Adventure Dose` |
+| `TRUST_PROXY_IP_HEADER` | `true` only behind this project's own Caddy | off |
 
-To learn more about Next.js, take a look at the following resources:
+## Checks
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run lint
+npm run build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The session and proxy tests run from the repository's root: `node --test scripts/ci/storefront-guards.test.mjs`.
