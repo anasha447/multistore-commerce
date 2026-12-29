@@ -24,6 +24,7 @@ const STAND_INS = `{
 (web) {
 	header Cache-Control "private, no-cache, no-store, max-age=0, must-revalidate"
 	header Seen-Host {http.request.header.X-Forwarded-Host}
+	header Seen-Accept {http.request.header.Accept}
 	respond /product/gone 404
 	respond /assets/gone.webp 404
 	respond /product/broken 500
@@ -108,6 +109,16 @@ test("both storefronts' own pictures are kept for a day, a missing one is not", 
   assert.equal(gone.status, 404);
   assert.match(gone.headers["cache-control"], /no-store/, "a missing picture may appear with the next release");
   assert.match((await get("/about")).headers["cache-control"], /no-store/, "the page of the same name stays a page");
+});
+
+test("a resized picture is always asked for as WebP, so the one kept copy can be transparent", async () => {
+  const picture = "/_next/image?url=%2Fbrand%2Flogo.webp&w=384&q=75";
+  for (const host of ["m.example", "a.example"]) {
+    for (const headers of [{}, { accept: "*/*" }, { accept: "image/png,image/jpeg" }, { accept: "image/avif,image/webp,*/*" }]) {
+      assert.equal((await get(picture, headers, { host })).headers["seen-accept"], "image/webp", `${host} ${headers.accept}`);
+    }
+  }
+  assert.equal((await get("/shop", { accept: "text/html" })).headers["seen-accept"], "text/html", "pages keep their own");
 });
 
 test("a visitor with a session is never marked", async () => {

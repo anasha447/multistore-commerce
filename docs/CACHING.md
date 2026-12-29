@@ -100,7 +100,7 @@ and within five seconds in other copies if Redis lost the key.
 | Layer | Answers |
 |---|---|
 | Browser | `/_next/static`, `/media`, brand images |
-| Cloudflare | the same files for everyone; public pages for 60 s, only those Caddy marks and only without a session (ADR-0025, once the rules of #280 are on); never API JSON |
+| Cloudflare | the same files for everyone; public pages for 60 s, only those Caddy marks and only without a session (ADR-0025, once the rules of #280 are on); never API JSON. Resized pictures (`/_next/image`) are always WebP: Caddy sets `Accept`, because Cloudflare keeps one copy per address |
 | Next.js server | page rendering |
 | Redis | the table above |
 | Postgres | the rest, with indexes and a 10-connection pool |

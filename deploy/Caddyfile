@@ -46,6 +46,10 @@
 			match status 200 206 304
 		}
 
+		# Next picks a resized picture's format from Accept, and Cloudflare keeps one copy per address. A visitor that does
+		# not name WebP got a JPEG, and everyone after it a logo on black. So every visitor gets WebP.
+		request_header /_next/image Accept image/webp
+
 		# Public pages Cloudflare may keep for a minute (ADR-0025). Only these, only for a visitor without a session, and
 		# only when the address and the headers agree on "page" or "menu preload" (Cloudflare keys on the address alone).
 		@public {
